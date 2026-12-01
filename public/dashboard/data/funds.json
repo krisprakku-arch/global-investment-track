@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "SEC Open Data v2",
-  "generated": "2026-12-01T10:29:13.407046+00:00",
+  "generated": "2026-12-01T18:31:56.602868+00:00",
   "status": "partial",
   "funds": [
     {
@@ -8504,7 +8504,7 @@
       "policy": "ผสม",
       "risk": null,
       "asOf": null,
-      "status": "unavailable",
+      "status": "seed",
       "benchmarkName": "",
       "performance": {
         "3M": {
@@ -9014,7 +9014,7 @@
       "policy": "ตราสารหนี้",
       "risk": null,
       "asOf": null,
-      "status": "unavailable",
+      "status": "seed",
       "benchmarkName": "",
       "performance": {
         "3M": {
