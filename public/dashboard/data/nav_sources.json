@@ -1518,5 +1518,21 @@
     "currency": "THB",
     "projectId": "M1091_2569",
     "className": "main"
+  },
+  "B20/26": {
+    "source": "SEC Open Data v2",
+    "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
+    "retrieved": "2026-12-11",
+    "currency": "THB",
+    "projectId": "M1114_2569",
+    "className": "main"
+  },
+  "B21/26": {
+    "source": "SEC Open Data v2",
+    "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
+    "retrieved": "2026-12-11",
+    "currency": "THB",
+    "projectId": "M1155_2569",
+    "className": "main"
   }
 }
