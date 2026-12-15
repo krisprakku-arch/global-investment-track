@@ -1,3 +1,7 @@
+# US industry credit spreads
+- [x] Research documented alternatives to unverified FRED US industry series: S&P Corporate Yield Curves provides sector credit-spread curves; ICE and LSEG also offer licensed fixed-income data.
+- [ ] Confirm the owner's data access, US issuer coverage, spread definition, and permission to display derived data on the public dashboard before implementing ingestion and charts. Blocked on provider access or a licensed sample; do not substitute emerging markets or fabricate sector spreads.
+
 # Macro & Credit (FRED)
 - [x] Add macro page: credit risk meter, pulse cards, four chart tabs, credit matrix and indicator table.
 - [x] Add FRED updater with mirror fallback, real starter data, workflow step and Pages checks.
