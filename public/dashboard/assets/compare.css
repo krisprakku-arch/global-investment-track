@@ -9,6 +9,7 @@
 .compare-intro p, .compare-note { color: var(--text-3); }
 .compare-intro img { width: 74px; height: 74px; object-fit: contain; image-rendering: pixelated; }
 .compare-status { color: var(--text-2); font-size: 13px; margin: 0 0 20px; }
+.compare-stale { color: var(--down); font-weight: 600; white-space: nowrap; }
 .compare-selection { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
 .compare-fund { border: 1px solid var(--border); border-top: 3px solid var(--series-color); border-radius: 6px; background: var(--surface); padding: 14px; position: relative; min-height: 130px; }
 .series-0 { --series-color: var(--compare-blue); }
