@@ -1,6 +1,7 @@
 # Energy Desk
 - [x] Phase 1: energy page with oil and gas prices, Brent-WTI spread, crack spreads, EIA stocks, production and refinery utilization; keyless updater, workflow step, Pages checks, navigation and tests.
-- [ ] Phase 2: Strait of Hormuz and other chokepoint ship transits (IMF PortWatch or public AIS) — waits on the owner asking to start it; verify endpoints and reuse terms first.
+- [x] Phase 2: Strait of Hormuz ship transits (IMF PortWatch data and AIS counts), status, chart tab, table, keyless updater, workflow step and tests.
+- [ ] Bab el-Mandeb, Suez and Cape of Good Hope history — waits on IMF PortWatch answering (its shared request quota returned 429 throughout the build); the updater fills them on the first run that gets through.
 
 # Remove pixel cartoons
 - [x] Remove floating mascot widgets and heading illustrations from all six dashboard pages, retaining data and charts.

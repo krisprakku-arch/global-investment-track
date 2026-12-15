@@ -1,7 +1,7 @@
 import { test, expect } from 'bun:test';
 import './macro.js';
 import './energy.js';
-const { marginStatus, ytd, yearStart, seasonalAverage, vsSeasonal } = globalThis.EnergyDesk;
+const { marginStatus, ytd, yearStart, seasonalAverage, vsSeasonal, yearAverage, shareOfNormal, flowStatus } = globalThis.EnergyDesk;
 
 test('refining margin status uses 5-year percentile bands 15, 60 and 85', () => {
   expect(marginStatus(15).key).toBe('low');
@@ -34,4 +34,23 @@ test('5-year average is unknown when any of the five years is missing', () => {
   const pts = [['2022-12-02', 410], ['2023-12-01', 420], ['2024-11-29', 430], ['2025-12-05', 440], ['2026-12-04', 441]];
   expect(seasonalAverage(pts)).toBeNull();
   expect(vsSeasonal(pts)).toBeNull();
+});
+const year = (y, v, n = 30) => Array.from({ length: n }, (_, i) => [`${y}-03-${String(i + 1).padStart(2, '0')}`, v]);
+test('passage status compares the latest tanker count with the previous year average: 80, 50 and 20 percent', () => {
+  expect(flowStatus(80).key).toBe('normal');
+  expect(flowStatus(79).key).toBe('caution');
+  expect(flowStatus(50).key).toBe('caution');
+  expect(flowStatus(49).key).toBe('stress');
+  expect(flowStatus(20).key).toBe('stress');
+  expect(flowStatus(19).key).toBe('crisis');
+  expect(flowStatus(null).key).toBe('unknown');
+});
+test('share of normal is the latest reading over the previous calendar year average', () => {
+  const pts = [...year(2024, 99), ...year(2025, 40), ['2026-12-06', 4]];
+  expect(yearAverage(pts, 2025)).toBe(40);
+  expect(shareOfNormal(pts)).toBeCloseTo(10, 6);
+});
+test('share of normal is unknown without enough readings in the previous year', () => {
+  expect(shareOfNormal([...year(2025, 40, 5), ['2026-12-06', 4]])).toBeNull();
+  expect(shareOfNormal([])).toBeNull();
 });

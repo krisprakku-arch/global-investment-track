@@ -7,3 +7,4 @@
 .energy-page .macro-scale span { background: var(--regime); }
 .energy-page .macro-table .up { color: var(--up); }
 .energy-page .macro-table .down { color: var(--down); }
+.energy-hormuz { margin: 0 0 16px; max-width: 640px; }

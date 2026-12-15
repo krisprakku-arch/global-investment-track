@@ -42,6 +42,8 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
       - name: Update energy prices, refining margins and EIA stocks
         run: python scripts/update_energy.py
+      - name: Update Strait of Hormuz and chokepoint ship transits
+        run: python scripts/update_shipping.py
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"

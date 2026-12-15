@@ -38,7 +38,25 @@
     const now = last(pts), avg = seasonalAverage(pts, years);
     return now && isNum(avg) && avg !== 0 ? (now[1] / avg - 1) * 100 : null;
   }
-  globalThis.EnergyDesk = { marginStatus, yearStart, ytd, seasonalAverage, vsSeasonal };
+  // Mean of the readings in one calendar year; null when the year has fewer than 20 readings.
+  function yearAverage(pts, year) {
+    const values = clean(pts).filter(p => p[0].startsWith(`${year}-`)).map(p => p[1]);
+    return values.length >= 20 ? values.reduce((a, b) => a + b, 0) / values.length : null;
+  }
+  // Latest reading as a percentage of the previous calendar year's average.
+  function shareOfNormal(pts) {
+    const now = last(pts), avg = now ? yearAverage(pts, Number(now[0].slice(0, 4)) - 1) : null;
+    return now && isNum(avg) && avg > 0 ? now[1] / avg * 100 : null;
+  }
+  // Ship traffic through a passage against the previous year's average (percent).
+  function flowStatus(share) {
+    if (!isNum(share)) return { key: 'unknown', label: 'ไม่มีข้อมูล', en: 'No data' };
+    if (share >= 80) return { key: 'normal', label: 'ปกติ', en: 'Normal' };
+    if (share >= 50) return { key: 'caution', label: 'ลดลง', en: 'Reduced' };
+    if (share >= 20) return { key: 'stress', label: 'ติดขัดมาก', en: 'Severely restricted' };
+    return { key: 'crisis', label: 'หยุดชะงัก', en: 'Halted' };
+  }
+  globalThis.EnergyDesk = { marginStatus, yearStart, ytd, seasonalAverage, vsSeasonal, yearAverage, shareOfNormal, flowStatus };
   if (typeof document === 'undefined') return;
 
   const DAY = 86400000;
@@ -61,6 +79,14 @@
     WDISTUS1: { th: 'สต็อกดีเซลและน้ำมันกลั่น (Distillate)', short: 'Distillate', color: '--m-orange' },
     WCRFPUS2: { th: 'การผลิตน้ำมันดิบสหรัฐฯ', short: 'การผลิต', color: '--m-yellow' },
     WPULEUS3: { th: 'อัตราการใช้กำลังการกลั่น', short: 'ใช้กำลังการกลั่น', color: '--m-red' },
+    HORMUZ_TANKER: { th: 'ช่องแคบฮอร์มุซ', short: 'เรือบรรทุกน้ำมัน', color: '--m-orange' },
+    HORMUZ_TOTAL: { th: 'ฮอร์มุซ: เรือทั้งหมด', short: 'เรือทั้งหมด', color: '--m-blue' },
+    HORMUZ_CAP: { th: 'ฮอร์มุซ: ระวางเรือบรรทุกน้ำมัน', short: 'ระวางเรือบรรทุกน้ำมัน', color: '--m-purple' },
+    HORMUZ_AIS_TANKER: { th: 'ช่องแคบฮอร์มุซ (สัญญาณ AIS ล่าสุด)', short: 'เรือบรรทุกน้ำมัน (AIS)', color: '--m-red' },
+    HORMUZ_AIS_TOTAL: { th: 'ฮอร์มุซ: เรือทั้งหมด (AIS)', short: 'เรือทั้งหมด (AIS)', color: '--m-yellow' },
+    BABELMANDEB_TANKER: { th: 'ช่องแคบบับเอลมันเดบ (ทะเลแดง)', short: 'บับเอลมันเดบ', color: '--m-red' },
+    SUEZ_TANKER: { th: 'คลองสุเอซ', short: 'คลองสุเอซ', color: '--m-blue' },
+    CAPE_TANKER: { th: 'แหลมกู๊ดโฮป', short: 'แหลมกู๊ดโฮป', color: '--m-green' },
   };
   const TABS = [
     { id: 'price', label: '🛢️ ราคาน้ำมันและก๊าซ', title: 'ราคาน้ำมันดิบและก๊าซธรรมชาติ',
@@ -84,6 +110,14 @@
         { title: 'การผลิตน้ำมันดิบ (ล้านบาร์เรล/วัน)', series: ['WCRFPUS2'] },
       ] },
   ];
+  TABS.push({ id: 'ships', label: '🚢 เส้นทางเดินเรือ', title: 'เรือผ่านช่องแคบฮอร์มุซและเส้นทางยุทธศาสตร์',
+    note: 'จำนวนเรือเฉลี่ย 7 วัน · ข้อมูล IMF PortWatch ออกช้าประมาณ 1 สัปดาห์ ส่วนเส้น AIS นับเรือพาณิชย์ที่ข้ามช่องแคบถึงเมื่อวาน ด้วยวิธีนับที่ต่างกันจึงเทียบระดับกันตรง ๆ ไม่ได้ · เรือที่ผ่านแหลมกู๊ดโฮปเพิ่มขึ้นมักหมายถึงการเลี่ยงทะเลแดง',
+    panels: [
+      { title: 'เรือผ่านช่องแคบฮอร์มุซ (ลำ/วัน)', series: ['HORMUZ_TANKER', 'HORMUZ_TOTAL', 'HORMUZ_AIS_TOTAL'] },
+      { title: 'ระวางเรือบรรทุกน้ำมันผ่านฮอร์มุซ (ล้านตันน้ำหนักบรรทุก/วัน)', series: ['HORMUZ_CAP'] },
+      { title: 'เรือบรรทุกน้ำมันผ่านเส้นทางอื่น (ลำ/วัน)', series: ['BABELMANDEB_TANKER', 'SUEZ_TANKER', 'CAPE_TANKER'] },
+    ] });
+  const SHIP_ROWS = [['HORMUZ_TANKER', 'HORMUZ_TOTAL'], ['HORMUZ_AIS_TANKER', 'HORMUZ_AIS_TOTAL'], ['BABELMANDEB_TANKER', 'BABELMANDEB_TOTAL'], ['SUEZ_TANKER', 'SUEZ_TOTAL'], ['CAPE_TANKER', 'CAPE_TOTAL']];
   const PRICE_ROWS = ['BRENT', 'WTI', 'BRENT_WTI', 'NATGAS', 'TTF', 'CRACK321', 'CRACK_GAS', 'CRACK_DIESEL'];
   const STOCK_ROWS = ['WCESTUS1', 'WCSSTUS1', 'WGTSTUS1', 'WDISTUS1', 'WCRFPUS2', 'WPULEUS3'];
   const CARDS = ['BRENT', 'WTI', 'BRENT_WTI', 'NATGAS', 'CRACK_DIESEL', 'WCESTUS1'];
@@ -100,12 +134,14 @@
     if (u === 'EUR/MWh') return `${lead}€${a.toFixed(2)}`;
     if (u === 'M bbl') return `${lead}${a.toFixed(1)}M bbl`;
     if (u === 'M b/d') return `${lead}${a.toFixed(2)}M b/d`;
+    if (u === 'ships/day') return `${lead}${a.toFixed(1)} ลำ/วัน`;
+    if (u === 'M dwt/day') return `${lead}${a.toFixed(2)}M dwt`;
     if (u === '%') return sign ? `${lead}${a.toFixed(1)} pp` : `${v.toFixed(1)}%`;
     return `${lead}${a.toFixed(2)}`;
   }
   const pctText = v => isNum(v) ? signed(v, `${Math.abs(v).toFixed(1)}%`) : '—';
   function delta(id, days) {
-    if (META[id].pct) { const v = pctChange(P(id), days); return { v, text: pctText(v) }; }
+    if (META[id]?.pct) { const v = pctChange(P(id), days); return { v, text: pctText(v) }; }
     const v = change(P(id), days);
     return { v, text: fmt(id, v, true) };
   }
@@ -139,6 +175,21 @@
         return `<tr><th scope="row">${esc(META[id].th)}</th><td>${fmt(id, now?.[1])}</td>${cell(delta(id, 7))}${cell(delta(id, 365))}<td>${fmt(id, seasonalAverage(P(id)))}</td><td class="${tone(vs)}">${pctText(vs)}</td><td>${now ? thDate(now[0]) : '—'}</td></tr>`;
       }).join('') + '</tbody>';
   }
+  function renderShips() {
+    const pts = P('HORMUZ_TANKER'), now = last(pts), share = shareOfNormal(pts), status = flowStatus(share), year = now ? Number(now[0].slice(0, 4)) - 1 : null;
+    const ais = last(P('HORMUZ_AIS_TOTAL'));
+    $('energy-hormuz').className = `macro-meter regime-${status.key}`;
+    $('energy-hormuz').innerHTML = `<span class="eyebrow">Strait of Hormuz</span><strong>${esc(status.label)}</strong>`
+      + (now ? `<p>${esc(status.en)} · เรือบรรทุกน้ำมัน ${fmt('HORMUZ_TANKER', now[1])} (เฉลี่ย 7 วัน ณ ${thDate(now[0])})</p>`
+        + `<p>${isNum(share) ? `คิดเป็น ${Math.round(share)}% ของค่าเฉลี่ยปี ${year} (${fmt('HORMUZ_TANKER', yearAverage(pts, year))})` : 'ยังเทียบกับปีก่อนหน้าไม่ได้'}</p>` : '<p>ยังไม่มีข้อมูลเรือผ่านช่องแคบ</p>')
+      + (ais ? `<p>สัญญาณ AIS ล่าสุด: เรือพาณิชย์ทั้งหมด ${fmt('HORMUZ_AIS_TOTAL', ais[1])} (เฉลี่ย 7 วัน ณ ${thDate(ais[0])})</p>` : '');
+    $('energy-ship-table').innerHTML = '<thead><tr><th scope="col">เส้นทาง</th><th scope="col">เรือบรรทุกน้ำมัน</th><th scope="col">เรือทั้งหมด</th><th scope="col">1 เดือน</th><th scope="col">เฉลี่ยปีก่อน</th><th scope="col">เทียบปีก่อน</th><th scope="col">สถานะ</th><th scope="col">ข้อมูล ณ</th></tr></thead><tbody>'
+      + SHIP_ROWS.map(([tanker, total]) => {
+        const t = last(P(tanker)), sh = shareOfNormal(P(tanker)), st = flowStatus(sh);
+        const avg = t ? yearAverage(P(tanker), Number(t[0].slice(0, 4)) - 1) : null;
+        return `<tr><th scope="row">${esc(META[tanker].th)}${t ? '' : '<small>รอข้อมูลจากแหล่งที่มา</small>'}</th><td>${fmt(tanker, t?.[1])}</td><td>${fmt(total, last(P(total))?.[1])}</td>${cell(delta(tanker, 30))}<td>${fmt(tanker, avg)}</td><td>${isNum(sh) ? `${Math.round(sh)}%` : '—'}</td><td>${isNum(sh) ? `<span class="macro-badge regime-${st.key}">${esc(st.label)}</span>` : '—'}</td><td>${t ? thDate(t[0]) : '—'}</td></tr>`;
+      }).join('') + '</tbody>';
+  }
   function drawPanel(panel, index) {
     const box = document.querySelector(`[data-panel="${index}"]`), el = box.querySelector('.macro-chart'), tip = box.querySelector('.macro-tooltip');
     const end = panel.series.map(id => last(P(id))?.[0]).filter(Boolean).sort().at(-1);
@@ -159,7 +210,7 @@
     charts.push(chart);
     shown.forEach((s, i) => {
       const line = chart.addSeries(LW.LineSeries, { color: color(META[s.id].color), lineWidth: 2, priceLineVisible: false, lastValueVisible: true,
-        priceScaleId: panel.left?.includes(s.id) ? 'left' : 'right', priceFormat: { type: 'custom', minMove: 0.001, formatter: v => fmt(s.id, v).replace(/M bbl|M b\/d/, '') } });
+        priceScaleId: panel.left?.includes(s.id) ? 'left' : 'right', priceFormat: { type: 'custom', minMove: 0.001, formatter: v => fmt(s.id, v).replace(/M bbl|M b\/d| ลำ\/วัน|M dwt/, '') } });
       line.setData(s.rows.map(r => ({ time: r[0], value: r[1] })));
       if (!i) (panel.lines || []).forEach(l => line.createPriceLine({ price: l.price, color: color(l.color), lineWidth: 1, lineStyle: LW.LineStyle.Dashed, axisLabelVisible: false, title: l.title }));
     });
@@ -182,7 +233,7 @@
     $('energy-tab-note').textContent = current.note;
     $('energy-panels').innerHTML = current.panels.map((p, i) => `<div class="macro-panel" data-panel="${i}"><h3>${esc(p.title)}</h3><div class="macro-legend">`
       + p.series.map(id => `<button type="button" data-toggle="${id}" aria-pressed="${!hidden.has(id)}" style="--series-color:${style.getPropertyValue(META[id].color).trim()}"><i></i>${esc(META[id].short)} ${fmt(id, last(P(id))?.[1])}</button>`).join('')
-      + `</div><div class="macro-plot"><div class="macro-chart"></div><div class="macro-tooltip" hidden></div><div class="macro-empty" hidden>ไม่มีข้อมูลสำหรับชุดที่เลือก</div></div></div>`).join('');
+      + `</div><div class="macro-plot"><div class="macro-chart"></div><div class="macro-tooltip" hidden></div><div class="macro-empty" hidden>ยังไม่มีข้อมูลชุดนี้ จะแสดงเมื่อแหล่งข้อมูลตอบกลับ</div></div></div>`).join('');
     document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.toggle; if (hidden.has(id)) hidden.delete(id); else hidden.add(id); renderCharts(); }));
     current.panels.forEach(drawPanel);
   }
@@ -200,10 +251,16 @@
       const json = await r.json();
       if (!json || typeof json.series !== 'object') throw new Error('invalid');
       data = json;
+      try {
+        const ships = await (await fetch(`data/shipping.json?t=${Date.now()}`, { cache: 'no-store' })).json();
+        if (ships && typeof ships.series === 'object') {
+          data = { ...json, series: { ...json.series, ...ships.series }, sources: [...(json.sources || []), ...(ships.sources || [])], kept: [...(json.kept || []), ...(ships.kept || [])] };
+        }
+      } catch { /* the energy page still works without ship data */ }
       $('energy-tabs').innerHTML = TABS.map(t => `<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === tab}">${esc(t.label)}</button>`).join('');
       document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(el => el.setAttribute('aria-selected', String(el === b))); renderCharts(); }));
       document.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => { period = b.dataset.period; document.querySelectorAll('[data-period]').forEach(el => el.setAttribute('aria-pressed', String(el === b))); renderCharts(); }));
-      renderHeader(); renderPulse(); renderCharts(); renderTables();
+      renderHeader(); renderPulse(); renderCharts(); renderTables(); renderShips();
     } catch {
       $('energy-status').textContent = 'โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่';
       $('energy-asof').textContent = 'ไม่สามารถอ่านข้อมูล';

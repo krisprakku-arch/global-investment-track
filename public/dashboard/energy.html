@@ -13,18 +13,18 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css?v=20261120d">
 <link rel="stylesheet" href="assets/macro.css?v=20261215a">
-<link rel="stylesheet" href="assets/energy.css?v=20261215a">
+<link rel="stylesheet" href="assets/energy.css?v=20261215b">
 </head>
 <body class="macro-page energy-page">
 <header class="masthead"><div class="mast-inner">
- <div class="brand"><span class="eyebrow">Energy Research · NYMEX · EIA</span><h1>ตลาดพลังงานและค่าการกลั่น</h1></div>
+ <div class="brand"><span class="eyebrow">Energy Research · NYMEX · EIA · IMF PortWatch</span><h1>ตลาดพลังงานและค่าการกลั่น</h1></div>
  <div class="mast-meta"><div id="energy-asof">กำลังอ่านข้อมูลพลังงาน…</div><div>ตรวจข้อมูล 05:00, 09:00, 12:00, 15:00, 18:00 น.<br>จันทร์–เสาร์ เวลาไทย</div></div>
 </div></header>
 <nav class="secnav" aria-label="สลับหน้าการลงทุน"><div class="secnav-inner">
  <a href="index.html">🌐 ภาพรวมตลาดโลก</a><a href="funds.html">📊 กองทุนบัวหลวง</a><a href="compare.html">📈 เปรียบเทียบกองทุน</a><a href="macro.html">🏛️ เศรษฐกิจ &amp; เครดิต</a><a href="energy.html" aria-current="page">⛽ พลังงาน</a>
 </div></nav>
 <main class="wrap">
- <section class="macro-intro"><div><h2>Energy Desk</h2><p>ราคาน้ำมันและก๊าซ · ค่าการกลั่น (Crack Spread) · สต็อกและการผลิตน้ำมันสหรัฐฯ</p></div></section>
+ <section class="macro-intro"><div><h2>Energy Desk</h2><p>ราคาน้ำมันและก๊าซ · ค่าการกลั่น (Crack Spread) · สต็อกและการผลิตน้ำมันสหรัฐฯ · เรือผ่านช่องแคบฮอร์มุซ</p></div></section>
  <p class="macro-status" id="energy-status" role="status">กำลังโหลดข้อมูล…</p>
 
  <section class="macro-pulse" aria-label="สรุปสถานะตลาดพลังงาน">
@@ -46,14 +46,19 @@
  <section class="macro-table-section"><h2>สต็อกและการผลิตน้ำมันสหรัฐฯ</h2><p class="macro-sub">ข้อมูลรายสัปดาห์จาก EIA · เฉลี่ย 5 ปี = ค่าเฉลี่ยของสัปดาห์เดียวกันใน 5 ปีก่อนหน้า</p>
   <div class="scroll-x"><table class="macro-table" id="energy-stock-table" aria-label="ตารางสต็อกและการผลิตน้ำมันสหรัฐฯ"></table></div></section>
 
+ <section class="macro-table-section"><h2>เส้นทางเดินเรือยุทธศาสตร์</h2><p class="macro-sub">จำนวนเรือที่ผ่านต่อวัน เฉลี่ย 7 วัน · เทียบกับค่าเฉลี่ยของปีปฏิทินก่อนหน้า</p>
+  <article class="macro-meter energy-hormuz" id="energy-hormuz" aria-live="polite"></article>
+  <div class="scroll-x"><table class="macro-table" id="energy-ship-table" aria-label="ตารางเรือผ่านเส้นทางยุทธศาสตร์"></table></div></section>
+
  <p class="macro-note">ค่าการกลั่น 3:2:1 = (เบนซิน 2 บาร์เรล + ดีเซล 1 บาร์เรล − น้ำมันดิบ WTI 3 บาร์เรล) ÷ 3 · ส่วนต่างเบนซินและดีเซล = ราคาผลิตภัณฑ์ 1 บาร์เรล − WTI 1 บาร์เรล (1 บาร์เรล = 42 แกลลอน)<br>
  สถานะค่าการกลั่นเทียบกับช่วง 5 ปีล่าสุด (Percentile): ไม่เกิน 15 = ต่ำ · 16–59 = ปกติ · 60–84 = สูงกว่าปกติ · 85 ขึ้นไป = สูงมาก<br>
  ค่าการกลั่นนี้เป็นตัวแทนตลาดสหรัฐฯ จากราคาสัญญาล่วงหน้า ไม่ใช่ค่าการกลั่นสิงคโปร์ (GRM) และยังไม่หักต้นทุนดำเนินงานของโรงกลั่น<br>
+ สถานะเส้นทางเดินเรือ = จำนวนเรือบรรทุกน้ำมันล่าสุดเทียบค่าเฉลี่ยปีก่อนหน้า: 80% ขึ้นไป = ปกติ · 50–79% = ลดลง · 20–49% = ติดขัดมาก · ต่ำกว่า 20% = หยุดชะงัก · เรือที่ปิดสัญญาณ AIS จะไม่ถูกนับ<br>
  ราคาวันล่าสุดอาจเป็นราคาระหว่างวัน · ข้อมูลย้อนหลังเกิน 2 ปีเก็บเป็นรายสัปดาห์ · — = ข้อมูลไม่เพียงพอ · ใช้เพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน</p>
- <footer class="foot">ที่มา: ราคาสัญญาล่วงหน้า NYMEX ผ่าน TradingView · สต็อก การผลิต และอัตราการใช้กำลังการกลั่นจาก <a href="https://www.eia.gov/petroleum/supply/weekly/" target="_blank" rel="noopener">U.S. Energy Information Administration (EIA), Weekly Petroleum Status Report</a></footer>
+ <footer class="foot">ที่มา: ราคาสัญญาล่วงหน้า NYMEX ผ่าน TradingView · สต็อก การผลิต และอัตราการใช้กำลังการกลั่นจาก <a href="https://www.eia.gov/petroleum/supply/weekly/" target="_blank" rel="noopener">U.S. Energy Information Administration (EIA), Weekly Petroleum Status Report</a> · เรือผ่านช่องแคบจาก <a href="https://portwatch.imf.org/" target="_blank" rel="noopener">IMF PortWatch</a> (IMF และ University of Oxford) และ <a href="https://hormuz.now/" target="_blank" rel="noopener">hormuz.now</a> (CC BY 4.0)</footer>
 </main>
 <script src="assets/vendor/lightweight-charts.standalone.production.js"></script>
 <script src="assets/macro.js?v=20261215b"></script>
-<script src="assets/energy.js?v=20261215a"></script>
+<script src="assets/energy.js?v=20261215c"></script>
 </body>
 </html>
