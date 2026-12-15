@@ -65,7 +65,10 @@
   const fmt = (v, digits = 2) => valid(v) ? v.toFixed(digits) : '—';
   const pct = v => valid(v) ? `${v > 0 ? '+' : ''}${fmt(v)}%` : '—';
   const sign = v => valid(v) ? v > 0 ? 'positive' : v < 0 ? 'negative' : '' : '';
-  let selected = [...DEFAULTS], period = '1Y', funds = [], history = {}, sources = {}, chart = null, chartSeries = [], activeWindow = null;
+  const todayISO = () => new Date().toISOString().slice(0, 10);
+  const daysOld = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? Math.max(0, Math.round((Date.parse(todayISO()) - Date.parse(d)) / 86400000)) : null;
+  const thDate = d => { const [y, m, dd] = d.split('-'); return `${Number(dd)}/${Number(m)}/${y}`; };
+  let selected = [...DEFAULTS], period = '1Y', funds = [], history = {}, sources = {}, chart = null, chartSeries = [], activeWindow = null, latestOverall = null;
   const fund = symbol => funds.find(f => f.symbol === symbol) || { symbol, name: '' };
   const chartContainer = $('compare-chart');
   const attributionSelector = '[id*="tv-attr-logo"], a[href*="tradingview" i]';
@@ -115,8 +118,12 @@
     const missing = selected.filter((s, i) => !series[i].length);
     const sourceNames = [...new Set(selected.map(s => sources[s]?.source).filter(Boolean))];
     $('compare-status').textContent = `ที่มา: ${sourceNames.join(' / ') || 'SEC Open Data'}${missing.length ? ` · ยังไม่มี NAV ที่เปรียบเทียบได้: ${missing.join(', ')}` : ''}`;
-    $('compare-asof').textContent = activeWindow.end ? `NAV เทียบถึง ${activeWindow.end}` : 'ยังไม่มี NAV';
-    $('compare-chart-note').textContent = hasData ? `วันที่เริ่มร่วม ${activeWindow.start} = 0% · ถึง ${activeWindow.end} · ${period} · ไม่เติมราคาในวันที่กองทุนไม่มี NAV` : 'ยังไม่มีประวัติ NAV ที่ตรงกันสำหรับช่วงเวลานี้';
+    const stamp = latestOverall || activeWindow.end;
+    const age = daysOld(stamp);
+    $('compare-asof').innerHTML = stamp
+      ? `ข้อมูล NAV ล่าสุด ณ ${thDate(stamp)}${age !== null && age > 7 ? ` <span class="compare-stale">· ล่าช้า ${age} วัน</span>` : ''}`
+      : 'ยังไม่มี NAV';
+    $('compare-chart-note').textContent = hasData ? `วันที่เริ่มร่วม ${activeWindow.start} = 0% · ถึง ${activeWindow.end} · ${period} · ไม่เติมราคาในวันที่กองทุนไม่มี NAV` : 'กองทุนที่เลือกยังไม่มีช่วงวันที่ NAV ตรงกัน — ลองลบกองทุนที่ประวัติสั้นออก หรือเปลี่ยนช่วงเวลา';
     if (!hasData) return;
     const LW = globalThis.LightweightCharts, style = getComputedStyle(document.body), color = key => style.getPropertyValue(key).trim();
     chart = LW.createChart($('compare-chart'), {
@@ -156,12 +163,18 @@
   }
   function renderTable() {
     const end = activeWindow.end;
+    // SD/Max Drawdown are computed over the common chart window, which can be shorter than the
+    // requested period when a selected fund has little history — label the window that is actually used.
+    const spanDays = activeWindow.start && end ? Math.round((Date.parse(end) - Date.parse(activeWindow.start)) / 86400000) : null;
+    const windowLabel = spanDays === null ? 'ช่วงกราฟ'
+      : spanDays >= 330 ? '~1 ปี' : spanDays >= 150 ? '~6 เดือน' : spanDays >= 75 ? '~3 เดือน'
+      : spanDays >= 20 ? '~1 เดือน' : `${Math.max(1, spanDays)} วัน`;
     const metric = (label, getter, isPct = false) => `<tr><th scope="row">${label}</th>${selected.map((s, i) => { const v = getter(fund(s), clean(history[s]), i); return `<td class="${isPct ? sign(v) : ''}">${isPct ? pct(v) : v}</td>`; }).join('')}</tr>`;
     $('compare-table').innerHTML = `<thead><tr><th scope="col">ข้อมูลเปรียบเทียบ</th>${selected.map((s, i) => `<th scope="col" class="series-${i}"><i></i>${esc(s)}</th>`).join('')}</tr></thead><tbody>`
       + metric('NAV ล่าสุด (บาท)', (f, rows) => { const r = rows.at(-1); return r ? `${fmt(r.nav, 4)}<small>${r.date}</small>` : '—'; })
       + PERIODS.map(p => metric(`ผลตอบแทน NAV ${p}`, (f, rows) => end ? periodReturn(rows, end, p) : null, true)).join('')
-      + metric(`SD ต่อปี · ${period}`, (f, rows, i) => volatility(activeWindow.series[i]), true)
-      + metric(`Max Drawdown · ${period}`, (f, rows, i) => maxDrawdown(activeWindow.series[i]), true)
+      + metric(`SD ต่อปี · ${windowLabel}`, (f, rows, i) => volatility(activeWindow.series[i]), true)
+      + metric(`Max Drawdown · ${windowLabel}`, (f, rows, i) => maxDrawdown(activeWindow.series[i]), true)
       + metric('ระดับความเสี่ยง', f => Number.isInteger(f.risk) && f.risk >= 1 && f.risk <= 8 ? `${f.risk} / 8` : '—')
       + metric('ค่าธรรมเนียมจัดการ<br><small>เก็บจริง / ปี</small>', f => valid(f.managementFee) && f.managementFeeAsOf === f.asOf ? `${fmt(f.managementFee)}%<small>Factsheet ${esc(f.managementFeeAsOf)}</small>` : '—')
       + metric('Benchmark', f => esc(f.benchmarkName || '—') + (f.benchmarkName && f.asOf ? `<small>Factsheet ${esc(f.asOf)}</small>` : ''))
@@ -179,6 +192,10 @@
       const [catalog, nav, provenance] = await Promise.all([get('funds'), get('nav_history'), get('nav_sources').catch(() => ({}))]);
       if (!Array.isArray(catalog.funds) || !nav || typeof nav !== 'object') throw new Error('invalid');
       funds = catalog.funds; history = nav; sources = provenance;
+      latestOverall = Object.values(history).reduce((max, rows) => {
+        const last = Array.isArray(rows) ? rows.at(-1)?.date : null;
+        return last && last > max ? last : max;
+      }, '');
       $('compare-search').addEventListener('input', search);
       $('compare-search').addEventListener('focus', search);
       $('compare-search').addEventListener('keydown', e => { if (e.key === 'Escape') $('compare-results').hidden = true; });

@@ -14,6 +14,8 @@ OUTPUT = ROOT / 'nav_history.json'
 SOURCES = ROOT / 'nav_sources.json'
 CATALOG = ROOT / 'funds.json'
 ENDPOINT = '/v2/fund/daily-info/nav'
+# SEC daily NAV lags the run date; warn once the newest observation is older than this many days.
+STALE_DAYS = 14
 
 
 def normalize_class_name(value):
@@ -82,9 +84,11 @@ def refresh(client, catalog, cache, sources, today):
         if rows is not None:
             fresh = normalize(rows, pid, fund.get('className'), start, end)
             if fresh:
-                result[symbol] = merge(cache.get(symbol, []), fresh, start, end)
+                merged = merge(cache.get(symbol, []), fresh, start, end)
+                result[symbol] = merged
                 provenance[symbol] = {'source': 'SEC Open Data v2', 'url': 'https://api.sec.or.th' + ENDPOINT,
-                                      'retrieved': today.isoformat(), 'currency': 'THB', 'projectId': pid,
+                                      'retrieved': today.isoformat(), 'latest_nav_date': merged[-1]['date'],
+                                      'currency': 'THB', 'projectId': pid,
                                       'className': normalize_class_name(fund.get('className'))}
                 successes += 1
             else:
@@ -120,11 +124,18 @@ def main():
     except Exception as error:
         print(f'NAV update unavailable ({type(error).__name__}); existing cache retained')
         return
-    if count:
-        write_json(OUTPUT, result, compact=True)
-        write_json(SOURCES, provenance)
-        write_json(CATALOG, catalog)
-    print(f'Updated NAV for {count} fund classes; unavailable histories retained')
+    if not count:
+        print('No NAV data returned for any fund class; existing cache retained')
+        raise SystemExit(1)
+    write_json(OUTPUT, result, compact=True)
+    write_json(SOURCES, provenance)
+    write_json(CATALOG, catalog)
+    latest = max((rows[-1]['date'] for rows in result.values() if rows), default=None)
+    age = (datetime.now(timezone.utc).date() - date.fromisoformat(latest)).days if latest else None
+    print(f'Updated NAV for {count} fund classes; latest NAV date {latest} ({age} days before run)')
+    if age is not None and age > STALE_DAYS:
+        print(f'::warning title=Stale NAV data::SEC daily NAV newest observation is {age} days '
+              f'before the run date (latest {latest}); data may be lagging or the source is behind')
 
 
 if __name__ == '__main__':
