@@ -25,7 +25,8 @@ MIN_POINTS = 12
 
 # fred_scale / tv_scale convert each source's native unit into `unit`.
 # FRED: WALCL & WTREGEN in USD millions, RRPONTSYD in USD billions, PAYEMS in thousands, spreads in percent.
-# TradingView publishes the same series in plain units (USD, persons). guard=True rejects >5x level jumps vs cache.
+# TradingView publishes the same series in plain units (USD, persons). guard=True rejects >5x level jumps vs cache;
+# a number sets a wider limit for series that really do move many-fold (Fed lending to banks in a bank run).
 def S(id, name, group, unit, freq, fred_scale=1, tv_scale=1, tv=None, guard=False):
     return dict(id=id, name=name, group=group, unit=unit, freq=freq, fred_scale=fred_scale,
                 tv_scale=tv_scale, tv=tv or f'FRED:{id}', guard=guard)
@@ -55,6 +56,13 @@ SERIES = [
     S('SAHMREALTIME', 'Sahm Rule Recession Indicator', 'labor', 'pp', 'M'),
     S('PAYEMS', 'Nonfarm Payrolls (level)', 'raw', 'thousand', 'M', 1, 1e-3, guard=True),
     S('USREC', 'NBER Recession Indicator', 'raw', 'flag', 'M'),
+    # Banking system: H.4.1 reserves (FRED USD bn) and Fed loans (FRED USD mn), H.8 deposits (FRED USD bn), quarterly delinquency.
+    S('WRESBAL', 'Reserve Balances with Federal Reserve Banks', 'banks', 'USD bn', 'W', 1, 1e-9, guard=True),
+    S('DPSACBW027SBOG', 'Deposits, All Commercial Banks', 'banks', 'USD bn', 'W', 1, 1e-9, guard=True),
+    S('WLCFLL', 'Fed Loans to Banks (discount window and other facilities)', 'banks', 'USD bn', 'W', 1e-3, 1e-9, guard=200),
+    S('DRCRELEXFACBS', 'Delinquency Rate: Commercial Real Estate Loans', 'banks', '%', 'Q'),
+    S('DRCCLACBS', 'Delinquency Rate: Credit Card Loans', 'banks', '%', 'Q'),
+    S('DRALACBS', 'Delinquency Rate: All Loans', 'banks', '%', 'Q'),
 ]
 DERIVED = {
     'NETLIQ': dict(name='US Net Liquidity (WALCL - RRP - TGA)', group='liquidity', unit='USD bn', freq='W'),
@@ -96,7 +104,8 @@ def plausible(fresh, cached, guard):
         return False
     if guard and cached:
         a, b = fresh[-1][1], cached[-1][1]
-        if a <= 0 or b <= 0 or not 0.2 <= a / b <= 5:
+        limit = 5 if guard is True else guard
+        if a <= 0 or b <= 0 or not 1 / limit <= a / b <= limit:
             return False  # most likely a unit change at the source; keep the verified cache
     return True
 

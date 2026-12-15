@@ -1,3 +1,7 @@
+# Bank health (FRED)
+- [x] Add commercial bank tab to the macro page: reserves vs deposits, Fed lending to banks, delinquency rates, three cards and an indicator group.
+- [ ] Verify the bank series through the direct FRED API on GitHub — the sandbox has no key; a unit mismatch keeps the mirror values rather than publishing wrong ones.
+
 # Energy Desk
 - [x] Phase 1: energy page with oil and gas prices, Brent-WTI spread, crack spreads, EIA stocks, production and refinery utilization; keyless updater, workflow step, Pages checks, navigation and tests.
 - [x] Phase 2: Strait of Hormuz ship transits (IMF PortWatch data and AIS counts), status, chart tab, table, keyless updater, workflow step and tests.

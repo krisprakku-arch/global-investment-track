@@ -57,6 +57,20 @@ class MacroRules(unittest.TestCase):
         self.assertTrue(m.plausible([[f'2026-01-{i:02d}', 6743.0] for i in range(1, 20)], cached, True))
         self.assertFalse(m.plausible([['2026-01-01', 1.0]], None, False))
 
+    def test_fed_lending_guard_allows_a_bank_run_jump_but_not_a_unit_change(self):
+        spec = next(s for s in m.SERIES if s['id'] == 'WLCFLL')
+        cached = [['2026-12-09', 8.9]]
+        rows = lambda v: [[f'2026-01-{i:02d}', v] for i in range(1, 20)]
+        self.assertTrue(m.plausible(rows(318.0), cached, spec['guard']))     # March 2023 style surge
+        self.assertFalse(m.plausible(rows(8871.0), cached, spec['guard']))   # USD millions published as billions
+
+    def test_bank_series_units_agree_between_sources(self):
+        spec = {s['id']: s for s in m.SERIES}
+        loans = spec['WLCFLL']
+        self.assertEqual(m.clean([('2026-12-09', '8871')], loans['fred_scale']), m.clean([('2026-12-09', 8871000000.0)], loans['tv_scale']))
+        res = spec['WRESBAL']
+        self.assertEqual(m.clean([('2026-12-09', '2992.295')], res['fred_scale']), m.clean([('2026-12-09', 2992295000000.0)], res['tv_scale']))
+
 
 class MacroBuild(unittest.TestCase):
     def test_uses_fred_when_key_is_set_and_never_stores_the_key(self):

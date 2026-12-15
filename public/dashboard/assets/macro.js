@@ -99,6 +99,13 @@
     UNRATE: { th: 'อัตราการว่างงาน', short: 'ว่างงาน', color: '--m-blue' },
     SAHMREALTIME: { th: 'Sahm Rule', short: 'Sahm Rule', color: '--m-red' },
     PAYEMS_CHG: { th: 'Nonfarm Payrolls (เปลี่ยนแปลงรายเดือน)', short: 'NFP', color: '--m-green' },
+    // heat: status from the 5-year percentile (higher = worse); slow: quarterly data, so cards compare with a year ago.
+    WRESBAL: { th: 'เงินสำรองธนาคารที่เฟด', short: 'เงินสำรอง', color: '--m-blue', pct: true },
+    DPSACBW027SBOG: { th: 'เงินฝากรวมธนาคารพาณิชย์', short: 'เงินฝาก', color: '--m-green', pct: true },
+    WLCFLL: { th: 'เงินที่ธนาคารกู้จากเฟด', short: 'กู้จากเฟด', color: '--m-orange', pct: true, heat: true },
+    DRCRELEXFACBS: { th: 'หนี้ค้างชำระอสังหาฯ เชิงพาณิชย์ (CRE)', short: 'CRE', color: '--m-red', heat: true, slow: true },
+    DRCCLACBS: { th: 'หนี้ค้างชำระบัตรเครดิต', short: 'บัตรเครดิต', color: '--m-purple', heat: true, slow: true },
+    DRALACBS: { th: 'หนี้ค้างชำระสินเชื่อรวม', short: 'สินเชื่อรวม', color: '--m-blue', heat: true, slow: true },
   };
   const TABS = [
     { id: 'credit', label: '🚨 Credit Spreads', title: 'Credit Spreads และความตึงเครียดทางการเงิน',
@@ -112,6 +119,13 @@
       panels: [
         { title: 'Net Liquidity (แกนขวา) เทียบ S&P 500 (แกนซ้าย)', series: ['NETLIQ', 'SP500'], left: ['SP500'] },
         { title: 'องค์ประกอบสภาพคล่อง', series: ['WALCL', 'RRPONTSYD', 'WTREGEN'] },
+      ] },
+    { id: 'banks', label: '🏦 ธนาคารพาณิชย์', title: 'สุขภาพระบบธนาคารพาณิชย์สหรัฐฯ',
+      note: 'เงินสำรองและเงินฝากที่ลดลงเร็วสะท้อนสภาพคล่องตึงตัว · ยอดกู้จากเฟดที่พุ่งขึ้นแปลว่ามีธนาคารขาดสภาพคล่อง (เช่น มี.ค. 2023) · หนี้ค้างชำระเป็นข้อมูลรายไตรมาสและออกช้าราว 2 เดือน',
+      panels: [
+        { title: 'เงินสำรองที่เฟด (แกนขวา) เทียบเงินฝากรวม (แกนซ้าย)', series: ['WRESBAL', 'DPSACBW027SBOG'], left: ['DPSACBW027SBOG'] },
+        { title: 'เงินที่ธนาคารกู้จากเฟด (Discount Window และวงเงินช่วยเหลืออื่น)', series: ['WLCFLL'] },
+        { title: 'อัตราหนี้ค้างชำระตามประเภทสินเชื่อ (%)', series: ['DRCRELEXFACBS', 'DRCCLACBS', 'DRALACBS'] },
       ] },
     { id: 'curve', label: '📈 Yield Curve', title: 'เส้นอัตราผลตอบแทนและสัญญาณถดถอย',
       note: 'ส่วนต่างติดลบ (Inverted) มักเกิดก่อนเศรษฐกิจถดถอย และการกลับมาเป็นบวกอย่างรวดเร็วมักเกิดใกล้จุดเริ่มถดถอย · แถบสีเทา = ช่วงเศรษฐกิจถดถอย (NBER)',
@@ -130,11 +144,12 @@
   const GROUPS = [
     ['ความตึงเครียดทางการเงิน', ['NFCI', 'STLFSI4']],
     ['สภาพคล่อง', ['NETLIQ', 'WALCL', 'RRPONTSYD', 'WTREGEN', 'SP500']],
+    ['ธนาคารพาณิชย์', ['WRESBAL', 'DPSACBW027SBOG', 'WLCFLL', 'DRCRELEXFACBS', 'DRCCLACBS', 'DRALACBS']],
     ['ดอกเบี้ยและ Yield Curve', ['FEDFUNDS', 'DGS10', 'DGS2', 'DGS3MO', 'DFII10', 'T10Y2Y', 'T10Y3M']],
     ['เงินเฟ้อ', ['CPI_YOY', 'COREPCE_YOY']],
     ['ตลาดแรงงาน', ['UNRATE', 'SAHMREALTIME', 'PAYEMS_CHG']],
   ];
-  const CARDS = ['BAMLH0A0HYM2', 'BAMLC0A0CM', 'FEDFUNDS', 'T10Y2Y', 'NETLIQ', 'COREPCE_YOY'];
+  const CARDS = ['BAMLH0A0HYM2', 'BAMLC0A0CM', 'FEDFUNDS', 'T10Y2Y', 'NETLIQ', 'COREPCE_YOY', 'WRESBAL', 'WLCFLL', 'DRCRELEXFACBS'];
   let data = { series: {}, recessions: [] }, tab = 'credit', period = '5Y', charts = [];
   const hidden = new Set(TABS.flatMap(t => t.panels.flatMap(p => p.off || [])));
   const S = id => data.series[id] || {};
@@ -167,8 +182,8 @@
       + `<div class="macro-scale" aria-hidden="true">${['normal', 'caution', 'stress', 'crisis'].map(k => `<span class="regime-${k}${k === regime.key ? ' on' : ''}"></span>`).join('')}</div>`
       + `<div class="macro-scale-labels" aria-hidden="true"><span>ปกติ</span><span>400</span><span>500</span><span>700+ bps</span></div>`;
     $('macro-cards').innerHTML = CARDS.map(id => {
-      const now = last(P(id)), d = delta(id, 30);
-      return `<article class="macro-card"><h3>${esc(META[id].th)}</h3><strong>${fmt(id, now?.[1])}</strong><small>1 เดือน ${d.text}</small><small>${now ? `ณ ${thDate(now[0])}` : 'ไม่มีข้อมูล'}</small></article>`;
+      const now = last(P(id)), slow = META[id].slow, d = delta(id, slow ? 365 : 30);
+      return `<article class="macro-card"><h3>${esc(META[id].th)}</h3><strong>${fmt(id, now?.[1])}</strong><small>${slow ? '1 ปี' : '1 เดือน'} ${d.text}</small><small>${now ? `ณ ${thDate(now[0])}` : 'ไม่มีข้อมูล'}</small></article>`;
     }).join('');
   }
   function renderTables() {
@@ -181,7 +196,7 @@
     $('macro-indicator-table').innerHTML = '<thead><tr><th scope="col">ตัวชี้วัด</th><th scope="col">ล่าสุด</th><th scope="col">1 เดือน</th><th scope="col">1 ปี</th><th scope="col">เฉลี่ย 5 ปี</th><th scope="col">สัญญาณ</th><th scope="col">ข้อมูล ณ</th></tr></thead><tbody>'
       + GROUPS.map(([name, ids]) => `<tr class="macro-group"><th scope="colgroup" colspan="7">${esc(name)}</th></tr>` + ids.map(id => {
         const now = last(P(id));
-        return `<tr><th scope="row">${esc(META[id].th)}</th><td>${fmt(id, now?.[1])}</td><td>${delta(id, 30).text}</td><td>${delta(id, 365).text}</td><td>${fmt(id, stats(P(id), PERIODS['5Y']).avg)}</td><td>${badge(signal(id, now?.[1]))}</td><td>${now ? thDate(now[0]) : '—'}</td></tr>`;
+        return `<tr><th scope="row">${esc(META[id].th)}</th><td>${fmt(id, now?.[1])}</td><td>${delta(id, 30).text}</td><td>${delta(id, 365).text}</td><td>${fmt(id, stats(P(id), PERIODS['5Y']).avg)}</td><td>${badge(signal(id, now?.[1]) || (META[id].heat ? percentileStatus(percentile(P(id), PERIODS['5Y'])) : null))}</td><td>${now ? thDate(now[0]) : '—'}</td></tr>`;
       }).join('')).join('') + '</tbody>';
   }
   function drawPanel(panel, index) {
