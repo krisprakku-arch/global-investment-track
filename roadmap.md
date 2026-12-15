@@ -1,3 +1,7 @@
+# Remove pixel cartoons
+- [x] Remove floating mascot widgets and heading illustrations from all six dashboard pages, retaining data and charts.
+- [x] Verify all six pages at desktop/mobile sizes: no mascot elements or asset requests, content loads, and Macro/Compare timeframe controls and charts work without page errors.
+
 # US industry credit spreads
 - [x] Research documented alternatives to unverified FRED US industry series: S&P Corporate Yield Curves provides sector credit-spread curves; ICE and LSEG also offer licensed fixed-income data.
 - [x] Confirm owner constraints: no S&P Capital IQ, ICE, or LSEG access; use a free source only.
