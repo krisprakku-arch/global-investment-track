@@ -27,6 +27,16 @@ This project was built with [Lovable](https://lovable.dev).
 - 3 ปีและ 5 ปีเป็นผลตอบแทนเฉลี่ยต่อปี; อัลฟ่าบนหน้านี้คือผลตอบแทนกองทุนลบ Benchmark เป็นจุดเปอร์เซ็นต์ ไม่ใช่อัลฟ่าที่ปรับความเสี่ยงแล้ว
 - ตรวจสคริปต์ด้วย `python3 -m unittest discover -s scripts -p 'test_*.py'` และกฎการค้นหา/อัลฟ่าด้วย `bun test public/dashboard/assets/funds.test.js`
 
+## เศรษฐกิจมหภาคและตลาดเครดิต (FRED)
+
+- เปิด `macro.html` จากแถบนำทาง เพื่อดู Credit Risk Meter, Credit Spread ตามอันดับเครดิต (IG, BB, B, CCC, High Yield), ดัชนีความตึงเครียดทางการเงิน, Net Liquidity, Yield Curve, เงินเฟ้อและตลาดแรงงานสหรัฐฯ
+- หน้าเว็บเปิดใช้ได้ทันทีด้วยข้อมูลจริงที่เก็บไว้ใน `public/dashboard/data/macro.json`
+- สมัคร FRED API Key ฟรีที่ https://fred.stlouisfed.org → My Account → API Keys → Request API Key
+- ใน GitHub ของที่เก็บโค้ดนี้ เปิด **Settings → Secrets and variables → Actions → New repository secret** ตั้งชื่อ **FRED_API_KEY** และวาง Key (อย่าใส่ในโค้ดหรือส่งในแชต)
+- `scripts/update_macro.py` รันในรอบเดียวกับ **Update market data**: มี Key จะดึงจาก FRED API โดยตรง; ไม่มี Key หรือ FRED ล้มเหลวจะใช้สำเนาข้อมูล FRED สาธารณะบน TradingView; ถ้าล้มเหลวทั้งคู่จะเก็บข้อมูลเดิมไว้ ที่มาของข้อมูลแสดงบนหน้าเว็บ
+- เกณฑ์ Credit Risk Meter (US High Yield OAS): ต่ำกว่า 400 bps ปกติ · 400–499 เฝ้าระวัง · 500–699 ตึงเครียด · 700 ขึ้นไป วิกฤต
+- ตรวจด้วย `python3 -m unittest discover -s scripts -p 'test_*.py'` และ `bun test public/dashboard/assets/macro.test.js`
+
 ## Build with Lovable
 
 Continue developing this project in the [Lovable editor](https://lovable.dev/projects/24a9f27b-2c19-4304-a94b-f04472d26732).

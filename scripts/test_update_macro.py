@@ -1,0 +1,103 @@
+import unittest
+from datetime import date
+import update_macro as m
+
+TODAY = date(2026, 12, 15)
+
+
+def daily(n, value=1.0, start=date(2024, 1, 1)):
+    from datetime import timedelta
+    return [((start + timedelta(days=i)).isoformat(), value) for i in range(n)]
+
+
+class MacroRules(unittest.TestCase):
+    def test_clean_drops_missing_markers_and_scales_units(self):
+        rows = [('2026-01-02', '3.80'), ('2026-01-01', '.'), ('bad', '1'), ('2026-01-03', None), ('2026-01-02', '3.81')]
+        self.assertEqual(m.clean(rows, 100), [['2026-01-02', 381.0]])
+
+    def test_clean_respects_start_date(self):
+        self.assertEqual(m.clean([('2014-12-31', 1), ('2015-01-01', 2)], 1, '2015-01-01'), [['2015-01-01', 2.0]])
+
+    def test_fred_and_tradingview_units_agree_after_scaling(self):
+        spec = next(s for s in m.SERIES if s['id'] == 'WALCL')
+        fred = m.clean([('2026-12-09', '6743107')], spec['fred_scale'])        # USD millions
+        tv = m.clean([('2026-12-09', 6743107000000.0)], spec['tv_scale'])       # USD
+        self.assertEqual(fred, tv)
+        self.assertEqual(fred[0][1], 6743.107)
+        rrp = next(s for s in m.SERIES if s['id'] == 'RRPONTSYD')
+        self.assertEqual(m.clean([('2026-12-14', '0.329')], rrp['fred_scale']), m.clean([('2026-12-14', 329000000.0)], rrp['tv_scale']))
+        hy = next(s for s in m.SERIES if s['id'] == 'BAMLH0A0HYM2')
+        self.assertEqual(m.clean([('2026-12-11', '3.80')], hy['fred_scale']), [['2026-12-11', 380.0]])
+
+    def test_compact_keeps_recent_daily_and_thins_older_to_weekly(self):
+        old = [['2020-01-06', 1], ['2020-01-07', 2], ['2020-01-10', 3], ['2020-01-13', 4]]
+        recent = [['2026-12-10', 5], ['2026-12-11', 6]]
+        self.assertEqual(m.compact(old + recent, TODAY), [['2020-01-10', 3], ['2020-01-13', 4]] + recent)
+
+    def test_net_liquidity_is_assets_minus_rrp_minus_tga(self):
+        walcl, rrp, tga = [['2026-12-09', 6743.1]], [['2026-12-08', 0.5], ['2026-12-10', 9.0]], [['2026-12-09', 867.5]]
+        self.assertEqual(m.net_liquidity(walcl, rrp, tga), [['2026-12-09', 5875.1]])
+
+    def test_net_liquidity_skips_dates_with_stale_components(self):
+        self.assertEqual(m.net_liquidity([['2026-12-09', 6743.1]], [['2026-10-01', 0.5]], [['2026-12-09', 867.5]]), [])
+
+    def test_yoy_needs_the_same_month_one_year_earlier(self):
+        self.assertEqual(m.yoy([['2025-11-01', 320.0], ['2026-10-01', 330.0], ['2026-11-01', 336.0]]), [['2026-11-01', 5.0]])
+
+    def test_spread_uses_common_dates_only(self):
+        self.assertEqual(m.spread([['2026-01-01', 380.0], ['2026-01-02', 390.0]], [['2026-01-02', 99.0]]), [['2026-01-02', 291.0]])
+
+    def test_recession_spans(self):
+        flags = [['2020-02-01', 0], ['2020-03-01', 1], ['2020-04-01', 1], ['2020-05-01', 0], ['2026-11-01', 1]]
+        self.assertEqual(m.recessions(flags), [['2020-03-01', '2020-04-01'], ['2026-11-01', '2026-11-01']])
+
+    def test_guard_rejects_unit_jump_and_short_series(self):
+        cached = [['2026-12-01', 6700.0]]
+        self.assertFalse(m.plausible([[f'2026-01-{i:02d}', 6743107.0] for i in range(1, 20)], cached, True))
+        self.assertTrue(m.plausible([[f'2026-01-{i:02d}', 6743.0] for i in range(1, 20)], cached, True))
+        self.assertFalse(m.plausible([['2026-01-01', 1.0]], None, False))
+
+
+class MacroBuild(unittest.TestCase):
+    def test_uses_fred_when_key_is_set_and_never_stores_the_key(self):
+        calls = []
+        def fred(series_id, key, start):
+            calls.append(key)
+            return daily(30, 2.0)
+        result, fresh = m.build(None, 'secret-key', TODAY, fred=fred, tv=lambda s: self.fail('mirror not needed'))
+        self.assertEqual(fresh, len(m.SERIES))
+        self.assertEqual(result['sources'], [m.FRED_SOURCE])
+        self.assertEqual(result['status'], 'live')
+        self.assertNotIn('secret-key', __import__('json').dumps(result))
+        self.assertEqual(set(calls), {'secret-key'})
+
+    def test_falls_back_to_mirror_without_key(self):
+        result, fresh = m.build(None, '', TODAY, fred=lambda *a: self.fail('no key'), tv=lambda s: daily(30, 3.0))
+        self.assertEqual(fresh, len(m.SERIES))
+        self.assertIn(m.TV_SOURCE, result['sources'])
+
+    def test_falls_back_to_mirror_when_fred_fails(self):
+        def fred(*a):
+            raise RuntimeError('FRED HTTP 500')
+        result, _ = m.build(None, 'k', TODAY, fred=fred, tv=lambda s: daily(30, 3.0))
+        self.assertEqual(result['series']['DGS10']['source'], m.TV_SOURCE)
+
+    def test_preserves_cache_when_every_source_fails(self):
+        cached = dict(updated='2026-12-01T00:00:00Z', series={'DGS10': dict(name='x', points=[['2026-12-01', 4.5]], asOf='2026-12-01', source=m.FRED_SOURCE)})
+        def boom(*a):
+            raise RuntimeError('down')
+        result, fresh = m.build(cached, 'k', TODAY, fred=boom, tv=boom)
+        self.assertEqual(fresh, 0)
+        self.assertEqual(result['series']['DGS10'], cached['series']['DGS10'])
+        self.assertEqual(result['status'], 'cache')
+        self.assertEqual(result['updated'], '2026-12-01T00:00:00Z')
+
+    def test_published_file_has_every_series_the_page_reads(self):
+        import json
+        data = json.loads(m.OUTPUT.read_text())
+        for sid in [s['id'] for s in m.SERIES] + list(m.DERIVED):
+            self.assertGreaterEqual(len(data['series'][sid]['points']), m.MIN_POINTS, sid)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="th" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macro &amp; Credit Desk | เศรษฐกิจสหรัฐฯ สภาพคล่อง และ Credit Spread</title>
+<meta name="description" content="ติดตาม Credit Spread (High Yield, Investment Grade, BB, B, CCC) ดัชนีความตึงเครียดทางการเงิน สภาพคล่องเฟด Yield Curve เงินเฟ้อและการจ้างงาน จากข้อมูล FRED">
+<meta property="og:title" content="Macro &amp; Credit Desk | Credit Spread และเศรษฐกิจมหภาค">
+<meta property="og:description" content="Credit Risk Meter, Net Liquidity, Yield Curve และเงินเฟ้อสหรัฐฯ จากข้อมูล FRED">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=20261120d">
+<link rel="stylesheet" href="assets/macro.css?v=20261215a">
+</head>
+<body class="macro-page">
+<header class="masthead"><div class="mast-inner">
+ <div class="brand"><span class="eyebrow">Macro Research · FRED</span><h1>เศรษฐกิจมหภาคและตลาดเครดิต</h1></div>
+ <div class="mast-meta"><div id="macro-asof">กำลังอ่านข้อมูล FRED…</div><div>ตรวจข้อมูล 05:00, 09:00, 12:00, 15:00, 18:00 น.<br>จันทร์–เสาร์ เวลาไทย</div></div>
+</div></header>
+<nav class="secnav" aria-label="สลับหน้าการลงทุน"><div class="secnav-inner">
+ <a href="index.html">🌐 ภาพรวมตลาดโลก</a><a href="funds.html">📊 กองทุนบัวหลวง</a><a href="compare.html">📈 เปรียบเทียบกองทุน</a><a href="macro.html" aria-current="page">🏛️ เศรษฐกิจ &amp; เครดิต</a>
+</div></nav>
+<main class="wrap">
+ <section class="macro-intro"><div><h2>Macro &amp; Credit Desk</h2><p>Credit Spread · สภาพคล่องเฟด · Yield Curve · เงินเฟ้อและการจ้างงานสหรัฐฯ</p></div><img src="assets/mascot-eagle.png" alt="อินทรีพิกเซล" width="74" height="74"></section>
+ <p class="macro-status" id="macro-status" role="status">กำลังโหลดข้อมูล…</p>
+
+ <section class="macro-pulse" aria-label="สรุปสถานะเครดิตและเศรษฐกิจ">
+  <article class="macro-meter" id="macro-meter" aria-live="polite"></article>
+  <div class="macro-cards" id="macro-cards"></div>
+ </section>
+
+ <section class="macro-chart-section" aria-label="กราฟเศรษฐกิจมหภาค">
+  <div class="macro-tabs" role="tablist" aria-label="หมวดกราฟ" id="macro-tabs"></div>
+  <div class="macro-chart-head"><h2 id="macro-tab-title"></h2><div class="macro-periods" role="group" aria-label="ช่วงเวลา">
+   <button data-period="1Y" aria-pressed="false">1Y</button><button data-period="3Y" aria-pressed="false">3Y</button><button data-period="5Y" aria-pressed="true">5Y</button><button data-period="10Y" aria-pressed="false">10Y</button>
+  </div></div>
+  <p class="macro-tab-note" id="macro-tab-note"></p>
+  <div id="macro-panels"></div>
+ </section>
+
+ <section class="macro-table-section"><h2>Credit Risk Matrix</h2><p class="macro-sub">ส่วนต่างผลตอบแทนหุ้นกู้เทียบพันธบัตรรัฐบาลสหรัฐฯ (Option-Adjusted Spread) แยกตามอันดับเครดิต · หน่วย bps</p>
+  <div class="scroll-x"><table class="macro-table" id="macro-credit-table" aria-label="ตาราง Credit Spread ตามอันดับเครดิต"></table></div></section>
+ <section class="macro-table-section"><h2>ตัวชี้วัดเศรษฐกิจและสภาพคล่อง</h2>
+  <div class="scroll-x"><table class="macro-table" id="macro-indicator-table" aria-label="ตารางตัวชี้วัดเศรษฐกิจ"></table></div></section>
+
+ <p class="macro-note">เกณฑ์ Credit Risk Meter ใช้ US High Yield OAS: ต่ำกว่า 400 bps = ปกติ · 400–499 = เฝ้าระวัง · 500–699 = ตึงเครียด · 700 bps ขึ้นไป = วิกฤต<br>
+ สถานะรายอันดับเครดิตเทียบกับช่วง 5 ปีล่าสุด (Percentile): ต่ำกว่า 60 = ปกติ · 60–84 = เฝ้าระวัง · 85 ขึ้นไป = ตึงเครียด · Net Liquidity = งบดุลเฟด − RRP − TGA<br>
+ ข้อมูลย้อนหลังเกิน 2 ปีเก็บเป็นรายสัปดาห์ · — = ข้อมูลไม่เพียงพอ · ใช้เพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน</p>
+ <footer class="foot">ที่มา: <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED, Federal Reserve Bank of St. Louis</a> · ICE BofA Indices · This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</footer>
+</main>
+<script src="assets/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="assets/macro.js?v=20261215a"></script>
+</body>
+</html>

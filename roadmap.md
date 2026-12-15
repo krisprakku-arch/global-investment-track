@@ -1,3 +1,9 @@
+# Macro & Credit (FRED)
+- [x] Add macro page: credit risk meter, pulse cards, four chart tabs, credit matrix and indicator table.
+- [x] Add FRED updater with mirror fallback, real starter data, workflow step and Pages checks.
+- [x] Test rules and check the page on desktop/mobile.
+- [ ] Verify the direct FRED API path live — no FRED_API_KEY in this sandbox; add the secret on GitHub and run Update market data.
+
 # NAV matching and comparison logo
 - [x] Refresh comparison CSS/JS URLs and continuously remove chart attribution elements.
 - [x] Normalize missing, blank and dash share classes consistently for NAV and fees.
