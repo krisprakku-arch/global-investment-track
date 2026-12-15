@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="th" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy Desk | ราคาน้ำมัน ก๊าซ ค่าการกลั่น และสต็อกน้ำมันสหรัฐฯ</title>
+<meta name="description" content="ติดตามราคาน้ำมันดิบ Brent และ WTI ก๊าซธรรมชาติ ค่าการกลั่น 3:2:1 Crack Spread ส่วนต่างดีเซลและเบนซิน และสต็อกน้ำมันสหรัฐฯ รายสัปดาห์จาก EIA">
+<meta property="og:title" content="Energy Desk | น้ำมัน ก๊าซ และค่าการกลั่น">
+<meta property="og:description" content="Brent, WTI, ก๊าซธรรมชาติ, 3:2:1 Crack Spread และสต็อกน้ำมันสหรัฐฯ จาก EIA">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=20261120d">
+<link rel="stylesheet" href="assets/macro.css?v=20261215a">
+<link rel="stylesheet" href="assets/energy.css?v=20261215a">
+</head>
+<body class="macro-page energy-page">
+<header class="masthead"><div class="mast-inner">
+ <div class="brand"><span class="eyebrow">Energy Research · NYMEX · EIA</span><h1>ตลาดพลังงานและค่าการกลั่น</h1></div>
+ <div class="mast-meta"><div id="energy-asof">กำลังอ่านข้อมูลพลังงาน…</div><div>ตรวจข้อมูล 05:00, 09:00, 12:00, 15:00, 18:00 น.<br>จันทร์–เสาร์ เวลาไทย</div></div>
+</div></header>
+<nav class="secnav" aria-label="สลับหน้าการลงทุน"><div class="secnav-inner">
+ <a href="index.html">🌐 ภาพรวมตลาดโลก</a><a href="funds.html">📊 กองทุนบัวหลวง</a><a href="compare.html">📈 เปรียบเทียบกองทุน</a><a href="macro.html">🏛️ เศรษฐกิจ &amp; เครดิต</a><a href="energy.html" aria-current="page">⛽ พลังงาน</a>
+</div></nav>
+<main class="wrap">
+ <section class="macro-intro"><div><h2>Energy Desk</h2><p>ราคาน้ำมันและก๊าซ · ค่าการกลั่น (Crack Spread) · สต็อกและการผลิตน้ำมันสหรัฐฯ</p></div></section>
+ <p class="macro-status" id="energy-status" role="status">กำลังโหลดข้อมูล…</p>
+
+ <section class="macro-pulse" aria-label="สรุปสถานะตลาดพลังงาน">
+  <article class="macro-meter" id="energy-meter" aria-live="polite"></article>
+  <div class="macro-cards" id="energy-cards"></div>
+ </section>
+
+ <section class="macro-chart-section" aria-label="กราฟตลาดพลังงาน">
+  <div class="macro-tabs" role="tablist" aria-label="หมวดกราฟ" id="energy-tabs"></div>
+  <div class="macro-chart-head"><h2 id="energy-tab-title"></h2><div class="macro-periods" role="group" aria-label="ช่วงเวลา">
+   <button data-period="1Y" aria-pressed="false">1Y</button><button data-period="3Y" aria-pressed="true">3Y</button><button data-period="5Y" aria-pressed="false">5Y</button><button data-period="10Y" aria-pressed="false">10Y</button>
+  </div></div>
+  <p class="macro-tab-note" id="energy-tab-note"></p>
+  <div id="energy-panels"></div>
+ </section>
+
+ <section class="macro-table-section"><h2>ราคาและค่าการกลั่น</h2><p class="macro-sub">ราคาสัญญาล่วงหน้าเดือนใกล้สุด (NYMEX) · ราคาแสดงการเปลี่ยนแปลงเป็น % · ส่วนต่างและค่าการกลั่นแสดงเป็นดอลลาร์ต่อบาร์เรล</p>
+  <div class="scroll-x"><table class="macro-table" id="energy-price-table" aria-label="ตารางราคาพลังงานและค่าการกลั่น"></table></div></section>
+ <section class="macro-table-section"><h2>สต็อกและการผลิตน้ำมันสหรัฐฯ</h2><p class="macro-sub">ข้อมูลรายสัปดาห์จาก EIA · เฉลี่ย 5 ปี = ค่าเฉลี่ยของสัปดาห์เดียวกันใน 5 ปีก่อนหน้า</p>
+  <div class="scroll-x"><table class="macro-table" id="energy-stock-table" aria-label="ตารางสต็อกและการผลิตน้ำมันสหรัฐฯ"></table></div></section>
+
+ <p class="macro-note">ค่าการกลั่น 3:2:1 = (เบนซิน 2 บาร์เรล + ดีเซล 1 บาร์เรล − น้ำมันดิบ WTI 3 บาร์เรล) ÷ 3 · ส่วนต่างเบนซินและดีเซล = ราคาผลิตภัณฑ์ 1 บาร์เรล − WTI 1 บาร์เรล (1 บาร์เรล = 42 แกลลอน)<br>
+ สถานะค่าการกลั่นเทียบกับช่วง 5 ปีล่าสุด (Percentile): ไม่เกิน 15 = ต่ำ · 16–59 = ปกติ · 60–84 = สูงกว่าปกติ · 85 ขึ้นไป = สูงมาก<br>
+ ค่าการกลั่นนี้เป็นตัวแทนตลาดสหรัฐฯ จากราคาสัญญาล่วงหน้า ไม่ใช่ค่าการกลั่นสิงคโปร์ (GRM) และยังไม่หักต้นทุนดำเนินงานของโรงกลั่น<br>
+ ราคาวันล่าสุดอาจเป็นราคาระหว่างวัน · ข้อมูลย้อนหลังเกิน 2 ปีเก็บเป็นรายสัปดาห์ · — = ข้อมูลไม่เพียงพอ · ใช้เพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน</p>
+ <footer class="foot">ที่มา: ราคาสัญญาล่วงหน้า NYMEX ผ่าน TradingView · สต็อก การผลิต และอัตราการใช้กำลังการกลั่นจาก <a href="https://www.eia.gov/petroleum/supply/weekly/" target="_blank" rel="noopener">U.S. Energy Information Administration (EIA), Weekly Petroleum Status Report</a></footer>
+</main>
+<script src="assets/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="assets/macro.js?v=20261215b"></script>
+<script src="assets/energy.js?v=20261215a"></script>
+</body>
+</html>

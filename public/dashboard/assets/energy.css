@@ -1,0 +1,9 @@
+.level-low { --regime: var(--m-blue); }
+.level-normal { --regime: var(--m-green); }
+.level-above { --regime: var(--m-yellow); }
+.level-high { --regime: var(--m-orange); }
+.level-unknown { --regime: var(--text-3); }
+.energy-page .macro-scale { grid-template-columns: 15fr 45fr 25fr 15fr; }
+.energy-page .macro-scale span { background: var(--regime); }
+.energy-page .macro-table .up { color: var(--up); }
+.energy-page .macro-table .down { color: var(--down); }

@@ -1,0 +1,213 @@
+(function () {
+  'use strict';
+  const M = globalThis.MacroDesk;
+  const { PERIODS, clean, shift, last, at, windowed, change, pctChange, percentile, weekly } = M;
+  const isNum = n => typeof n === 'number' && Number.isFinite(n);
+  // Refining margin level against its own 5-year range (percentile 0-100).
+  function marginStatus(p) {
+    if (!isNum(p)) return { key: 'unknown', label: 'ไม่มีข้อมูล', en: 'No data' };
+    if (p >= 85) return { key: 'high', label: 'สูงมาก', en: 'Very high' };
+    if (p >= 60) return { key: 'above', label: 'สูงกว่าปกติ', en: 'Above normal' };
+    if (p <= 15) return { key: 'low', label: 'ต่ำ', en: 'Low' };
+    return { key: 'normal', label: 'ปกติ', en: 'Normal' };
+  }
+  // Last observation of the previous calendar year, the base for year-to-date changes.
+  function yearStart(pts) {
+    const now = last(pts);
+    return now ? at(pts, `${Number(now[0].slice(0, 4)) - 1}-12-31`, 10) : null;
+  }
+  function ytd(pts, pct) {
+    const now = last(pts), base = yearStart(pts);
+    if (!now || !base) return null;
+    if (!pct) return now[1] - base[1];
+    return base[1] !== 0 ? (now[1] / base[1] - 1) * 100 : null;
+  }
+  // Average of the same week in each of the previous `years` years; null unless every year has a reading.
+  function seasonalAverage(pts, years = 5) {
+    const now = last(pts);
+    if (!now) return null;
+    const values = [];
+    for (let k = 1; k <= years; k += 1) {
+      const hit = at(pts, `${Number(now[0].slice(0, 4)) - k}${now[0].slice(4)}`, 10);
+      if (!hit) return null;
+      values.push(hit[1]);
+    }
+    return values.reduce((a, b) => a + b, 0) / years;
+  }
+  function vsSeasonal(pts, years = 5) {
+    const now = last(pts), avg = seasonalAverage(pts, years);
+    return now && isNum(avg) && avg !== 0 ? (now[1] / avg - 1) * 100 : null;
+  }
+  globalThis.EnergyDesk = { marginStatus, yearStart, ytd, seasonalAverage, vsSeasonal };
+  if (typeof document === 'undefined') return;
+
+  const DAY = 86400000;
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const signed = (v, text) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${text}`;
+  const thDate = d => { const [y, m, dd] = d.split('-'); return `${Number(dd)}/${Number(m)}/${y}`; };
+  const META = {
+    BRENT: { th: 'น้ำมันดิบ Brent', short: 'Brent', color: '--m-blue', pct: true },
+    WTI: { th: 'น้ำมันดิบ WTI', short: 'WTI', color: '--m-orange', pct: true },
+    BRENT_WTI: { th: 'ส่วนต่าง Brent − WTI', short: 'Brent−WTI', color: '--m-yellow' },
+    NATGAS: { th: 'ก๊าซธรรมชาติ Henry Hub (สหรัฐฯ)', short: 'Henry Hub', color: '--m-green', pct: true },
+    TTF: { th: 'ก๊าซธรรมชาติ TTF (ยุโรป)', short: 'TTF', color: '--m-purple', pct: true },
+    CRACK321: { th: 'ค่าการกลั่น 3:2:1', short: '3:2:1', color: '--m-blue' },
+    CRACK_GAS: { th: 'ส่วนต่างเบนซิน', short: 'เบนซิน', color: '--m-green' },
+    CRACK_DIESEL: { th: 'ส่วนต่างดีเซล', short: 'ดีเซล', color: '--m-orange' },
+    WCESTUS1: { th: 'สต็อกน้ำมันดิบเชิงพาณิชย์', short: 'น้ำมันดิบ', color: '--m-blue' },
+    WCSSTUS1: { th: 'น้ำมันสำรองเชิงยุทธศาสตร์ (SPR)', short: 'SPR', color: '--m-purple' },
+    WGTSTUS1: { th: 'สต็อกเบนซิน', short: 'เบนซิน', color: '--m-green' },
+    WDISTUS1: { th: 'สต็อกดีเซลและน้ำมันกลั่น (Distillate)', short: 'Distillate', color: '--m-orange' },
+    WCRFPUS2: { th: 'การผลิตน้ำมันดิบสหรัฐฯ', short: 'การผลิต', color: '--m-yellow' },
+    WPULEUS3: { th: 'อัตราการใช้กำลังการกลั่น', short: 'ใช้กำลังการกลั่น', color: '--m-red' },
+  };
+  const TABS = [
+    { id: 'price', label: '🛢️ ราคาน้ำมันและก๊าซ', title: 'ราคาน้ำมันดิบและก๊าซธรรมชาติ',
+      note: 'Brent สะท้อนตลาดโลก ส่วน WTI สะท้อนตลาดสหรัฐฯ · ส่วนต่าง Brent − WTI ที่กว้างขึ้นมักหนุนการส่งออกน้ำมันของสหรัฐฯ · กดชื่อชุดข้อมูลเพื่อเปิด/ปิดเส้น',
+      panels: [
+        { title: 'น้ำมันดิบ Brent และ WTI (ดอลลาร์/บาร์เรล)', series: ['BRENT', 'WTI'] },
+        { title: 'ส่วนต่าง Brent − WTI (ดอลลาร์/บาร์เรล)', series: ['BRENT_WTI'], lines: [{ price: 0, title: '0', color: '--text-3' }] },
+        { title: 'ก๊าซธรรมชาติ: Henry Hub ดอลลาร์/MMBtu (แกนขวา) เทียบ TTF ยูโร/MWh (แกนซ้าย)', series: ['NATGAS', 'TTF'], left: ['TTF'] },
+      ] },
+    { id: 'crack', label: '⚙️ ค่าการกลั่น', title: 'ค่าการกลั่นและส่วนต่างผลิตภัณฑ์ (Crack Spreads)',
+      note: 'ส่วนต่างดีเซลสะท้อนภาคขนส่งและอุตสาหกรรม ส่วนต่างเบนซินสะท้อนการเดินทางของผู้บริโภค · ค่าที่สูงหมายถึงกำไรขั้นต้นของโรงกลั่นสูง',
+      panels: [
+        { title: 'ค่าการกลั่น (ดอลลาร์/บาร์เรล)', series: ['CRACK321', 'CRACK_GAS', 'CRACK_DIESEL'], lines: [{ price: 0, title: '0', color: '--text-3' }] },
+        { title: 'อัตราการใช้กำลังการกลั่นของสหรัฐฯ (%)', series: ['WPULEUS3'] },
+      ] },
+    { id: 'stocks', label: '📦 สต็อกและการผลิต', title: 'สต็อกน้ำมันและการผลิตของสหรัฐฯ',
+      note: 'สต็อกที่ลดลงต่อเนื่องสะท้อนตลาดตึงตัวและมักหนุนราคา · ข้อมูลรายสัปดาห์ ออกช้ากว่าราคาประมาณ 1 สัปดาห์',
+      panels: [
+        { title: 'สต็อกน้ำมันดิบ (ล้านบาร์เรล)', series: ['WCESTUS1', 'WCSSTUS1'] },
+        { title: 'สต็อกน้ำมันสำเร็จรูป (ล้านบาร์เรล)', series: ['WGTSTUS1', 'WDISTUS1'] },
+        { title: 'การผลิตน้ำมันดิบ (ล้านบาร์เรล/วัน)', series: ['WCRFPUS2'] },
+      ] },
+  ];
+  const PRICE_ROWS = ['BRENT', 'WTI', 'BRENT_WTI', 'NATGAS', 'TTF', 'CRACK321', 'CRACK_GAS', 'CRACK_DIESEL'];
+  const STOCK_ROWS = ['WCESTUS1', 'WCSSTUS1', 'WGTSTUS1', 'WDISTUS1', 'WCRFPUS2', 'WPULEUS3'];
+  const CARDS = ['BRENT', 'WTI', 'BRENT_WTI', 'NATGAS', 'CRACK_DIESEL', 'WCESTUS1'];
+  let data = { series: {} }, tab = 'price', period = '3Y', charts = [];
+  const hidden = new Set();
+  const S = id => data.series[id] || {};
+  const P = id => clean(S(id).points);
+  const unit = id => S(id).unit || '';
+  function fmt(id, v, sign) {
+    if (!isNum(v)) return '—';
+    const u = unit(id), a = Math.abs(v), lead = sign ? (v > 0 ? '+' : v < 0 ? '−' : '') : v < 0 ? '−' : '';
+    if (u === 'USD/bbl') return `${lead}$${a.toFixed(2)}`;
+    if (u === 'USD/MMBtu') return `${lead}$${a.toFixed(3)}`;
+    if (u === 'EUR/MWh') return `${lead}€${a.toFixed(2)}`;
+    if (u === 'M bbl') return `${lead}${a.toFixed(1)}M bbl`;
+    if (u === 'M b/d') return `${lead}${a.toFixed(2)}M b/d`;
+    if (u === '%') return sign ? `${lead}${a.toFixed(1)} pp` : `${v.toFixed(1)}%`;
+    return `${lead}${a.toFixed(2)}`;
+  }
+  const pctText = v => isNum(v) ? signed(v, `${Math.abs(v).toFixed(1)}%`) : '—';
+  function delta(id, days) {
+    if (META[id].pct) { const v = pctChange(P(id), days); return { v, text: pctText(v) }; }
+    const v = change(P(id), days);
+    return { v, text: fmt(id, v, true) };
+  }
+  function ytdDelta(id) {
+    const v = ytd(P(id), META[id].pct);
+    return { v, text: META[id].pct ? pctText(v) : fmt(id, v, true) };
+  }
+  const tone = v => !isNum(v) || v === 0 ? '' : v > 0 ? 'up' : 'down';
+  const cell = d => `<td class="${tone(d.v)}">${d.text}</td>`;
+  function renderPulse() {
+    const now = last(P('CRACK321')), pct5 = percentile(P('CRACK321'), PERIODS['5Y']), status = marginStatus(pct5);
+    $('energy-meter').className = `macro-meter level-${status.key}`;
+    $('energy-meter').innerHTML = `<span class="eyebrow">Refining Margin</span><strong>${esc(status.label)}</strong><p>${esc(status.en)} · ค่าการกลั่น 3:2:1 ${fmt('CRACK321', now?.[1])}/บาร์เรล</p>`
+      + `<p>${isNum(pct5) ? `สูงกว่า ${Math.round(pct5)}% ของช่วง 5 ปีล่าสุด` : 'ยังคำนวณเทียบ 5 ปีไม่ได้'}</p>`
+      + `<div class="macro-scale" aria-hidden="true">${['low', 'normal', 'above', 'high'].map(k => `<span class="level-${k}${k === status.key ? ' on' : ''}"></span>`).join('')}</div>`
+      + `<div class="macro-scale-labels" aria-hidden="true"><span>ต่ำ</span><span>ปกติ</span><span>สูงกว่าปกติ</span><span>สูงมาก</span></div>`;
+    $('energy-cards').innerHTML = CARDS.map(id => {
+      const point = last(P(id)), weekly = S(id).freq === 'W', d = delta(id, weekly ? 7 : 30);
+      return `<article class="macro-card"><h3>${esc(META[id].th)}</h3><strong>${fmt(id, point?.[1])}</strong><small>${weekly ? '1 สัปดาห์' : '1 เดือน'} ${d.text}</small><small>${point ? `ณ ${thDate(point[0])}` : 'ไม่มีข้อมูล'}</small></article>`;
+    }).join('');
+  }
+  function renderTables() {
+    $('energy-price-table').innerHTML = '<thead><tr><th scope="col">รายการ</th><th scope="col">ล่าสุด</th><th scope="col">1 วัน</th><th scope="col">1 สัปดาห์</th><th scope="col">1 เดือน</th><th scope="col">ตั้งแต่ต้นปี</th><th scope="col">1 ปี</th><th scope="col">Percentile 5 ปี</th></tr></thead><tbody>'
+      + PRICE_ROWS.map(id => {
+        const now = last(P(id)), pc = percentile(P(id), PERIODS['5Y']);
+        return `<tr><th scope="row">${esc(META[id].th)}<small>${now ? `ณ ${thDate(now[0])}` : ''}</small></th><td>${fmt(id, now?.[1])}</td>${cell(delta(id, 1))}${cell(delta(id, 7))}${cell(delta(id, 30))}${cell(ytdDelta(id))}${cell(delta(id, 365))}<td>${isNum(pc) ? Math.round(pc) : '—'}</td></tr>`;
+      }).join('') + '</tbody>';
+    $('energy-stock-table').innerHTML = '<thead><tr><th scope="col">รายการ</th><th scope="col">ล่าสุด</th><th scope="col">1 สัปดาห์</th><th scope="col">1 ปี</th><th scope="col">เฉลี่ย 5 ปี</th><th scope="col">เทียบเฉลี่ย 5 ปี</th><th scope="col">ข้อมูล ณ</th></tr></thead><tbody>'
+      + STOCK_ROWS.map(id => {
+        const now = last(P(id)), vs = vsSeasonal(P(id));
+        return `<tr><th scope="row">${esc(META[id].th)}</th><td>${fmt(id, now?.[1])}</td>${cell(delta(id, 7))}${cell(delta(id, 365))}<td>${fmt(id, seasonalAverage(P(id)))}</td><td class="${tone(vs)}">${pctText(vs)}</td><td>${now ? thDate(now[0]) : '—'}</td></tr>`;
+      }).join('') + '</tbody>';
+  }
+  function drawPanel(panel, index) {
+    const box = document.querySelector(`[data-panel="${index}"]`), el = box.querySelector('.macro-chart'), tip = box.querySelector('.macro-tooltip');
+    const end = panel.series.map(id => last(P(id))?.[0]).filter(Boolean).sort().at(-1);
+    const shown = panel.series.filter(id => !hidden.has(id)).map(id => ({ id, rows: end ? (PERIODS[period] > 730 ? weekly : clean)(windowed(P(id), PERIODS[period], end)) : [] })).filter(s => s.rows.length > 1);
+    box.querySelector('.macro-empty').hidden = shown.length > 0;
+    el.hidden = !shown.length;
+    if (!shown.length) return;
+    const LW = globalThis.LightweightCharts, style = getComputedStyle(document.body), color = key => style.getPropertyValue(key).trim();
+    const chart = LW.createChart(el, {
+      autoSize: true, layout: { attributionLogo: false, background: { type: 'solid', color: color('--bg') }, textColor: color('--text-3'), fontFamily: style.fontFamily },
+      grid: { vertLines: { visible: false }, horzLines: { color: color('--grid') } },
+      timeScale: { borderColor: color('--border'), rightOffset: 2, minBarSpacing: 0.2 },
+      rightPriceScale: { borderColor: color('--border'), visible: shown.some(s => !panel.left?.includes(s.id)) },
+      leftPriceScale: { borderColor: color('--border'), visible: shown.some(s => panel.left?.includes(s.id)) },
+      crosshair: { mode: LW.CrosshairMode.Normal },
+      handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false }, handleScale: { mouseWheel: false, pinch: true },
+    });
+    charts.push(chart);
+    shown.forEach((s, i) => {
+      const line = chart.addSeries(LW.LineSeries, { color: color(META[s.id].color), lineWidth: 2, priceLineVisible: false, lastValueVisible: true,
+        priceScaleId: panel.left?.includes(s.id) ? 'left' : 'right', priceFormat: { type: 'custom', minMove: 0.001, formatter: v => fmt(s.id, v).replace(/M bbl|M b\/d/, '') } });
+      line.setData(s.rows.map(r => ({ time: r[0], value: r[1] })));
+      if (!i) (panel.lines || []).forEach(l => line.createPriceLine({ price: l.price, color: color(l.color), lineWidth: 1, lineStyle: LW.LineStyle.Dashed, axisLabelVisible: false, title: l.title }));
+    });
+    chart.timeScale().fitContent();
+    const show = param => {
+      const t = param.time, day = typeof t === 'string' ? t : t && typeof t === 'object' ? `${t.year}-${String(t.month).padStart(2, '0')}-${String(t.day).padStart(2, '0')}` : null;
+      if (!day || !param.point || param.point.x < 0 || param.point.y < 0) { tip.hidden = true; return; }
+      tip.innerHTML = `<b>${thDate(day)}</b>` + shown.map(s => `<p style="--series-color:${color(META[s.id].color)}"><span>${esc(META[s.id].short)}</span><span>${fmt(s.id, at(s.rows, day)?.[1])}</span></p>`).join('');
+      tip.hidden = false;
+      tip.style.left = Math.max(0, Math.min(el.clientWidth - tip.offsetWidth, param.point.x + 12)) + 'px';
+      tip.style.top = Math.max(0, Math.min(el.clientHeight - tip.offsetHeight, param.point.y + 12)) + 'px';
+    };
+    chart.subscribeCrosshairMove(show);
+    chart.subscribeClick(show);
+  }
+  function renderCharts() {
+    charts.forEach(c => c.remove()); charts = [];
+    const current = TABS.find(t => t.id === tab), style = getComputedStyle(document.body);
+    $('energy-tab-title').textContent = current.title;
+    $('energy-tab-note').textContent = current.note;
+    $('energy-panels').innerHTML = current.panels.map((p, i) => `<div class="macro-panel" data-panel="${i}"><h3>${esc(p.title)}</h3><div class="macro-legend">`
+      + p.series.map(id => `<button type="button" data-toggle="${id}" aria-pressed="${!hidden.has(id)}" style="--series-color:${style.getPropertyValue(META[id].color).trim()}"><i></i>${esc(META[id].short)} ${fmt(id, last(P(id))?.[1])}</button>`).join('')
+      + `</div><div class="macro-plot"><div class="macro-chart"></div><div class="macro-tooltip" hidden></div><div class="macro-empty" hidden>ไม่มีข้อมูลสำหรับชุดที่เลือก</div></div></div>`).join('');
+    document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.toggle; if (hidden.has(id)) hidden.delete(id); else hidden.add(id); renderCharts(); }));
+    current.panels.forEach(drawPanel);
+  }
+  function renderHeader() {
+    const price = last(P('BRENT'))?.[0] || last(P('WTI'))?.[0], stock = last(P('WCESTUS1'))?.[0];
+    const age = price ? Math.round((Date.parse(new Date().toISOString().slice(0, 10)) - Date.parse(price)) / DAY) : null;
+    $('energy-asof').innerHTML = price ? `ราคาล่าสุด ณ ${thDate(price)}${age > 5 ? ` <span class="macro-stale">· ล่าช้า ${age} วัน</span>` : ''}${stock ? `<br>สต็อก EIA ณ ${thDate(stock)}` : ''}` : 'ยังไม่มีข้อมูล';
+    const kept = (data.kept || []).length;
+    $('energy-status').textContent = `ที่มา: ${(data.sources || []).join(' / ') || '—'} · ${Object.keys(data.series).filter(id => META[id]).length} ชุดข้อมูล${kept ? ` · ${kept} ชุดใช้ข้อมูลรอบก่อนหน้า` : ''} · สต็อกและการผลิตเป็นข้อมูลรายสัปดาห์`;
+  }
+  async function load() {
+    try {
+      const r = await fetch(`data/energy.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error('load');
+      const json = await r.json();
+      if (!json || typeof json.series !== 'object') throw new Error('invalid');
+      data = json;
+      $('energy-tabs').innerHTML = TABS.map(t => `<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === tab}">${esc(t.label)}</button>`).join('');
+      document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(el => el.setAttribute('aria-selected', String(el === b))); renderCharts(); }));
+      document.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => { period = b.dataset.period; document.querySelectorAll('[data-period]').forEach(el => el.setAttribute('aria-pressed', String(el === b))); renderCharts(); }));
+      renderHeader(); renderPulse(); renderCharts(); renderTables();
+    } catch {
+      $('energy-status').textContent = 'โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่';
+      $('energy-asof').textContent = 'ไม่สามารถอ่านข้อมูล';
+    }
+  }
+  load();
+})();

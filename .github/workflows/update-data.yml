@@ -40,6 +40,8 @@ jobs:
         run: python scripts/update_macro.py
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - name: Update energy prices, refining margins and EIA stocks
+        run: python scripts/update_energy.py
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"

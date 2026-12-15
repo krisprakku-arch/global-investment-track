@@ -260,5 +260,5 @@
       $('macro-asof').textContent = 'ไม่สามารถอ่านข้อมูล';
     }
   }
-  load();
+  if ($('macro-status')) load(); // energy.html loads this file only for the shared helpers
 })();

@@ -37,6 +37,14 @@ This project was built with [Lovable](https://lovable.dev).
 - เกณฑ์ Credit Risk Meter (US High Yield OAS): ต่ำกว่า 400 bps ปกติ · 400–499 เฝ้าระวัง · 500–699 ตึงเครียด · 700 ขึ้นไป วิกฤต
 - ตรวจด้วย `python3 -m unittest discover -s scripts -p 'test_*.py'` และ `bun test public/dashboard/assets/macro.test.js`
 
+## ตลาดพลังงานและค่าการกลั่น
+
+- เปิด `energy.html` จากแถบนำทาง เพื่อดูราคา Brent, WTI, ส่วนต่าง Brent − WTI, ก๊าซธรรมชาติ Henry Hub และ TTF, ค่าการกลั่น 3:2:1 กับส่วนต่างเบนซิน/ดีเซล และสต็อก การผลิต อัตราการใช้กำลังการกลั่นของสหรัฐฯ
+- `scripts/update_energy.py` รันในรอบเดียวกับ **Update market data** และไม่ต้องใช้ API Key: ราคาเป็นสัญญาล่วงหน้าเดือนใกล้สุดของ NYMEX ผ่าน TradingView ส่วนสต็อกรายสัปดาห์ดาวน์โหลดจาก EIA โดยตรง ถ้าแหล่งใดล้มเหลวจะเก็บข้อมูลเดิมของชุดนั้นไว้
+- ค่าการกลั่น 3:2:1 = (เบนซิน 2 + ดีเซล 1 − WTI 3 บาร์เรล) ÷ 3 เป็นตัวแทนตลาดสหรัฐฯ ไม่ใช่ค่าการกลั่นสิงคโปร์ (GRM)
+- สถานะค่าการกลั่นเทียบ Percentile 5 ปี: ไม่เกิน 15 ต่ำ · 16–59 ปกติ · 60–84 สูงกว่าปกติ · 85 ขึ้นไป สูงมาก
+- ตรวจด้วย `python3 -m unittest discover -s scripts -p 'test_*.py'` และ `bun test public/dashboard/assets/energy.test.js`
+
 ## Build with Lovable
 
 Continue developing this project in the [Lovable editor](https://lovable.dev/projects/24a9f27b-2c19-4304-a94b-f04472d26732).

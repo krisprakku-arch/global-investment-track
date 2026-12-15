@@ -1,3 +1,7 @@
+# Energy Desk
+- [x] Phase 1: energy page with oil and gas prices, Brent-WTI spread, crack spreads, EIA stocks, production and refinery utilization; keyless updater, workflow step, Pages checks, navigation and tests.
+- [ ] Phase 2: Strait of Hormuz and other chokepoint ship transits (IMF PortWatch or public AIS) — waits on the owner asking to start it; verify endpoints and reuse terms first.
+
 # Remove pixel cartoons
 - [x] Remove floating mascot widgets and heading illustrations from all six dashboard pages, retaining data and charts.
 - [x] Verify all six pages at desktop/mobile sizes: no mascot elements or asset requests, content loads, and Macro/Compare timeframe controls and charts work without page errors.
