@@ -106,17 +106,7 @@
     DRCRELEXFACBS: { th: 'หนี้ค้างชำระอสังหาฯ เชิงพาณิชย์ (CRE)', short: 'CRE', color: '--m-red', heat: true, slow: true },
     DRCCLACBS: { th: 'หนี้ค้างชำระบัตรเครดิต', short: 'บัตรเครดิต', color: '--m-purple', heat: true, slow: true },
     DRALACBS: { th: 'หนี้ค้างชำระสินเชื่อรวม', short: 'สินเชื่อรวม', color: '--m-blue', heat: true, slow: true },
-    DTWEXBGS: { th: 'ดัชนีดอลลาร์ถ่วงน้ำหนักการค้า (Broad)', short: 'Broad', color: '--m-blue', pct: true },
-    DTWEXEMEGS: { th: 'ดอลลาร์เทียบตลาดเกิดใหม่ (EME)', short: 'ตลาดเกิดใหม่', color: '--m-orange', pct: true },
-    DTWEXAFEGS: { th: 'ดอลลาร์เทียบประเทศพัฒนาแล้ว (AFE)', short: 'ประเทศพัฒนาแล้ว', color: '--m-green', pct: true },
-    SWPT: { th: 'Fed Dollar Swap Lines (ยอดคงค้าง)', short: 'Swap Lines', color: '--m-red', digits: 2 },
-    DEXTHUS: { th: 'USD/THB (บาทต่อดอลลาร์)', short: 'USD/THB', color: '--m-blue', pct: true, digits: 2 },
-    DEXUSEU: { th: 'EUR/USD (ดอลลาร์ต่อยูโร)', short: 'EUR/USD', color: '--m-green', pct: true, digits: 4 },
-    DEXJPUS: { th: 'USD/JPY (เยนต่อดอลลาร์)', short: 'USD/JPY', color: '--m-purple', pct: true, digits: 2 },
-    DEXUSUK: { th: 'GBP/USD (ดอลลาร์ต่อปอนด์)', short: 'GBP/USD', color: '--m-yellow', pct: true, digits: 4 },
-    DEXCHUS: { th: 'USD/CNY (หยวนต่อดอลลาร์)', short: 'USD/CNY', color: '--m-orange', pct: true, digits: 4 },
   };
-  const FX_PAIRS = ['DEXTHUS', 'DEXUSEU', 'DEXJPUS', 'DEXUSUK', 'DEXCHUS'];
   const TABS = [
     { id: 'credit', label: '🚨 Credit Spreads', title: 'Credit Spreads และความตึงเครียดทางการเงิน',
       note: 'Credit Spread ที่กว้างขึ้นเร็วมักเตือนก่อนตลาดหุ้น โดยกลุ่ม CCC มักขยับก่อนและแรงที่สุด · กดชื่อชุดข้อมูลเพื่อเปิด/ปิดเส้น',
@@ -137,13 +127,6 @@
         { title: 'เงินที่ธนาคารกู้จากเฟด (Discount Window และวงเงินช่วยเหลืออื่น)', series: ['WLCFLL'] },
         { title: 'อัตราหนี้ค้างชำระตามประเภทสินเชื่อ (%)', series: ['DRCRELEXFACBS', 'DRCCLACBS', 'DRALACBS'] },
       ] },
-    { id: 'fx', label: '💱 ค่าเงิน & ดอลลาร์โลก', title: 'ค่าเงินดอลลาร์และสภาพคล่องดอลลาร์โลก',
-      note: 'ดัชนีดอลลาร์ของเฟดถ่วงน้ำหนักตามการค้าจริง (2006 = 100) สูงขึ้น = ดอลลาร์แข็ง · ยอด Swap Lines ที่พุ่งขึ้นแปลว่าธนาคารกลางต่างประเทศขาดดอลลาร์ (เช่น มี.ค. 2020) · USD/THB, USD/JPY, USD/CNY สูงขึ้น = สกุลนั้นอ่อนค่า ส่วน EUR/USD, GBP/USD สูงขึ้น = ดอลลาร์อ่อนค่า',
-      panels: [
-        { title: 'ดัชนีดอลลาร์ถ่วงน้ำหนักการค้า (2006 = 100)', series: ['DTWEXBGS', 'DTWEXEMEGS', 'DTWEXAFEGS'] },
-        { title: 'Fed Dollar Swap Lines: ดอลลาร์ที่เฟดปล่อยให้ธนาคารกลางต่างประเทศ', series: ['SWPT'] },
-        { title: 'อัตราแลกเปลี่ยนรายวัน (กดเลือกดูทีละคู่เงิน)', series: FX_PAIRS, off: FX_PAIRS.slice(1), single: true },
-      ] },
     { id: 'curve', label: '📈 Yield Curve', title: 'เส้นอัตราผลตอบแทนและสัญญาณถดถอย',
       note: 'ส่วนต่างติดลบ (Inverted) มักเกิดก่อนเศรษฐกิจถดถอย และการกลับมาเป็นบวกอย่างรวดเร็วมักเกิดใกล้จุดเริ่มถดถอย · แถบสีเทา = ช่วงเศรษฐกิจถดถอย (NBER)',
       panels: [
@@ -162,12 +145,11 @@
     ['ความตึงเครียดทางการเงิน', ['NFCI', 'STLFSI4']],
     ['สภาพคล่อง', ['NETLIQ', 'WALCL', 'RRPONTSYD', 'WTREGEN', 'SP500']],
     ['ธนาคารพาณิชย์', ['WRESBAL', 'DPSACBW027SBOG', 'WLCFLL', 'DRCRELEXFACBS', 'DRCCLACBS', 'DRALACBS']],
-    ['ดอลลาร์และสภาพคล่องดอลลาร์โลก', ['DTWEXBGS', 'DTWEXEMEGS', 'DTWEXAFEGS', 'SWPT']],
     ['ดอกเบี้ยและ Yield Curve', ['FEDFUNDS', 'DGS10', 'DGS2', 'DGS3MO', 'DFII10', 'T10Y2Y', 'T10Y3M']],
     ['เงินเฟ้อ', ['CPI_YOY', 'COREPCE_YOY']],
     ['ตลาดแรงงาน', ['UNRATE', 'SAHMREALTIME', 'PAYEMS_CHG']],
   ];
-  const CARDS = ['BAMLH0A0HYM2', 'BAMLC0A0CM', 'FEDFUNDS', 'T10Y2Y', 'NETLIQ', 'COREPCE_YOY', 'WRESBAL', 'WLCFLL', 'DRCRELEXFACBS', 'DTWEXBGS', 'DEXTHUS', 'SWPT'];
+  const CARDS = ['BAMLH0A0HYM2', 'BAMLC0A0CM', 'FEDFUNDS', 'T10Y2Y', 'NETLIQ', 'COREPCE_YOY', 'WRESBAL', 'WLCFLL', 'DRCRELEXFACBS'];
   let data = { series: {}, recessions: [] }, tab = 'credit', period = '5Y', charts = [];
   const hidden = new Set(TABS.flatMap(t => t.panels.flatMap(p => p.off || [])));
   const S = id => data.series[id] || {};
@@ -216,12 +198,6 @@
         const now = last(P(id));
         return `<tr><th scope="row">${esc(META[id].th)}</th><td>${fmt(id, now?.[1])}</td><td>${delta(id, 30).text}</td><td>${delta(id, 365).text}</td><td>${fmt(id, stats(P(id), PERIODS['5Y']).avg)}</td><td>${badge(signal(id, now?.[1]) || (META[id].heat ? percentileStatus(percentile(P(id), PERIODS['5Y'])) : null))}</td><td>${now ? thDate(now[0]) : '—'}</td></tr>`;
       }).join('')).join('') + '</tbody>';
-    const pct = (id, days) => { const v = pctChange(P(id), days); return isNum(v) ? signed(v, `${Math.abs(v).toFixed(2)}%`) : '—'; };
-    $('macro-fx-table').innerHTML = '<thead><tr><th scope="col">ดัชนี / คู่เงิน</th><th scope="col">ล่าสุด</th><th scope="col">1 วัน</th><th scope="col">1 สัปดาห์</th><th scope="col">1 เดือน</th><th scope="col">1 ปี</th><th scope="col">ต่ำสุด 52 สัปดาห์</th><th scope="col">สูงสุด 52 สัปดาห์</th><th scope="col">ที่มา</th></tr></thead><tbody>'
-      + ['DTWEXBGS', 'DTWEXEMEGS', 'DTWEXAFEGS', ...FX_PAIRS].map(id => {
-        const now = last(P(id)), st = stats(P(id), 365);
-        return `<tr><th scope="row">${esc(META[id].th)}<small>${now ? `ณ ${thDate(now[0])}` : ''}</small></th><td>${fmt(id, now?.[1])}</td><td>${pct(id, 1)}</td><td>${pct(id, 7)}</td><td>${pct(id, 30)}</td><td>${pct(id, 365)}</td><td>${fmt(id, st.low)}</td><td>${fmt(id, st.high)}</td><td>${esc(S(id).source || '—')}</td></tr>`;
-      }).join('') + '</tbody>';
   }
   function drawPanel(panel, index) {
     const box = document.querySelector(`[data-panel="${index}"]`), el = box.querySelector('.macro-chart'), tip = box.querySelector('.macro-tooltip');
@@ -271,9 +247,9 @@
     $('macro-tab-title').textContent = current.title;
     $('macro-tab-note').textContent = current.note;
     $('macro-panels').innerHTML = current.panels.map((p, i) => `<div class="macro-panel" data-panel="${i}"><h3>${esc(p.title)}</h3><div class="macro-legend">`
-      + p.series.map(id => `<button type="button" data-toggle="${id}" data-in="${i}" aria-pressed="${!hidden.has(id)}" style="--series-color:${style.getPropertyValue(META[id].color).trim()}"><i></i>${esc(META[id].short)} ${fmt(id, last(P(id))?.[1])}</button>`).join('')
+      + p.series.map(id => `<button type="button" data-toggle="${id}" aria-pressed="${!hidden.has(id)}" style="--series-color:${style.getPropertyValue(META[id].color).trim()}"><i></i>${esc(META[id].short)} ${fmt(id, last(P(id))?.[1])}</button>`).join('')
       + `</div><div class="macro-plot"><div class="macro-chart"></div><div class="macro-tooltip" hidden></div><div class="macro-empty" hidden>ไม่มีข้อมูลสำหรับชุดที่เลือก</div></div></div>`).join('');
-    document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.toggle, panel = current.panels[b.dataset.in]; if (panel.single) { panel.series.forEach(s => hidden.add(s)); hidden.delete(id); } else if (hidden.has(id)) hidden.delete(id); else hidden.add(id); renderCharts(); }));
+    document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.toggle; if (hidden.has(id)) hidden.delete(id); else hidden.add(id); renderCharts(); }));
     current.panels.forEach(drawPanel);
   }
   function renderHeader() {
@@ -299,5 +275,5 @@
       $('macro-asof').textContent = 'ไม่สามารถอ่านข้อมูล';
     }
   }
-  if ($('macro-status')) load(); // energy.html loads this file only for the shared helpers
+  if ($('macro-status')) load(); // energy.html and fx.html load this file only for the shared helpers
 })();

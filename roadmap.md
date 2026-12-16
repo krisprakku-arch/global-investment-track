@@ -1,5 +1,8 @@
+# FX Desk
+- [x] Move FX out of the macro page into its own page (fx.html) with a navigation button on every page.
+
 # Bank health (FRED)
-- [x] Add FX tab to the macro page: trade-weighted dollar indexes, Fed swap lines, daily exchange rates, FX Monitor table and three cards.
+- [x] Add FX data (shown on the FX page): trade-weighted dollar indexes, Fed swap lines, daily exchange rates, FX Monitor table and three cards.
 - [x] Add commercial bank tab to the macro page: reserves vs deposits, Fed lending to banks, delinquency rates, three cards and an indicator group.
 - [ ] Verify the bank series through the direct FRED API on GitHub — the sandbox has no key; a unit mismatch keeps the mirror values rather than publishing wrong ones.
 

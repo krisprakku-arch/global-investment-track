@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="th" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FX Desk | ค่าเงินบาท ดัชนีดอลลาร์ของเฟด และสภาพคล่องดอลลาร์โลก</title>
+<meta name="description" content="ติดตามอัตราแลกเปลี่ยน USD/THB, EUR/USD, USD/JPY, GBP/USD, USD/CNY ดัชนีดอลลาร์ถ่วงน้ำหนักการค้าของเฟด และยอด Fed Dollar Swap Lines">
+<meta property="og:title" content="FX Desk | ค่าเงินและดอลลาร์โลก">
+<meta property="og:description" content="USD/THB และคู่เงินหลัก ดัชนีดอลลาร์ของเฟด (Broad, ตลาดเกิดใหม่, ประเทศพัฒนาแล้ว) และ Fed Dollar Swap Lines">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=20261120d">
+<link rel="stylesheet" href="assets/macro.css?v=20261215a">
+<link rel="stylesheet" href="assets/fx.css?v=20261216a">
+</head>
+<body class="macro-page fx-page">
+<header class="masthead"><div class="mast-inner">
+ <div class="brand"><span class="eyebrow">FX Research · FRED · Federal Reserve H.10</span><h1>ค่าเงินและดอลลาร์โลก</h1></div>
+ <div class="mast-meta"><div id="fx-asof">กำลังอ่านข้อมูลค่าเงิน…</div><div>ตรวจข้อมูล 05:00, 09:00, 12:00, 15:00, 18:00 น.<br>จันทร์–เสาร์ เวลาไทย</div></div>
+</div></header>
+<nav class="secnav" aria-label="สลับหน้าการลงทุน"><div class="secnav-inner">
+ <a href="index.html">🌐 ภาพรวมตลาดโลก</a><a href="funds.html">📊 กองทุนบัวหลวง</a><a href="compare.html">📈 เปรียบเทียบกองทุน</a><a href="macro.html">🏛️ เศรษฐกิจ &amp; เครดิต</a><a href="energy.html">⛽ พลังงาน</a><a href="fx.html" aria-current="page">💱 ค่าเงิน</a>
+</div></nav>
+<main class="wrap">
+ <section class="macro-intro"><div><h2>FX Desk</h2><p>อัตราแลกเปลี่ยนรายวัน · ดัชนีดอลลาร์ถ่วงน้ำหนักการค้าของเฟด · สภาพคล่องดอลลาร์โลก (Fed Swap Lines)</p></div></section>
+ <p class="macro-status" id="fx-status" role="status">กำลังโหลดข้อมูล…</p>
+
+ <section class="macro-pulse" aria-label="สรุปสถานะค่าเงิน">
+  <article class="macro-meter" id="fx-meter" aria-live="polite"></article>
+  <div class="macro-cards" id="fx-cards"></div>
+ </section>
+
+ <section class="macro-chart-section" aria-label="กราฟค่าเงิน">
+  <div class="macro-tabs" role="tablist" aria-label="หมวดกราฟ" id="fx-tabs"></div>
+  <div class="macro-chart-head"><h2 id="fx-tab-title"></h2><div class="macro-periods" role="group" aria-label="ช่วงเวลา">
+   <button data-period="1Y" aria-pressed="false">1Y</button><button data-period="3Y" aria-pressed="true">3Y</button><button data-period="5Y" aria-pressed="false">5Y</button><button data-period="10Y" aria-pressed="false">10Y</button>
+  </div></div>
+  <p class="macro-tab-note" id="fx-tab-note"></p>
+  <div id="fx-panels"></div>
+ </section>
+
+ <section class="macro-table-section"><h2>FX Monitor</h2><p class="macro-sub">% เปลี่ยนแปลงเทียบค่าปิดก่อนหน้า · Swap Lines แสดงการเปลี่ยนแปลงเป็นพันล้านดอลลาร์ เพราะยอดปกติอยู่ใกล้ศูนย์</p>
+  <div class="scroll-x"><table class="macro-table" id="fx-table" aria-label="ตารางค่าเงินและดัชนีดอลลาร์"></table></div></section>
+
+ <p class="macro-note">สถานะดอลลาร์ดูจากการเปลี่ยนแปลง 1 เดือนของดัชนีดอลลาร์ Broad ของเฟด: เพิ่มขึ้น 0.5% ขึ้นไป = ดอลลาร์แข็งค่า · ลดลง 0.5% ขึ้นไป = ดอลลาร์อ่อนค่า · น้อยกว่านั้น = ทรงตัว<br>
+ อัตราแลกเปลี่ยนใช้ค่า H.10 ของเฟด (ออกช้าราว 1 สัปดาห์) เมื่อดึงจาก FRED ได้ และใช้ราคาตลาดจาก TradingView เป็นตัวสำรอง ดูที่มาแต่ละคู่ในตาราง · Swap Lines ไม่มีป้ายสถานะ<br>
+ ข้อมูลย้อนหลังเกิน 2 ปีเก็บเป็นรายสัปดาห์ · — = ข้อมูลไม่เพียงพอ · ใช้เพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน</p>
+ <footer class="foot">ที่มา: <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED, Federal Reserve Bank of St. Louis</a> · Federal Reserve H.10 และ H.4.1 · ราคาตลาดสำรองจาก TradingView · This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</footer>
+</main>
+<script src="assets/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="assets/macro.js?v=20261216b"></script>
+<script src="assets/fx.js?v=20261216a"></script>
+</body>
+</html>

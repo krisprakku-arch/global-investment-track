@@ -1,0 +1,4 @@
+.fx-strong { --regime: var(--m-orange); }
+.fx-weak { --regime: var(--m-blue); }
+.fx-flat { --regime: var(--m-green); }
+.fx-unknown { --regime: var(--text-3); }
