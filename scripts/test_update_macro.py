@@ -69,7 +69,27 @@ class MacroRules(unittest.TestCase):
         loans = spec['WLCFLL']
         self.assertEqual(m.clean([('2026-12-09', '8871')], loans['fred_scale']), m.clean([('2026-12-09', 8871000000.0)], loans['tv_scale']))
         res = spec['WRESBAL']
-        self.assertEqual(m.clean([('2026-12-09', '2992.295')], res['fred_scale']), m.clean([('2026-12-09', 2992295000000.0)], res['tv_scale']))
+        self.assertEqual(m.clean([('2026-12-09', '2992295')], res['fred_scale']), m.clean([('2026-12-09', 2992295000000.0)], res['tv_scale']))
+
+        self.assertEqual(m.clean([('2026-12-09', '2992295')], res['fred_scale']), [['2026-12-09', 2992.295]])  # FRED publishes USD millions
+
+    def test_swap_line_units_agree_and_zero_balances_are_accepted(self):
+        swaps = next(s for s in m.SERIES if s['id'] == 'SWPT')
+        self.assertEqual(m.clean([('2026-12-09', '121')], swaps['fred_scale']), m.clean([('2026-12-09', 121000000.0)], swaps['tv_scale']))
+        self.assertEqual(m.clean([('2026-12-09', '121')], swaps['fred_scale']), [['2026-12-09', 0.121]])
+        calm = [[f'2026-01-{i:02d}', 0.0] for i in range(1, 20)]
+        self.assertTrue(m.plausible(calm, [['2025-12-31', 449.0]], swaps['guard']))
+
+    def test_fx_fallback_bars_are_dated_by_trading_day(self):
+        from datetime import datetime, timezone
+        evening = datetime(2026, 12, 14, 22, 0, tzinfo=timezone.utc)
+        self.assertEqual(m.bar_day('FX_IDC:USDTHB', evening), '2026-12-15')
+        self.assertEqual(m.bar_day('FRED:DEXCHUS', datetime(2026, 12, 11, tzinfo=timezone.utc)), '2026-12-11')
+
+    def test_fx_pairs_without_a_fred_mirror_use_market_rates_quoted_the_same_way(self):
+        spec = {s['id']: s['tv'] for s in m.SERIES}
+        self.assertEqual([spec[k] for k in ('DEXTHUS', 'DEXUSEU', 'DEXJPUS', 'DEXUSUK')],
+                         ['FX_IDC:USDTHB', 'FX_IDC:EURUSD', 'FX_IDC:USDJPY', 'FX_IDC:GBPUSD'])
 
 
 class MacroBuild(unittest.TestCase):

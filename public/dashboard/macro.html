@@ -23,7 +23,7 @@
  <a href="index.html">🌐 ภาพรวมตลาดโลก</a><a href="funds.html">📊 กองทุนบัวหลวง</a><a href="compare.html">📈 เปรียบเทียบกองทุน</a><a href="macro.html" aria-current="page">🏛️ เศรษฐกิจ &amp; เครดิต</a><a href="energy.html">⛽ พลังงาน</a>
 </div></nav>
 <main class="wrap">
- <section class="macro-intro"><div><h2>Macro &amp; Credit Desk</h2><p>Credit Spread · สภาพคล่องเฟด · ธนาคารพาณิชย์ · Yield Curve · เงินเฟ้อและการจ้างงานสหรัฐฯ</p></div></section>
+ <section class="macro-intro"><div><h2>Macro &amp; Credit Desk</h2><p>Credit Spread · สภาพคล่องเฟด · ธนาคารพาณิชย์ · ค่าเงินและดอลลาร์โลก · Yield Curve · เงินเฟ้อและการจ้างงานสหรัฐฯ</p></div></section>
  <p class="macro-status" id="macro-status" role="status">กำลังโหลดข้อมูล…</p>
 
  <section class="macro-pulse" aria-label="สรุปสถานะเครดิตและเศรษฐกิจ">
@@ -42,16 +42,19 @@
 
  <section class="macro-table-section"><h2>Credit Risk Matrix</h2><p class="macro-sub">ส่วนต่างผลตอบแทนหุ้นกู้เทียบพันธบัตรรัฐบาลสหรัฐฯ (Option-Adjusted Spread) แยกตามอันดับเครดิต · หน่วย bps</p>
   <div class="scroll-x"><table class="macro-table" id="macro-credit-table" aria-label="ตาราง Credit Spread ตามอันดับเครดิต"></table></div></section>
+ <section class="macro-table-section"><h2>FX Monitor</h2><p class="macro-sub">ดัชนีดอลลาร์ถ่วงน้ำหนักการค้าของเฟดและอัตราแลกเปลี่ยนรายวัน · % เปลี่ยนแปลงเทียบค่าปิดก่อนหน้า</p>
+  <div class="scroll-x"><table class="macro-table" id="macro-fx-table" aria-label="ตารางค่าเงินและดัชนีดอลลาร์"></table></div></section>
  <section class="macro-table-section"><h2>ตัวชี้วัดเศรษฐกิจและสภาพคล่อง</h2>
   <div class="scroll-x"><table class="macro-table" id="macro-indicator-table" aria-label="ตารางตัวชี้วัดเศรษฐกิจ"></table></div></section>
 
  <p class="macro-note">เกณฑ์ Credit Risk Meter ใช้ US High Yield OAS: ต่ำกว่า 400 bps = ปกติ · 400–499 = เฝ้าระวัง · 500–699 = ตึงเครียด · 700 bps ขึ้นไป = วิกฤต<br>
  สถานะรายอันดับเครดิตเทียบกับช่วง 5 ปีล่าสุด (Percentile): ต่ำกว่า 60 = ปกติ · 60–84 = เฝ้าระวัง · 85 ขึ้นไป = ตึงเครียด · Net Liquidity = งบดุลเฟด − RRP − TGA<br>
  สถานะกลุ่มธนาคารพาณิชย์ (ยอดกู้จากเฟดและอัตราหนี้ค้างชำระ) ใช้เกณฑ์ Percentile 5 ปีเดียวกัน · เงินที่ธนาคารกู้จากเฟดรวม Discount Window และวงเงินช่วยเหลืออื่น<br>
+ อัตราแลกเปลี่ยนใช้ค่า H.10 ของเฟด (ออกช้าราว 1 สัปดาห์) เมื่อดึงจาก FRED ได้ และใช้ราคาตลาดจาก TradingView เป็นตัวสำรอง ดูที่มาแต่ละคู่ในตาราง FX Monitor · Swap Lines ไม่มีป้ายสถานะ<br>
  ข้อมูลย้อนหลังเกิน 2 ปีเก็บเป็นรายสัปดาห์ · — = ข้อมูลไม่เพียงพอ · ใช้เพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน</p>
  <footer class="foot">ที่มา: <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED, Federal Reserve Bank of St. Louis</a> · ICE BofA Indices · This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</footer>
 </main>
 <script src="assets/vendor/lightweight-charts.standalone.production.js"></script>
-<script src="assets/macro.js?v=20261215c"></script>
+<script src="assets/macro.js?v=20261216a"></script>
 </body>
 </html>

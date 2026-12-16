@@ -56,13 +56,25 @@ SERIES = [
     S('SAHMREALTIME', 'Sahm Rule Recession Indicator', 'labor', 'pp', 'M'),
     S('PAYEMS', 'Nonfarm Payrolls (level)', 'raw', 'thousand', 'M', 1, 1e-3, guard=True),
     S('USREC', 'NBER Recession Indicator', 'raw', 'flag', 'M'),
-    # Banking system: H.4.1 reserves (FRED USD bn) and Fed loans (FRED USD mn), H.8 deposits (FRED USD bn), quarterly delinquency.
-    S('WRESBAL', 'Reserve Balances with Federal Reserve Banks', 'banks', 'USD bn', 'W', 1, 1e-9, guard=True),
+    # Banking system: H.4.1 reserves and Fed loans (FRED USD mn), H.8 deposits (FRED USD bn), quarterly delinquency.
+    S('WRESBAL', 'Reserve Balances with Federal Reserve Banks', 'banks', 'USD bn', 'W', 1e-3, 1e-9, guard=True),
     S('DPSACBW027SBOG', 'Deposits, All Commercial Banks', 'banks', 'USD bn', 'W', 1, 1e-9, guard=True),
     S('WLCFLL', 'Fed Loans to Banks (discount window and other facilities)', 'banks', 'USD bn', 'W', 1e-3, 1e-9, guard=200),
     S('DRCRELEXFACBS', 'Delinquency Rate: Commercial Real Estate Loans', 'banks', '%', 'Q'),
     S('DRCCLACBS', 'Delinquency Rate: Credit Card Loans', 'banks', '%', 'Q'),
     S('DRALACBS', 'Delinquency Rate: All Loans', 'banks', '%', 'Q'),
+    # Dollar and FX: Fed trade-weighted indexes (2006 = 100), H.4.1 swap lines (FRED USD mn) and H.10 daily rates.
+    # SWPT has no level guard: it sits at zero in calm times and reaches hundreds of billions in a dollar squeeze.
+    # H.10 pairs missing from the FRED mirror fall back to TradingView market rates, quoted the same way round.
+    S('DTWEXBGS', 'Nominal Broad US Dollar Index', 'fx', 'index', 'D', guard=True),
+    S('DTWEXEMEGS', 'Nominal Emerging Market Economies US Dollar Index', 'fx', 'index', 'D', guard=True),
+    S('DTWEXAFEGS', 'Nominal Advanced Foreign Economies US Dollar Index', 'fx', 'index', 'D', guard=True),
+    S('SWPT', 'Central Bank Liquidity Swaps (Fed dollar swap lines)', 'fx', 'USD bn', 'W', 1e-3, 1e-9),
+    S('DEXTHUS', 'Thai Baht to One US Dollar', 'fx', 'THB per USD', 'D', tv='FX_IDC:USDTHB', guard=True),
+    S('DEXUSEU', 'US Dollars to One Euro', 'fx', 'USD per EUR', 'D', tv='FX_IDC:EURUSD', guard=True),
+    S('DEXJPUS', 'Japanese Yen to One US Dollar', 'fx', 'JPY per USD', 'D', tv='FX_IDC:USDJPY', guard=True),
+    S('DEXUSUK', 'US Dollars to One British Pound', 'fx', 'USD per GBP', 'D', tv='FX_IDC:GBPUSD', guard=True),
+    S('DEXCHUS', 'Chinese Yuan to One US Dollar', 'fx', 'CNY per USD', 'D', guard=True),
 ]
 DERIVED = {
     'NETLIQ': dict(name='US Net Liquidity (WALCL - RRP - TGA)', group='liquidity', unit='USD bn', freq='W'),
@@ -184,12 +196,17 @@ def fetch_fred(series_id, key, start):
     return []
 
 
+def bar_day(symbol, ts):
+    """FX daily bars open at 21:00-22:00 UTC the evening before; label them with the trading day they cover."""
+    return str(ts + timedelta(hours=6) if symbol.startswith('FX_IDC:') else ts)[:10]
+
+
 def fetch_tradingview(symbol):
     import tradingview  # needs websocket-client; imported lazily so tests run without it
     frame = tradingview.history(symbol, 3000)
     if frame is None:
         return []
-    return [(str(ts)[:10], close) for ts, close in frame['Close'].items()]
+    return [(bar_day(symbol, ts), close) for ts, close in frame['Close'].items()]
 
 
 def load_series(spec, key, start, fred=fetch_fred, tv=fetch_tradingview):

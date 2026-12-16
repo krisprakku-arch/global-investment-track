@@ -29,7 +29,7 @@ This project was built with [Lovable](https://lovable.dev).
 
 ## เศรษฐกิจมหภาคและตลาดเครดิต (FRED)
 
-- เปิด `macro.html` จากแถบนำทาง เพื่อดู Credit Risk Meter, Credit Spread ตามอันดับเครดิต (IG, BB, B, CCC, High Yield), ดัชนีความตึงเครียดทางการเงิน, Net Liquidity, สุขภาพธนาคารพาณิชย์ (เงินสำรอง เงินฝาก ยอดกู้จากเฟด หนี้ค้างชำระ), Yield Curve, เงินเฟ้อและตลาดแรงงานสหรัฐฯ
+- เปิด `macro.html` จากแถบนำทาง เพื่อดู Credit Risk Meter, Credit Spread ตามอันดับเครดิต (IG, BB, B, CCC, High Yield), ดัชนีความตึงเครียดทางการเงิน, Net Liquidity, สุขภาพธนาคารพาณิชย์ (เงินสำรอง เงินฝาก ยอดกู้จากเฟด หนี้ค้างชำระ), ค่าเงินและดอลลาร์โลก (ดัชนีดอลลาร์ถ่วงน้ำหนักการค้า, Fed Swap Lines, อัตราแลกเปลี่ยนรายวัน USD/THB EUR/USD USD/JPY GBP/USD USD/CNY), Yield Curve, เงินเฟ้อและตลาดแรงงานสหรัฐฯ
 - หน้าเว็บเปิดใช้ได้ทันทีด้วยข้อมูลจริงที่เก็บไว้ใน `public/dashboard/data/macro.json`
 - สมัคร FRED API Key ฟรีที่ https://fred.stlouisfed.org → My Account → API Keys → Request API Key
 - ใน GitHub ของที่เก็บโค้ดนี้ เปิด **Settings → Secrets and variables → Actions → New repository secret** ตั้งชื่อ **FRED_API_KEY** และวาง Key (อย่าใส่ในโค้ดหรือส่งในแชต)
