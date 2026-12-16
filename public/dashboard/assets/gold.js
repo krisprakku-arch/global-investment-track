@@ -48,7 +48,7 @@
   const signed = (v, text) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${text}`;
   const thDate = d => { const [y, m, dd] = d.split('-'); return `${Number(dd)}/${Number(m)}/${y}`; };
   const num = (v, digits) => v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  // kind: usd / thb prices, rate (% level, moves in bps), bn (USD bn), plain index or ratio.
+  // kind: usd / thb prices, rate (% level, moves in bps), bn (USD bn), t (tonnes, moves in tonnes), plain index or ratio.
   const META = {
     XAUUSD: { th: 'ทองคำ Spot (ดอลลาร์ต่อออนซ์)', short: 'ทองคำ', color: '--m-yellow', kind: 'usd' },
     GOLD_THB: { th: 'ทองคำแท่ง 96.5% (บาทต่อบาททอง ค่าประมาณ)', short: 'ทองคำแท่งไทย', color: '--m-orange', kind: 'thb' },
@@ -60,6 +60,7 @@
     DXY: { th: 'DXY ดัชนีดอลลาร์ตลาด', short: 'DXY', color: '--m-blue' },
     DTWEXBGS: { th: 'ดัชนีดอลลาร์ Broad ของเฟด', short: 'ดอลลาร์ Broad', color: '--m-green' },
     NETLIQ: { th: 'สภาพคล่องสุทธิของเฟด (Net Liquidity)', short: 'Net Liquidity', color: '--m-green', kind: 'bn' },
+    GLD_TONNES: { th: 'ทองคำที่กองทุน SPDR GLD ถือ (ตัน)', short: 'GLD ถือทองคำ', color: '--m-orange', kind: 't' },
   };
   const DRIVERS = [
     { id: 'DFII10', why: 'ทองคำไม่มีดอกเบี้ย เมื่อผลตอบแทนแท้จริงของพันธบัตรสูงขึ้น การถือทองคำจึงเสียโอกาสมากขึ้น' },
@@ -82,12 +83,15 @@
       note: 'เงินเฟ้อคาดการณ์ = ผลตอบแทนพันธบัตร 10 ปี ลบดอกเบี้ยแท้จริง · Net Liquidity = งบดุลเฟด − RRP − TGA สภาพคล่องที่เพิ่มขึ้นมักหนุนสินทรัพย์ที่ไม่มีดอกเบี้ยอย่างทองคำ',
       panels: [{ title: 'ทองคำ (แกนขวา) และเงินเฟ้อคาดการณ์ 10 ปี (แกนซ้าย)', right: ['XAUUSD'], left: ['T10YIE'] },
         { title: 'ทองคำ (แกนขวา) และ Net Liquidity ของเฟด (แกนซ้าย พันล้านดอลลาร์)', right: ['XAUUSD'], left: ['NETLIQ'] }] },
+    { id: 'etf', label: '🏦 กองทุน ETF', title: 'ทองคำ เทียบปริมาณทองคำที่กองทุน SPDR GLD ถือ',
+      note: 'GLD เป็นกองทุน ETF ทองคำที่ใหญ่ที่สุดในโลก ปริมาณทองคำที่ถือเพิ่มขึ้นเมื่อมีเงินไหลเข้ากองทุน และลดลงเมื่อมีการขายคืน · ถ้าราคาทองคำขึ้นโดยที่กองทุนไม่ได้ถือเพิ่ม แปลว่าแรงซื้อมาจากกลุ่มอื่น เช่น ธนาคารกลาง · เป็นกองทุนเดียว ไม่ใช่ยอดรวมกองทุน ETF ทองคำทั้งโลก',
+      panels: [{ title: 'ทองคำ (แกนขวา) และทองคำที่ GLD ถือ (แกนซ้าย ตัน)', right: ['XAUUSD'], left: ['GLD_TONNES'] }] },
     { id: 'ratio', label: '⚖️ ทองคำ/เงิน', title: 'อัตราส่วนทองคำต่อเงิน',
       note: 'ทองคำ 1 ออนซ์แลกเงินได้กี่ออนซ์ · ค่าสูงมักเกิดในช่วงตลาดกลัวความเสี่ยง (ทองคำแข็งกว่าเงิน) ค่าที่ลดลงมักมากับช่วงเศรษฐกิจและภาคอุตสาหกรรมฟื้นตัว',
       panels: [{ title: 'อัตราส่วนทองคำต่อเงิน', right: ['GOLD_SILVER'] }] },
   ];
-  const CARDS = ['XAUUSD', 'GOLD_THB', 'DFII10', 'DXY', 'T10YIE', 'GOLD_SILVER'];
-  const ROWS = ['XAUUSD', 'GOLD_THB', 'XAGUSD', 'GOLD_SILVER', 'DFII10', 'T10YIE', 'DGS10', 'DXY', 'DTWEXBGS', 'NETLIQ'];
+  const CARDS = ['XAUUSD', 'GOLD_THB', 'DFII10', 'DXY', 'T10YIE', 'GLD_TONNES'];
+  const ROWS = ['XAUUSD', 'GOLD_THB', 'XAGUSD', 'GOLD_SILVER', 'DFII10', 'T10YIE', 'DGS10', 'DXY', 'DTWEXBGS', 'NETLIQ', 'GLD_TONNES'];
   let data = { series: {} }, tab = 'price', period = '3Y', charts = [];
   const hidden = new Set(['GOLD_THB', 'XAGUSD']);
   const S = id => data.series[id] || {};
@@ -99,13 +103,16 @@
     if (kind === 'thb') return `฿${num(v, 0)}`;
     if (kind === 'rate') return `${num(v, 2)}%`;
     if (kind === 'bn') return `$${num(v, 0)} bn`;
+    if (kind === 't') return `${num(v, 2)} ตัน`;
     return num(v, 2);
   }
-  // Rates move in basis points; everything else in %.
-  function move(id, days) { return META[id].kind === 'rate' ? change(P(id), days) : pctChange(P(id), days); }
+  // Rates move in basis points and holdings in tonnes; everything else in %.
+  const absolute = id => META[id].kind === 'rate' || META[id].kind === 't';
+  function move(id, days) { return absolute(id) ? change(P(id), days) : pctChange(P(id), days); }
   function delta(id, days) {
     const v = move(id, days);
     if (!isNum(v)) return '—';
+    if (META[id].kind === 't') return signed(v, `${num(Math.abs(v), 2)} ตัน`);
     return META[id].kind === 'rate' ? signed(v, `${Math.abs(Math.round(v * 100))} bps`) : signed(v, `${Math.abs(v).toFixed(2)}%`);
   }
   const effects = () => DRIVERS.map(d => driver(d.id, move(d.id, 30)));
@@ -161,7 +168,7 @@
     charts.push(chart);
     shown.forEach(s => {
       const line = chart.addSeries(LW.LineSeries, { color: color(META[s.id].color), lineWidth: 2, priceLineVisible: false, lastValueVisible: true, priceScaleId: s.left ? 'left' : 'right',
-        priceFormat: { type: 'custom', minMove: 0.01, formatter: v => fmt(s.id, v).replace(/[$฿]| bn/g, '') } });
+        priceFormat: { type: 'custom', minMove: 0.01, formatter: v => fmt(s.id, v).replace(/[$฿]| bn| ตัน/g, '') } });
       line.setData(s.rows.map(r => ({ time: r[0], value: r[1] })));
     });
     chart.timeScale().fitContent();
@@ -205,6 +212,10 @@
       const json = await r.json();
       if (!json || typeof json.series !== 'object') throw new Error('invalid');
       data = json;
+      try { // GLD holdings live in their own file; the page keeps working without it
+        const etf = await (await fetch(`data/gold.json?t=${Date.now()}`, { cache: 'no-store' })).json();
+        if (etf && etf.series && typeof etf.series === 'object') data = { ...json, series: { ...json.series, ...etf.series } };
+      } catch { /* shown as no data */ }
       $('gold-tabs').innerHTML = TABS.map(t => `<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === tab}">${esc(t.label)}</button>`).join('');
       document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(el => el.setAttribute('aria-selected', String(el === b))); renderCharts(); }));
       document.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => { period = b.dataset.period; document.querySelectorAll('[data-period]').forEach(el => el.setAttribute('aria-pressed', String(el === b))); renderCharts(); }));

@@ -44,6 +44,8 @@ jobs:
         run: python scripts/update_energy.py
       - name: Update Strait of Hormuz and chokepoint ship transits
         run: python scripts/update_shipping.py
+      - name: Update gold held by SPDR Gold Shares (GLD)
+        run: python scripts/update_gold.py
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"

@@ -49,6 +49,7 @@ jobs:
           test -f _site/data/macro.json
           test -f _site/data/energy.json
           test -f _site/data/shipping.json
+          test -f _site/data/gold.json
           echo "staged files: $(find _site -type f | wc -l)"
 
       - uses: actions/configure-pages@v5

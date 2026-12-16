@@ -31,7 +31,7 @@ This project was built with [Lovable](https://lovable.dev).
 
 - เปิด `macro.html` จากแถบนำทาง เพื่อดู Credit Risk Meter, Credit Spread ตามอันดับเครดิต (IG, BB, B, CCC, High Yield), ดัชนีความตึงเครียดทางการเงิน, Net Liquidity, สุขภาพธนาคารพาณิชย์ (เงินสำรอง เงินฝาก ยอดกู้จากเฟด หนี้ค้างชำระ), Yield Curve, เงินเฟ้อและตลาดแรงงานสหรัฐฯ
 - เปิด `fx.html` (ปุ่ม 💱 ค่าเงิน) เพื่อดูอัตราแลกเปลี่ยนรายวัน USD/THB EUR/USD USD/JPY GBP/USD USD/CNY, ดัชนีดอลลาร์ถ่วงน้ำหนักการค้าของเฟด, DXY (ราคาตลาดจาก TradingView เพราะ FRED ไม่มี) และ Fed Swap Lines หน้านี้อ่านข้อมูลจาก `macro.json` ชุดเดียวกัน
-- เปิด `gold.html` (ปุ่ม 🥇 ทองคำ) เพื่อดูราคาทองคำ Spot และค่าประมาณทองคำแท่ง 96.5% เป็นเงินบาท เทียบกับดอกเบี้ยแท้จริง 10 ปี, DXY, เงินเฟ้อคาดการณ์, Net Liquidity ของเฟด และอัตราส่วนทองคำต่อเงิน (ราคา Spot จาก TradingView เพราะ FRED ไม่มี; ยังไม่มีข้อมูลการถือของ ETF และการซื้อของธนาคารกลาง)
+- เปิด `gold.html` (ปุ่ม 🥇 ทองคำ) เพื่อดูราคาทองคำ Spot และค่าประมาณทองคำแท่ง 96.5% เป็นเงินบาท เทียบกับดอกเบี้ยแท้จริง 10 ปี, DXY, เงินเฟ้อคาดการณ์, Net Liquidity ของเฟด และอัตราส่วนทองคำต่อเงิน (ราคา Spot จาก TradingView เพราะ FRED ไม่มี) และปริมาณทองคำที่กองทุน SPDR GLD ถือ (`scripts/update_gold.py` → `data/gold.json` ไม่ต้องใช้ API Key; ยังไม่มีข้อมูลการซื้อของธนาคารกลาง)
 - หน้าเว็บเปิดใช้ได้ทันทีด้วยข้อมูลจริงที่เก็บไว้ใน `public/dashboard/data/macro.json`
 - สมัคร FRED API Key ฟรีที่ https://fred.stlouisfed.org → My Account → API Keys → Request API Key
 - ใน GitHub ของที่เก็บโค้ดนี้ เปิด **Settings → Secrets and variables → Actions → New repository secret** ตั้งชื่อ **FRED_API_KEY** และวาง Key (อย่าใส่ในโค้ดหรือส่งในแชต)
