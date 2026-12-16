@@ -200,6 +200,12 @@ a.ticker-item:hover { background: rgba(255,255,255,.06); text-decoration: none; 
 .secnav a.on, .secnav a[aria-current] { color: var(--accent); border-bottom-color: var(--accent); }
 .secnav a.nav-pack { margin-left: auto; align-self: center; padding: 5px 12px; border: 1px solid var(--accent); border-radius: 7px; color: var(--accent); }
 .secnav a.nav-pack:hover { background: var(--accent); color: #fff; }
+.theme-toggle {
+  position: sticky; right: 0; margin-left: auto; align-self: center; flex: none; width: 38px; height: 32px; padding: 0;
+  border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text);
+  font-size: 16px; line-height: 1; cursor: pointer; box-shadow: -10px 0 10px var(--surface), 16px 0 0 var(--surface);
+}
+.theme-toggle:hover { border-color: var(--accent); }
 .anchor { scroll-margin-top: 58px; }
 .ticker-shell { margin-bottom: 0; }
 

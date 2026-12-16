@@ -275,5 +275,8 @@
       $('macro-asof').textContent = 'ไม่สามารถอ่านข้อมูล';
     }
   }
-  if ($('macro-status')) load(); // energy.html and fx.html load this file only for the shared helpers
+  if ($('macro-status')) { // energy.html and fx.html load this file only for the shared helpers
+    document.addEventListener('themechange', () => { if (data) renderCharts(); }); // chart canvases keep the colours they were drawn with
+    load();
+  }
 })();

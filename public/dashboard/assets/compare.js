@@ -209,5 +209,6 @@
       $('compare-search').disabled = true;
     }
   }
+  document.addEventListener('themechange', () => { if (funds.length) render(); }); // the chart canvas keeps the colours it was drawn with
   load();
 })();

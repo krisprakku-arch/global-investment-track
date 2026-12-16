@@ -1,5 +1,6 @@
 .compare-page { --compare-blue: #7db0ff; --compare-green: #61d09c; --compare-orange: #f6a85e; --compare-purple: #b08ae6; --compare-shadow: 0 12px 32px #00000040; }
-.compare-page .masthead { background: var(--bg); border-bottom: 1px solid var(--border); }
+.compare-page .masthead { background: var(--bg); color: var(--text); border-bottom: 1px solid var(--border); }
+.compare-page .mast-meta b { color: inherit; }
 .compare-page .mast-inner { padding-top: 28px; padding-bottom: 24px; }
 .compare-page h1 { font-size: 30px; letter-spacing: 0; }
 .compare-page .secnav-inner { flex-wrap: wrap; }
@@ -85,3 +86,4 @@ a#tv-attr-logo,
   clip: rect(0, 0, 0, 0) !important;
   clip-path: inset(100%) !important;
 }
+:root[data-theme="light"] .compare-page { --compare-blue: #0064ff; --compare-green: #0f8a6a; --compare-orange: #d9730d; --compare-purple: #6c3ea8; --compare-shadow: 0 12px 32px #0028501f; }

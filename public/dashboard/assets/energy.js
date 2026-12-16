@@ -266,5 +266,6 @@
       $('energy-asof').textContent = 'ไม่สามารถอ่านข้อมูล';
     }
   }
+  document.addEventListener('themechange', () => { if (data) renderCharts(); }); // chart canvases keep the colours they were drawn with
   load();
 })();
