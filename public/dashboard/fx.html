@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FX Desk | ค่าเงินบาท ดัชนีดอลลาร์ของเฟด และสภาพคล่องดอลลาร์โลก</title>
-<meta name="description" content="ติดตามอัตราแลกเปลี่ยน USD/THB, EUR/USD, USD/JPY, GBP/USD, USD/CNY ดัชนีดอลลาร์ถ่วงน้ำหนักการค้าของเฟด และยอด Fed Dollar Swap Lines">
+<meta name="description" content="ติดตามอัตราแลกเปลี่ยน USD/THB, EUR/USD, USD/JPY, GBP/USD, USD/CNY ดัชนีดอลลาร์ถ่วงน้ำหนักการค้าของเฟด ดัชนี DXY และยอด Fed Dollar Swap Lines">
 <meta property="og:title" content="FX Desk | ค่าเงินและดอลลาร์โลก">
 <meta property="og:description" content="USD/THB และคู่เงินหลัก ดัชนีดอลลาร์ของเฟด (Broad, ตลาดเกิดใหม่, ประเทศพัฒนาแล้ว) และ Fed Dollar Swap Lines">
 <meta property="og:type" content="website">
@@ -24,7 +24,7 @@
  <a href="index.html">🌐 ภาพรวมตลาดโลก</a><a href="funds.html">📊 กองทุนบัวหลวง</a><a href="compare.html">📈 เปรียบเทียบกองทุน</a><a href="macro.html">🏛️ เศรษฐกิจ &amp; เครดิต</a><a href="energy.html">⛽ พลังงาน</a><a href="fx.html" aria-current="page">💱 ค่าเงิน</a>
 </div></nav>
 <main class="wrap">
- <section class="macro-intro"><div><h2>FX Desk</h2><p>อัตราแลกเปลี่ยนรายวัน · ดัชนีดอลลาร์ถ่วงน้ำหนักการค้าของเฟด · สภาพคล่องดอลลาร์โลก (Fed Swap Lines)</p></div></section>
+ <section class="macro-intro"><div><h2>FX Desk</h2><p>อัตราแลกเปลี่ยนรายวัน · ดัชนีดอลลาร์ของเฟดและ DXY · สภาพคล่องดอลลาร์โลก (Fed Swap Lines)</p></div></section>
  <p class="macro-status" id="fx-status" role="status">กำลังโหลดข้อมูล…</p>
 
  <section class="macro-pulse" aria-label="สรุปสถานะค่าเงิน">
@@ -46,11 +46,12 @@
 
  <p class="macro-note">สถานะดอลลาร์ดูจากการเปลี่ยนแปลง 1 เดือนของดัชนีดอลลาร์ Broad ของเฟด: เพิ่มขึ้น 0.5% ขึ้นไป = ดอลลาร์แข็งค่า · ลดลง 0.5% ขึ้นไป = ดอลลาร์อ่อนค่า · น้อยกว่านั้น = ทรงตัว<br>
  อัตราแลกเปลี่ยนใช้ค่า H.10 ของเฟด (ออกช้าราว 1 สัปดาห์) เมื่อดึงจาก FRED ได้ และใช้ราคาตลาดจาก TradingView เป็นตัวสำรอง ดูที่มาแต่ละคู่ในตาราง · Swap Lines ไม่มีป้ายสถานะ<br>
+ DXY เป็นดัชนีของ ICE ซึ่งไม่มีใน FRED จึงใช้ราคาตลาดจาก TradingView · สถานะดอลลาร์ด้านบนยังอิงดัชนี Broad ของเฟด<br>
  ข้อมูลย้อนหลังเกิน 2 ปีเก็บเป็นรายสัปดาห์ · — = ข้อมูลไม่เพียงพอ · ใช้เพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน</p>
- <footer class="foot">ที่มา: <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED, Federal Reserve Bank of St. Louis</a> · Federal Reserve H.10 และ H.4.1 · ราคาตลาดสำรองจาก TradingView · This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</footer>
+ <footer class="foot">ที่มา: <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED, Federal Reserve Bank of St. Louis</a> · Federal Reserve H.10 และ H.4.1 · ราคาตลาดและ DXY จาก TradingView · This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</footer>
 </main>
 <script src="assets/vendor/lightweight-charts.standalone.production.js"></script>
 <script src="assets/macro.js?v=20261216b"></script>
-<script src="assets/fx.js?v=20261216a"></script>
+<script src="assets/fx.js?v=20261216c"></script>
 </body>
 </html>

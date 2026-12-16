@@ -86,6 +86,20 @@ class MacroRules(unittest.TestCase):
         self.assertEqual(m.bar_day('FX_IDC:USDTHB', evening), '2026-12-15')
         self.assertEqual(m.bar_day('FRED:DEXCHUS', datetime(2026, 12, 11, tzinfo=timezone.utc)), '2026-12-11')
 
+    def test_dxy_monday_bar_opening_sunday_evening_is_dated_monday(self):
+        from datetime import datetime, timezone
+        self.assertEqual(m.bar_day('TVC:DXY', datetime(2026, 12, 13, 22, 0, tzinfo=timezone.utc)), '2026-12-14')
+        self.assertEqual(m.bar_day('TVC:DXY', datetime(2026, 12, 15, tzinfo=timezone.utc)), '2026-12-15')
+
+    def test_dxy_is_never_requested_from_fred(self):
+        asked = []
+        def fred(series_id, key, start):
+            asked.append(series_id)
+            return daily(30, 2.0)
+        result, _ = m.build(None, 'k', TODAY, fred=fred, tv=lambda s: daily(30, 105.0))
+        self.assertNotIn('DXY', asked)
+        self.assertEqual(result['series']['DXY']['source'], 'TradingView')
+
     def test_fx_pairs_without_a_fred_mirror_use_market_rates_quoted_the_same_way(self):
         spec = {s['id']: s['tv'] for s in m.SERIES}
         self.assertEqual([spec[k] for k in ('DEXTHUS', 'DEXUSEU', 'DEXJPUS', 'DEXUSUK')],
@@ -98,9 +112,12 @@ class MacroBuild(unittest.TestCase):
         def fred(series_id, key, start):
             calls.append(key)
             return daily(30, 2.0)
-        result, fresh = m.build(None, 'secret-key', TODAY, fred=fred, tv=lambda s: self.fail('mirror not needed'))
+        def tv(symbol):
+            self.assertEqual(symbol, 'TVC:DXY', 'mirror not needed')
+            return daily(30, 105.0)
+        result, fresh = m.build(None, 'secret-key', TODAY, fred=fred, tv=tv)
         self.assertEqual(fresh, len(m.SERIES))
-        self.assertEqual(result['sources'], [m.FRED_SOURCE])
+        self.assertEqual(result['sources'], [m.FRED_SOURCE, 'TradingView'])
         self.assertEqual(result['status'], 'live')
         self.assertNotIn('secret-key', __import__('json').dumps(result))
         self.assertEqual(set(calls), {'secret-key'})

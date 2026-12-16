@@ -27,9 +27,10 @@ MIN_POINTS = 12
 # FRED: WALCL & WTREGEN in USD millions, RRPONTSYD in USD billions, PAYEMS in thousands, spreads in percent.
 # TradingView publishes the same series in plain units (USD, persons). guard=True rejects >5x level jumps vs cache;
 # a number sets a wider limit for series that really do move many-fold (Fed lending to banks in a bank run).
-def S(id, name, group, unit, freq, fred_scale=1, tv_scale=1, tv=None, guard=False):
+# fred=False marks a series FRED does not publish (ICE's DXY); it is read from TradingView only.
+def S(id, name, group, unit, freq, fred_scale=1, tv_scale=1, tv=None, guard=False, fred=True):
     return dict(id=id, name=name, group=group, unit=unit, freq=freq, fred_scale=fred_scale,
-                tv_scale=tv_scale, tv=tv or f'FRED:{id}', guard=guard)
+                tv_scale=tv_scale, tv=tv or f'FRED:{id}', guard=guard, fred=fred)
 
 SERIES = [
     S('BAMLH0A0HYM2', 'US High Yield OAS', 'credit', 'bps', 'D', 100, 100),
@@ -75,6 +76,8 @@ SERIES = [
     S('DEXJPUS', 'Japanese Yen to One US Dollar', 'fx', 'JPY per USD', 'D', tv='FX_IDC:USDJPY', guard=True),
     S('DEXUSUK', 'US Dollars to One British Pound', 'fx', 'USD per GBP', 'D', tv='FX_IDC:GBPUSD', guard=True),
     S('DEXCHUS', 'Chinese Yuan to One US Dollar', 'fx', 'CNY per USD', 'D', guard=True),
+    # ICE's US Dollar Index (6 currencies, 1973 = 100) is licensed and not on FRED; market feed only.
+    S('DXY', 'US Dollar Index (ICE DXY)', 'fx', 'index', 'D', tv='TVC:DXY', guard=True, fred=False),
 ]
 DERIVED = {
     'NETLIQ': dict(name='US Net Liquidity (WALCL - RRP - TGA)', group='liquidity', unit='USD bn', freq='W'),
@@ -196,9 +199,12 @@ def fetch_fred(series_id, key, start):
     return []
 
 
+FX_FEEDS = ('FX_IDC:', 'TVC:DXY')
+
+
 def bar_day(symbol, ts):
     """FX daily bars open at 21:00-22:00 UTC the evening before; label them with the trading day they cover."""
-    return str(ts + timedelta(hours=6) if symbol.startswith('FX_IDC:') else ts)[:10]
+    return str(ts + timedelta(hours=6) if symbol.startswith(FX_FEEDS) else ts)[:10]
 
 
 def fetch_tradingview(symbol):
@@ -212,7 +218,7 @@ def fetch_tradingview(symbol):
 def load_series(spec, key, start, fred=fetch_fred, tv=fetch_tradingview):
     """Return (points, source) from the first source that answers, else (None, None)."""
     mirror = TV_SOURCE if spec['tv'].startswith('FRED:') else 'TradingView'
-    attempts = ([(FRED_SOURCE, lambda: fred(spec['id'], key, start), spec['fred_scale'])] if key else []) + \
+    attempts = ([(FRED_SOURCE, lambda: fred(spec['id'], key, start), spec['fred_scale'])] if key and spec['fred'] else []) + \
                [(mirror, lambda: tv(spec['tv']), spec['tv_scale'])]
     for source, call, scale in attempts:
         try:

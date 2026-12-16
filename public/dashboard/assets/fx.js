@@ -22,6 +22,7 @@
     DTWEXBGS: { th: 'ดัชนีดอลลาร์ถ่วงน้ำหนักการค้า (Broad)', short: 'Broad', color: '--m-blue' },
     DTWEXEMEGS: { th: 'ดอลลาร์เทียบตลาดเกิดใหม่ (EME)', short: 'ตลาดเกิดใหม่', color: '--m-orange' },
     DTWEXAFEGS: { th: 'ดอลลาร์เทียบประเทศพัฒนาแล้ว (AFE)', short: 'ประเทศพัฒนาแล้ว', color: '--m-green' },
+    DXY: { th: 'DXY ดัชนีดอลลาร์ตลาด (6 สกุลหลัก)', short: 'DXY', color: '--m-purple' },
     SWPT: { th: 'Fed Dollar Swap Lines (ยอดคงค้าง)', short: 'Swap Lines', color: '--m-red', level: true },
     DEXTHUS: { th: 'USD/THB (บาทต่อดอลลาร์)', short: 'USD/THB', color: '--m-blue' },
     DEXUSEU: { th: 'EUR/USD (ดอลลาร์ต่อยูโร)', short: 'EUR/USD', color: '--m-green', digits: 4 },
@@ -30,19 +31,19 @@
     DEXCHUS: { th: 'USD/CNY (หยวนต่อดอลลาร์)', short: 'USD/CNY', color: '--m-orange', digits: 4 },
   };
   const PAIRS = ['DEXTHUS', 'DEXUSEU', 'DEXJPUS', 'DEXUSUK', 'DEXCHUS'];
-  const INDEXES = ['DTWEXBGS', 'DTWEXEMEGS', 'DTWEXAFEGS'];
+  const INDEXES = ['DTWEXBGS', 'DTWEXEMEGS', 'DTWEXAFEGS', 'DXY'];
   const TABS = [
     { id: 'pairs', label: '💱 อัตราแลกเปลี่ยน', title: 'อัตราแลกเปลี่ยนรายวัน',
       note: 'กดชื่อคู่เงินเพื่อสลับกราฟ · USD/THB, USD/JPY, USD/CNY สูงขึ้น = สกุลนั้นอ่อนค่าเทียบดอลลาร์ ส่วน EUR/USD, GBP/USD สูงขึ้น = ดอลลาร์อ่อนค่า',
       panels: [{ title: 'อัตราแลกเปลี่ยน (เลือกดูทีละคู่เงิน)', series: PAIRS, single: true }] },
-    { id: 'dollar', label: '💵 ดัชนีดอลลาร์', title: 'ดัชนีดอลลาร์ถ่วงน้ำหนักการค้าของเฟด',
-      note: 'ถ่วงน้ำหนักตามการค้าจริงของสหรัฐฯ (2006 = 100) สูงขึ้น = ดอลลาร์แข็ง · เส้นตลาดเกิดใหม่ที่ขึ้นเร็วกว่าเส้นประเทศพัฒนาแล้วแปลว่าแรงกดดันอยู่ที่สกุลเงินตลาดเกิดใหม่ · กดชื่อชุดข้อมูลเพื่อเปิด/ปิดเส้น',
-      panels: [{ title: 'ดอลลาร์รวม เทียบตลาดเกิดใหม่และประเทศพัฒนาแล้ว (2006 = 100)', series: INDEXES }] },
+    { id: 'dollar', label: '💵 ดัชนีดอลลาร์', title: 'ดัชนีดอลลาร์ของเฟด เทียบ DXY ของตลาด',
+      note: 'ดัชนีของเฟดถ่วงน้ำหนักตามการค้าจริงของสหรัฐฯ (2006 = 100) ส่วน DXY เทียบ 6 สกุลหลักโดยยูโรหนักเกินครึ่ง (1973 = 100) ฐานต่างกันจึงควรเทียบทิศทาง ไม่ใช่ระดับ · สูงขึ้น = ดอลลาร์แข็ง · เส้นตลาดเกิดใหม่ที่ขึ้นเร็วกว่าเส้นประเทศพัฒนาแล้วแปลว่าแรงกดดันอยู่ที่สกุลเงินตลาดเกิดใหม่ · กดชื่อชุดข้อมูลเพื่อเปิด/ปิดเส้น',
+      panels: [{ title: 'ดัชนีดอลลาร์ของเฟด 3 ชุด และ DXY', series: INDEXES }] },
     { id: 'swaps', label: '🌊 สภาพคล่องดอลลาร์', title: 'Fed Dollar Liquidity Swaps',
       note: 'ดอลลาร์ที่เฟดปล่อยให้ธนาคารกลางต่างประเทศผ่าน Swap Lines · ปกติอยู่ใกล้ศูนย์ ยอดที่พุ่งขึ้นแปลว่าตลาดโลกขาดดอลลาร์ (เช่น มี.ค. 2020) · ข้อมูลรายสัปดาห์',
       panels: [{ title: 'ยอดคงค้าง Swap Lines (พันล้านดอลลาร์)', series: ['SWPT'] }] },
   ];
-  const CARDS = ['DTWEXEMEGS', 'DTWEXAFEGS', 'DEXTHUS', 'DEXUSEU', 'DEXJPUS', 'SWPT'];
+  const CARDS = ['DXY', 'DTWEXEMEGS', 'DEXTHUS', 'DEXUSEU', 'DEXJPUS', 'SWPT'];
   let data = { series: {} }, tab = 'pairs', period = '3Y', charts = [];
   const hidden = new Set(PAIRS.slice(1));
   const S = id => data.series[id] || {};
@@ -132,7 +133,7 @@
     const age = newest ? Math.round((Date.parse(new Date().toISOString().slice(0, 10)) - Date.parse(newest)) / DAY) : null;
     $('fx-asof').innerHTML = newest ? `ข้อมูลล่าสุด ณ ${thDate(newest)}${age > 5 ? ` <span class="macro-stale">· ล่าช้า ${age} วัน</span>` : ''}` : 'ยังไม่มีข้อมูล';
     const sources = [...new Set(ids.map(id => S(id).source).filter(Boolean))];
-    $('fx-status').textContent = `ที่มา: ${sources.join(' / ') || '—'} · ${ids.length} ชุดข้อมูล · ดัชนีดอลลาร์ของเฟดออกช้ากว่าราคาตลาดราว 1 สัปดาห์`;
+    $('fx-status').textContent = `ที่มา: ${sources.join(' / ') || '—'} · ${ids.length} ชุดข้อมูล · ดัชนีดอลลาร์ของเฟดออกช้ากว่าราคาตลาดราว 1 สัปดาห์ ส่วน DXY เป็นราคาตลาด`;
   }
   async function load() {
     try {
