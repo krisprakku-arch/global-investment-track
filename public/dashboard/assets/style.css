@@ -197,7 +197,7 @@ a.ticker-item:hover { background: rgba(255,255,255,.06); text-decoration: none; 
   border-bottom: 2px solid transparent; text-decoration: none;
 }
 .secnav a:hover { color: var(--text); text-decoration: none; }
-.secnav a.on { color: var(--accent); border-bottom-color: var(--accent); }
+.secnav a.on, .secnav a[aria-current] { color: var(--accent); border-bottom-color: var(--accent); }
 .secnav a.nav-pack { margin-left: auto; align-self: center; padding: 5px 12px; border: 1px solid var(--accent); border-radius: 7px; color: var(--accent); }
 .secnav a.nav-pack:hover { background: var(--accent); color: #fff; }
 .anchor { scroll-margin-top: 58px; }
