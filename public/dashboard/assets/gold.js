@@ -40,7 +40,11 @@
     xs.forEach((x, i) => { sxy += (x - mx) * (ys[i] - my); sxx += (x - mx) ** 2; syy += (ys[i] - my) ** 2; });
     return sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : null;
   }
-  globalThis.GoldDesk = { driver, bias, correlation };
+  function countrySeries(c) {
+    return { COUNTRY_NET: { points: c?.net || [], source: c?.source, freq: 'M' },
+      COUNTRY_TONNES: { points: c?.holdings || [], source: c?.source, freq: 'M' } };
+  }
+  globalThis.GoldDesk = { driver, bias, correlation, countrySeries };
   if (typeof document === 'undefined') return;
 
   const $ = id => document.getElementById(id);
@@ -64,6 +68,8 @@
     CB_NET: { th: 'ธนาคารกลางซื้อสุทธิรายเดือน (ตัน)', short: 'ซื้อสุทธิ', color: '--m-green', kind: 't' },
     CB_TONNES: { th: 'ทองคำสำรองรวมของธนาคารกลาง (ตัน)', short: 'ทองคำสำรองรวม', color: '--m-purple', kind: 't' },
   };
+  META.COUNTRY_NET = { th: 'การเปลี่ยนแปลงทองคำสำรองรายเดือน (ตัน)', short: 'เปลี่ยนแปลงรายเดือน', color: '--m-green', kind: 't' };
+  META.COUNTRY_TONNES = { th: 'ทองคำสำรองรายประเทศ (ตัน)', short: 'ทองคำสำรอง', color: '--m-purple', kind: 't' };
   const DRIVERS = [
     { id: 'DFII10', why: 'ทองคำไม่มีดอกเบี้ย เมื่อผลตอบแทนแท้จริงของพันธบัตรสูงขึ้น การถือทองคำจึงเสียโอกาสมากขึ้น' },
     { id: 'DXY', why: 'ทองคำซื้อขายเป็นดอลลาร์ ดอลลาร์แข็งทำให้ทองคำแพงขึ้นสำหรับผู้ซื้อสกุลอื่น' },
@@ -92,6 +98,10 @@
       note: 'ยอดซื้อสุทธิ = ผลรวมการเปลี่ยนแปลงทองคำสำรองที่ธนาคารกลางแต่ละแห่งรายงานต่อ IMF ในเดือนนั้น แท่งเขียวคือซื้อสุทธิ แท่งแดงคือขายสุทธิ · นับเฉพาะที่รายงานอย่างเป็นทางการ ไม่รวมการซื้อที่ไม่เปิดเผย · เดือนที่ประเทศส่วนใหญ่ยังไม่รายงานจะยังไม่แสดง',
       panels: [{ title: 'ธนาคารกลางซื้อ/ขายทองคำสุทธิ รายเดือน (ตัน)', right: [], bars: ['CB_NET'] },
         { title: 'ทองคำ (แกนขวา) และทองคำสำรองรวมของธนาคารกลาง (แกนซ้าย ตัน)', right: ['XAUUSD'], left: ['CB_TONNES'] }] },
+    { id: 'country', label: '🌏 รายประเทศ', title: 'ทองคำสำรองธนาคารกลางรายประเทศ',
+      note: 'การเปลี่ยนแปลงทองคำสำรองที่รายงานต่อ IMF ไม่ใช่รายการซื้อขายโดยตรง และไม่รวมการซื้อที่ไม่เปิดเผย · ไม่คำนวณการเปลี่ยนแปลงรายเดือนเมื่อไม่มีข้อมูลเดือนก่อน · แต่ละประเทศอาจรายงานล่าสุดคนละเดือน',
+      panels: [{ title: 'การเปลี่ยนแปลงทองคำสำรองรายเดือน (ตัน)', right: [], bars: ['COUNTRY_NET'] },
+        { title: 'ทองคำสำรอง (แกนซ้าย ตัน) เทียบราคาทองคำโลก (แกนขวา)', right: ['XAUUSD'], left: ['COUNTRY_TONNES'] }] },
     { id: 'ratio', label: '⚖️ ทองคำ/เงิน', title: 'อัตราส่วนทองคำต่อเงิน',
       note: 'ทองคำ 1 ออนซ์แลกเงินได้กี่ออนซ์ · ค่าสูงมักเกิดในช่วงตลาดกลัวความเสี่ยง (ทองคำแข็งกว่าเงิน) ค่าที่ลดลงมักมากับช่วงเศรษฐกิจและภาคอุตสาหกรรมฟื้นตัว',
       panels: [{ title: 'อัตราส่วนทองคำต่อเงิน', right: ['GOLD_SILVER'] }] },
@@ -106,7 +116,7 @@
   const place = m => COUNTRY[m.code] || String(m.name || m.code).split(',')[0];
   const thMonth = m => `${Number(m.slice(5, 7))}/${m.slice(0, 4)}`;
   const tonnes = (v, digits = 1) => signed(v, `${num(Math.abs(v), digits)} ตัน`);
-  let data = { series: {} }, official = null, tab = 'price', period = '3Y', charts = [];
+  let data = { series: {} }, official = null, tab = 'price', period = '3Y', charts = [], country = 'CHN';
   const hidden = new Set(['GOLD_THB', 'XAGUSD']);
   const S = id => data.series[id] || {};
   const P = id => clean(S(id).points);
@@ -164,8 +174,8 @@
   function drawPanel(panel, index) {
     const box = document.querySelector(`[data-panel="${index}"]`), el = box.querySelector('.macro-chart'), tip = box.querySelector('.macro-tooltip');
     const ids = [...(panel.bars || []), ...panel.right, ...(panel.left || [])];
-    const end = ids.map(id => last(P(id))?.[0]).filter(Boolean).sort().at(-1);
-    const shown = ids.filter(id => !hidden.has(id)).map(id => ({ id, left: (panel.left || []).includes(id), bar: (panel.bars || []).includes(id), rows: end ? (PERIODS[period] > 730 ? weekly : clean)(windowed(P(id), PERIODS[period], end)) : [] })).filter(s => s.rows.length > 1);
+    const end = tab === 'country' ? last(P('COUNTRY_TONNES'))?.[0] : ids.map(id => last(P(id))?.[0]).filter(Boolean).sort().at(-1);
+    const shown = ids.filter(id => !hidden.has(id)).map(id => ({ id, left: (panel.left || []).includes(id), bar: (panel.bars || []).includes(id), rows: end ? (PERIODS[period] > 730 && S(id).freq !== 'M' ? weekly : clean)(windowed(P(id), PERIODS[period], end)) : [] })).filter(s => s.rows.length > 1);
     box.querySelector('.macro-empty').hidden = shown.length > 0;
     el.hidden = !shown.length;
     if (!shown.length) return;
@@ -205,17 +215,46 @@
   function renderCharts() {
     charts.forEach(c => c.remove()); charts = [];
     const current = TABS.find(t => t.id === tab), style = getComputedStyle(document.body);
-    $('gold-tab-title').textContent = current.title;
+    $('gold-country-controls').hidden = tab !== 'country';
+    $('gold-tab-title').textContent = current.title + (tab === 'country' && official?.countries?.[country] ? ` · ${place({ code: country, ...official.countries[country] })}` : '');
     $('gold-tab-note').textContent = current.note;
     $('gold-panels').innerHTML = current.panels.map((p, i) => `<div class="macro-panel" data-panel="${i}"><h3>${esc(p.title)}</h3><div class="macro-legend">`
-      + [...(p.bars || []), ...p.right, ...(p.left || [])].map(id => `<button type="button" data-toggle="${id}" data-in="${i}" aria-pressed="${!hidden.has(id)}" style="--series-color:${style.getPropertyValue(META[id].color).trim()}"><i></i>${esc(META[id].short)} ${fmt(id, last(P(id))?.[1])}</button>`).join('')
-      + `</div><div class="macro-plot"><div class="macro-chart"></div><div class="macro-tooltip" hidden></div><div class="macro-empty" hidden>ไม่มีข้อมูลสำหรับชุดที่เลือก</div></div></div>`).join('');
+      + [...(p.bars || []), ...p.right, ...(p.left || [])].map(id => `<button type="button" data-toggle="${id}" data-in="${i}" aria-pressed="${!hidden.has(id)}" style="--series-color:${style.getPropertyValue(META[id].color).trim()}"><i></i>${esc(META[id].short)} ${fmt(id, (tab === 'country' && last(P('COUNTRY_TONNES')) ? at(P(id), last(P('COUNTRY_TONNES'))[0]) : last(P(id)))?.[1])}</button>`).join('')
+      + `</div><div class="macro-plot"><div class="macro-chart" role="img" aria-label="${esc(p.title)}"></div><div class="macro-tooltip" hidden></div><div class="macro-empty" hidden>ไม่มีข้อมูลสำหรับชุดที่เลือก</div></div></div>`).join('');
     document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.toggle, panel = current.panels[b.dataset.in];
       if (panel.single) { panel.right.forEach(s => hidden.add(s)); hidden.delete(id); } else if (hidden.has(id)) hidden.delete(id); else hidden.add(id);
       renderCharts();
     }));
     current.panels.forEach(drawPanel);
+  }
+  function selectCountry() {
+    const selected = official?.countries?.[country];
+    Object.assign(data.series, countrySeries(selected));
+    hidden.delete('COUNTRY_NET'); hidden.delete('COUNTRY_TONNES');
+    if (!selected) {
+      $('gold-country-cards').innerHTML = '<p class="macro-sub">ยังไม่มีประวัติรายประเทศที่ยืนยันจาก IMF</p>';
+      return;
+    }
+    const month = thMonth(selected.asOf);
+    const value = v => isNum(v) ? tonnes(v) : '—';
+    $('gold-country-cards').innerHTML = `<article class="macro-card"><h3>${esc(place({ code: country, ...selected }))} · ทองคำสำรอง</h3><strong>${isNum(selected.tonnes) ? `${num(selected.tonnes, 1)} ตัน` : '—'}</strong><small>รายงานล่าสุด ${month}</small></article>`
+      + `<article class="macro-card"><h3>เปลี่ยนแปลงรายเดือน</h3><strong>${value(selected.m1)}</strong><small>เดือน ${month} · ต้องมีข้อมูลเดือนก่อน</small></article>`
+      + `<article class="macro-card"><h3>เปลี่ยนแปลง 12 เดือน</h3><strong>${value(selected.m12)}</strong><small>ถึงเดือน ${month} · ต้องมีข้อมูลเดือนเดียวกันปีก่อน</small></article>`;
+  }
+  function setupCountries() {
+    const countries = Object.entries(official?.countries || {}).filter(([, c]) => clean(c.holdings).length > 1);
+    const preferred = ['CHN', 'POL', 'IND', 'TUR', 'KAZ', 'SGP', 'THA', 'CZE', 'RUS'];
+    countries.sort(([a, x], [b, y]) => {
+      const rank = c => preferred.includes(c) ? preferred.indexOf(c) : preferred.length;
+      return rank(a) - rank(b) || place({ code: a, ...x }).localeCompare(place({ code: b, ...y }), 'th');
+    });
+    const select = $('gold-country');
+    select.innerHTML = countries.length ? countries.map(([code, c]) => `<option value="${esc(code)}">${esc(place({ code, ...c }))}${code === 'CHN' ? ' (PBOC)' : ''}</option>`).join('') : '<option value="">ไม่มีข้อมูลรายประเทศ</option>';
+    country = countries.some(([code]) => code === 'CHN') ? 'CHN' : countries[0]?.[0] || '';
+    select.value = country; select.disabled = !countries.length;
+    select.addEventListener('change', () => { country = select.value; selectCountry(); renderCharts(); });
+    selectCountry();
   }
   // Central bank purchases are context, like GLD holdings: they are shown but never scored as a driver.
   function renderOfficial() {
@@ -269,7 +308,7 @@
       $('gold-tabs').innerHTML = TABS.map(t => `<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === tab}">${esc(t.label)}</button>`).join('');
       document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(el => el.setAttribute('aria-selected', String(el === b))); renderCharts(); }));
       document.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => { period = b.dataset.period; document.querySelectorAll('[data-period]').forEach(el => el.setAttribute('aria-pressed', String(el === b))); renderCharts(); }));
-      renderHeader(); renderPulse(); renderDrivers(); renderCharts(); renderTable(); renderOfficial();
+      setupCountries(); renderHeader(); renderPulse(); renderDrivers(); renderCharts(); renderTable(); renderOfficial();
     } catch {
       $('gold-status').textContent = 'โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่';
       $('gold-asof').textContent = 'ไม่สามารถอ่านข้อมูล';

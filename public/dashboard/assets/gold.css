@@ -11,3 +11,9 @@
 .gold-official .macro-cards { margin: 12px 0; }
 .gold-movers p { margin: 4px 0; font-size: 14px; line-height: 1.7; color: var(--text-2); }
 .gold-movers b { color: var(--text); }
+
+.gold-country-select { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 18px 0; }
+.gold-country-select label { font-size: 14px; color: var(--text-2); }
+.gold-country-select select { max-width: 100%; min-width: 0; font: inherit; font-size: 14px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+#gold-country-controls .macro-cards { margin-bottom: 14px; }
+#gold-country-controls a { color: var(--accent); }

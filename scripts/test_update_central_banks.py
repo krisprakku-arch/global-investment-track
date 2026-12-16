@@ -38,6 +38,21 @@ def world(span=36, late=40, buyer=None):
 
 
 class CentralBankGold(unittest.TestCase):
+    def test_country_history_keeps_exact_monthly_changes_and_12_month_change(self):
+        values = {m: 2000.0 + i * 10 for i, m in enumerate(months('2025-09', 13))}
+        out = cb.country_history({'CHN': ('China', values), 'G001': ('World', values), 'IMF': ('IMF', values)})
+        self.assertEqual(list(out), ['CHN'])
+        china = out['CHN']
+        self.assertEqual((china['asOf'], china['tonnes'], china['m1'], china['m12']), ('2026-09', 2120.0, 10.0, 120.0))
+        self.assertEqual(china['holdings'][-1], ['2026-09-30', 2120.0])
+        self.assertEqual(china['net'][-1], ['2026-09-30', 10.0])
+        self.assertEqual(china['source'], cb.SOURCE)
+
+    def test_country_history_does_not_book_missing_months_as_monthly_purchases(self):
+        out = cb.country_history({'CHN': ('China', {'2026-01': 2000.0, '2026-03': 2020.0, '2026-04': 2015.0})})['CHN']
+        self.assertEqual(out['net'], [['2026-01-31', None], ['2026-03-31', None], ['2026-04-30', -5.0]])
+        self.assertEqual((out['m1'], out['m12']), (-5.0, None))
+
     def test_ounces_become_tonnes_and_groups_and_institutions_are_left_out_of_purchases(self):
         table = world(buyer=lambda ms: [280.0 + 10 * i for i in range(len(ms))])
         out = cb.summarise(cb.parse(payload(table)))
@@ -87,6 +102,7 @@ class CentralBankGold(unittest.TestCase):
         for source in (down, lambda today: payload(world(late=0), unit='USD'), lambda today: payload(world(span=10, late=0))):
             out, fresh = cb.build(cached, TODAY, source)
             self.assertEqual((fresh, out['status'], out['series']), (0, 'cache', cached['series']))
+            self.assertEqual(out['countries'], cached['countries'])
         out, fresh = cb.build(None, TODAY, down)
         self.assertEqual((fresh, out['series']), (0, {}))
 

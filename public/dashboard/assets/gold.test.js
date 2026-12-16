@@ -3,6 +3,25 @@ import './macro.js';
 import './gold.js';
 const { driver, bias, correlation } = globalThis.GoldDesk;
 
+test('country charts switch history without modifying the world aggregate or scoring holdings', () => {
+  const china = { source: 'IMF International Liquidity', holdings: [['2026-09-30', 2409.6]], net: [['2026-09-30', 23]] };
+  const poland = { source: 'IMF International Liquidity', holdings: [['2026-09-30', 672.9]], net: [['2026-09-30', 24.9]] };
+  const first = globalThis.GoldDesk.countrySeries(china);
+  const second = globalThis.GoldDesk.countrySeries(poland);
+  expect(first.COUNTRY_TONNES.points).toEqual(china.holdings);
+  expect(second.COUNTRY_TONNES.points).toEqual(poland.holdings);
+  expect(second.COUNTRY_NET.points).toEqual(poland.net);
+  expect(second.COUNTRY_NET.freq).toBe('M');
+  expect(first.COUNTRY_TONNES.source).toBe('IMF International Liquidity');
+  expect(Object.keys(second).sort()).toEqual(['COUNTRY_NET', 'COUNTRY_TONNES']);
+  expect(driver('COUNTRY_NET', 23)).toBe(null);
+});
+test('country charts preserve missing monthly changes and clear history when unavailable', () => {
+  const out = globalThis.GoldDesk.countrySeries({ net: [['2026-03-31', null]], holdings: [['2026-03-31', 2000]] });
+  expect(out.COUNTRY_NET.points).toEqual([['2026-03-31', null]]);
+  expect(globalThis.GoldDesk.countrySeries(null).COUNTRY_TONNES.points).toEqual([]);
+});
+
 test('real yield: a 1-month fall of 10 bps or more supports gold, a rise of 10 bps or more pressures it', () => {
   expect(driver('DFII10', -0.10)).toBe(1);
   expect(driver('DFII10', 0.10)).toBe(-1);

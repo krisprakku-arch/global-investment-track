@@ -137,9 +137,33 @@ def fetch(today):
         return json.load(response)
 
 
+def country_history(table):
+    """Publish actual monthly observations; a missing month is never treated as zero purchases."""
+    countries = {}
+    for code, (name, values) in table.items():
+        if code in INSTITUTIONS or GROUP.match(code):
+            continue
+        months = sorted(values)
+        if not months:
+            continue
+        latest = months[-1]
+        prev = month_of(month_index(latest) - 1)
+        year_ago = month_of(month_index(latest) - 12)
+        net = []
+        for month in months:
+            before = month_of(month_index(month) - 1)
+            net.append([month_end(month), round(values[month] - values[before], 1) + 0.0 if before in values else None])
+        countries[code] = dict(name=name, asOf=latest, source=SOURCE, tonnes=round(values[latest], 1),
+                               m1=round(values[latest] - values[prev], 1) + 0.0 if prev in values else None,
+                               m12=round(values[latest] - values[year_ago], 1) + 0.0 if year_ago in values else None,
+                               holdings=[[month_end(m), round(values[m], 1)] for m in months], net=net)
+    return countries
+
+
 def build(previous, today, source=fetch):
     try:
-        summary = summarise(parse(source(today)))
+        table = parse(source(today))
+        summary = summarise(table)
     except Exception as error:  # noqa: BLE001 - any source failure keeps the cache
         print(f'  central banks: not refreshed ({type(error).__name__}: {error})')
         return dict(previous or dict(updated=None, series={}, movers=[], pending=[]), status='cache'), 0
@@ -149,6 +173,7 @@ def build(previous, today, source=fetch):
         return dict(name=name, group='official', unit='tonnes', freq='M', source=SOURCE, asOf=end, points=points)
     return dict(updated=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), status='live', source=SOURCE,
                 asOf=summary['asOf'], reporters=summary['reporters'], pending=summary['pending'], movers=summary['movers'],
+                countries=country_history(table),
                 series=dict(CB_NET=series('Net gold purchases reported by central banks', summary['net']),
                             CB_TONNES=series('Gold held by central banks', summary['total']))), 1
 

@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="assets/style.css?v=20261216d">
 <script src="assets/theme.js?v=20261216a"></script>
 <link rel="stylesheet" href="assets/macro.css?v=20261216d">
-<link rel="stylesheet" href="assets/gold.css?v=20261216c">
+<link rel="stylesheet" href="assets/gold.css?v=20261216e">
 </head>
 <body class="macro-page gold-page">
 <header class="masthead"><div class="mast-inner">
@@ -42,6 +42,11 @@
    <button data-period="1Y" aria-pressed="false">1Y</button><button data-period="3Y" aria-pressed="true">3Y</button><button data-period="5Y" aria-pressed="false">5Y</button><button data-period="10Y" aria-pressed="false">10Y</button>
   </div></div>
   <p class="macro-tab-note" id="gold-tab-note"></p>
+  <div id="gold-country-controls" hidden>
+   <div class="gold-country-select"><label for="gold-country">เลือกธนาคารกลาง / ประเทศ</label><select id="gold-country"></select></div>
+   <div class="macro-cards" id="gold-country-cards"></div>
+   <p class="macro-sub">ที่มา: <a href="https://data.imf.org/en/datasets/IMF.STA:IL" target="_blank" rel="noopener">IMF International Liquidity — Gold reserves by volume</a> · หน่วยตัน · แสดงเฉพาะเดือนที่รายงาน ไม่เติมข้อมูลที่ขาดหาย และใช้วันรายงานล่าสุดของประเทศนั้น</p>
+  </div>
   <div id="gold-panels"></div>
  </section>
 
@@ -72,6 +77,6 @@
 </main>
 <script src="assets/vendor/lightweight-charts.standalone.production.js"></script>
 <script src="assets/macro.js?v=20261216d"></script>
-<script src="assets/gold.js?v=20261216d"></script>
+<script src="assets/gold.js?v=20261216e"></script>
 </body>
 </html>
