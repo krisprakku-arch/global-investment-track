@@ -1,4 +1,4 @@
-"""Build public/dashboard/data/sectors.json: yields of the 11 US equity sectors and the S&P 500.
+"""Build sectors.json: price performance and yields of US equity sectors and the S&P 500.
 
 Each sector is read through its Select Sector SPDR fund on Yahoo Finance (no key).
 Dividend yield = the four most recent quarterly distributions / price. Prices and distributions are both
@@ -6,9 +6,12 @@ split-adjusted, so a share split cannot change the ratio. Earnings yield = 100 /
 Yahoo reports it; that figure has no free history, so each run adds the day's value to what is cached.
 A fund keeps its cached series when the fetch fails, its payments stop being quarterly or a yield is implausible.
 """
+import bisect
+import calendar
 import json
+import math
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from update_macro import clean, compact, plausible
@@ -64,6 +67,43 @@ def earnings_yield(pe):
     return round(100 / pe, 3)
 
 
+def months_before(day, months):
+    """Same calendar day N months earlier, clamped to that month's last day."""
+    year, month = divmod(day.year * 12 + day.month - 1 - months, 12)
+    month += 1
+    return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
+
+
+def price_performance(prices):
+    """Daily closes -> MTD/1M/3M/6M/12M decimal returns from verified trading-day endpoints.
+
+    Each period uses the last close on or before its calendar target, matching the main dashboard.
+    Missing baselines stay null; invalid prices are ignored rather than becoming a fabricated return.
+    """
+    clean_prices = {}
+    for day, close in prices:
+        try:
+            day = date.fromisoformat(str(day)[:10]).isoformat()
+            close = float(close)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(close) and close > 0:
+            clean_prices[day] = close
+    rows = sorted(clean_prices.items())
+    if not rows:
+        return None
+    days = [d for d, _ in rows]
+    last_day, last_close = date.fromisoformat(rows[-1][0]), rows[-1][1]
+
+    def ret(target):
+        i = bisect.bisect_right(days, target.isoformat()) - 1
+        return round(last_close / rows[i][1] - 1, 4) if i >= 0 else None
+
+    return dict(source=SOURCE, asOf=last_day.isoformat(),
+                MTD=ret(last_day.replace(day=1) - timedelta(days=1)),
+                **{f'{m}M': ret(months_before(last_day, m)) for m in (1, 3, 6, 12)})
+
+
 def fetch_yahoo(ticker):
     import yfinance as yf  # imported lazily so tests run without it
     fund = yf.Ticker(ticker)
@@ -80,12 +120,14 @@ def fetch_yahoo(ticker):
 def build(previous, today, fetch=fetch_yahoo):
     start = date(today.year - YEARS, 1, 1).isoformat()
     old, old_earn = (previous or {}).get('series', {}), (previous or {}).get('earnings', {})
-    series, earnings, kept = {}, {}, []
+    old_perf = (previous or {}).get('performance', {})
+    series, earnings, performance, kept = {}, {}, {}, []
     for ticker, name in FUNDS:
-        cached, value, day = old.get(ticker), None, None
+        cached, value, day, returns = old.get(ticker), None, None, None
         try:
             prices, dividends, pe = fetch(ticker)
             points = clean(dividend_yield(prices, dividends), 1, start)
+            returns = price_performance(prices)
             value, day = earnings_yield(pe), max((d for d, c in prices if c == c and c > 0), default=None)  # c == c drops NaN
         except Exception as error:  # noqa: BLE001 - any source failure keeps the cache
             print(f'  {ticker}: fetch failed ({type(error).__name__}: {error})')
@@ -97,6 +139,10 @@ def build(previous, today, fetch=fetch_yahoo):
             kept.append(ticker)
             if cached:
                 series[ticker] = cached
+        if returns:
+            performance[ticker] = returns
+        elif old_perf.get(ticker):
+            performance[ticker] = old_perf[ticker]
         history = {d: v for d, v in (old_earn.get(ticker) or {}).get('points') or []}
         if value is not None and day:
             history[str(day)[:10]] = value
@@ -106,7 +152,8 @@ def build(previous, today, fetch=fetch_yahoo):
     fresh = len(FUNDS) - len(kept)
     return dict(updated=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ') if fresh else (previous or {}).get('updated'),
                 status='live' if not kept else 'partial' if fresh else 'cache',
-                sources=[SOURCE] if series else [], kept=kept, series=series, earnings=earnings), fresh
+                sources=[SOURCE] if series else [], kept=kept, series=series, earnings=earnings,
+                performance=performance), fresh
 
 
 def main():

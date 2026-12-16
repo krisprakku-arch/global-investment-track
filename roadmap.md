@@ -27,6 +27,7 @@
 - [x] Confirm owner constraints: no S&P Capital IQ, ICE, or LSEG access; use a free source only.
 - [x] Owner accepted the free substitute: sector yield page (earnings and dividend yield of the 11 US sectors vs the 10-year Treasury, ranking, history, table) and corporate effective yields by rating on the macro page; keyless updater, workflow step, Pages checks, navigation and tests.
 - [ ] True US industry OAS — still waits on a free source with public-display rights; none verified.
+- [x] Add S&P 500 sector price performance to the homepage Performance tab: global/sector switch, ranking and heatmap, verified returns, missing-data fallback and desktop/mobile checks.
 - [ ] Verify the sector updater on GitHub — Yahoo Finance can rate-limit GitHub runners; a failed fund keeps its cached series.
 
 # Macro & Credit (FRED)

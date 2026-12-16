@@ -19,7 +19,12 @@
   renderRisk(S);
   renderMovers(S);
   renderTable(S);
-  renderPerformance(S, byId);
+  let sectorPerformance = {};
+  try {
+    const sectors = await getJSON("data/sectors.json");
+    sectorPerformance = sectors.performance || {};
+  } catch (e) { /* the global performance view still works without the sector file */ }
+  renderPerformance(S, byId, sectorPerformance);
   renderRotation(S, byId);
   renderRRG(S, byId);
   // re-scroll once the content above has its final height
@@ -59,40 +64,70 @@ function renderTicker(S) {
 const PERF_KEYS = ["MTD", "1M", "3M", "6M", "12M"];
 // heatmap colour steps widen with the horizon, so a 12M column isn't all dark (ROT_STEPS x this)
 const PERF_STEP_SCALE = { MTD: 1, "1M": 1, "3M": 1.7, "6M": 2.4, "12M": 3.5 };
-function renderPerformance(S, byId) {
-  const ids = Object.keys(S.performance);
+const PERF_SECTORS = [
+  ["XLK", "เทคโนโลยี", "#6a5acd"], ["XLC", "บริการสื่อสาร", "#9b59b6"],
+  ["XLY", "สินค้าฟุ่มเฟือย", "#e67e22"], ["XLP", "สินค้าจำเป็น", "#2e8b57"],
+  ["XLE", "พลังงาน", "#c0392b"], ["XLF", "การเงิน", "#2471a3"],
+  ["XLV", "สุขภาพ", "#159a9c"], ["XLI", "อุตสาหกรรม", "#7f8c8d"],
+  ["XLB", "วัสดุ", "#b9770e"], ["XLRE", "อสังหาริมทรัพย์", "#d45f92"],
+  ["XLU", "สาธารณูปโภค", "#d4ac0d"],
+];
+function renderPerformance(S, byId, sectorPerformance = {}) {
   const root = document.getElementById("perf");
   const ctl = document.getElementById("perf-ctl");
+  const sub = document.getElementById("perf-sub");
+  const globalNote = sub.textContent;
   const load = (k, ok, d) => { try { const v = localStorage.getItem(k); return ok(v) ? v : d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } };
   const st = {
+    group: load("gmtd-perf-group", v => v === "global" || v === "sectors", "global"),
     view: load("gmtd-perf-view", v => v === "bar" || v === "heat", "bar"),
     k: load("gmtd-perf-period", v => PERF_KEYS.includes(v), "MTD"),
   };
+  const globalView = {
+    ids: Object.keys(S.performance), performance: S.performance, asset: id => byId[id], note: globalNote,
+  };
+  const sectorView = () => {
+    const rows = PERF_SECTORS.filter(([id]) => sectorPerformance[id]);
+    const latest = rows.map(([id]) => sectorPerformance[id].asOf).filter(Boolean).sort().at(-1);
+    return {
+      ids: rows.map(([id]) => id), performance: sectorPerformance,
+      asset: id => {
+        const [, name, color] = PERF_SECTORS.find(s => s[0] === id);
+        return { id, name: `${name} (${id})`, color, lastDate: sectorPerformance[id].asOf, intraday: false };
+      },
+      note: `ผลตอบแทนจากราคาปิดของ Select Sector SPDR 11 กลุ่ม คิดเป็นเงินดอลลาร์ ไม่รวมเงินปันผล · ที่มา Yahoo Finance${latest ? ` · ข้อมูลถึง ${thDate(latest)}` : ""} · เลือกช่วงเวลาเพื่อเรียงลำดับ`,
+    };
+  };
+  let current = globalView;
 
-  const seg = (name, opts, cur) => `<div class="seg" role="group" aria-label="${name}">${opts.map(([v, l]) =>
+  const seg = (name, label, opts, cur) => `<div class="seg" role="group" aria-label="${label}">${opts.map(([v, l]) =>
     `<button data-${name}="${v}" aria-pressed="${v === cur}">${l}</button>`).join("")}</div>`;
   function drawCtl() {
-    ctl.innerHTML = seg("view", [["bar", "▤ Bar"], ["heat", "▦ Heatmap"]], st.view) +
-      seg("k", PERF_KEYS.map(k => [k, k]), st.k);
+    ctl.innerHTML = seg("group", "กลุ่มสินทรัพย์", [["global", "🌐 ดัชนีหลักโลก"], ["sectors", "🇺🇸 S&P 500 Sectors"]], st.group) +
+      seg("view", "รูปแบบการแสดงผล", [["bar", "▤ Bar"], ["heat", "▦ Heatmap"]], st.view) +
+      seg("k", "ช่วงเวลาผลตอบแทน", PERF_KEYS.map(k => [k, k]), st.k);
   }
   ctl.addEventListener("click", ev => {
     const b = ev.target.closest("button"); if (!b) return;
+    if (b.dataset.group) { st.group = b.dataset.group; save("gmtd-perf-group", st.group); }
     if (b.dataset.view) { st.view = b.dataset.view; save("gmtd-perf-view", st.view); }
     if (b.dataset.k) { st.k = b.dataset.k; save("gmtd-perf-period", st.k); }
     draw();
   });
 
-  const sorted = k => ids.map(id => ({ id, v: S.performance[id][k] })).filter(r => r.v != null).sort((a, b) => b.v - a.v);
+  const sorted = k => current.ids.map(id => ({ id, v: current.performance[id][k] })).filter(r => r.v != null).sort((a, b) => b.v - a.v);
 
   function barHTML() {
     const rows = sorted(st.k);
     const hi = Math.max(0, ...rows.map(r => r.v)), lo = Math.min(0, ...rows.map(r => r.v));
     const span = (hi - lo) || 0.01;
-    const padL = lo < 0 ? 9 : 1, padR = hi > 0 ? 9 : 1;   // % of the track kept free for value labels
+    const trackWidth = Math.max(240, root.clientWidth - (innerWidth > 640 ? 200 : 0));
+    const labelPad = Math.min(22, Math.max(9, 52 / trackWidth * 100));
+    const padL = lo < 0 ? labelPad : 1, padR = hi > 0 ? labelPad : 1;   // room for value labels at this viewport
     const scale = (100 - padL - padR) / span, zero = padL + (-lo) * scale;
     return `<div class="pbar">${rows.map(r => {
-      const a = byId[r.id], w = Math.abs(r.v) * scale, pos = r.v >= 0;
+      const a = current.asset(r.id), w = Math.abs(r.v) * scale, pos = r.v >= 0;
       const bar = pos ? `left:${zero}%;width:${w}%` : `left:${zero - w}%;width:${w}%`;
       const val = pos ? `left:calc(${zero + w}% + 5px)` : `right:calc(${100 - zero + w}% + 5px)`;
       return `<div class="pb-row" data-id="${r.id}"><div class="pb-lbl">${assetIcon(a)}<span>${esc(a.name)}</span></div>
@@ -104,21 +139,25 @@ function renderPerformance(S, byId) {
 
   function heatHTML() {
     const rows = sorted(st.k);
-    return `<table class="pheat"><thead><tr><th>สินทรัพย์</th>${PERF_KEYS.map(k =>
+    return `<table class="pheat"><thead><tr><th>${st.group === "sectors" ? "Sector" : "สินทรัพย์"}</th>${PERF_KEYS.map(k =>
       `<th class="num${k === st.k ? " on" : ""}"><button data-k="${k}" title="เรียงตาม ${k}">${k}${k === st.k ? " ▼" : ""}</button></th>`).join("")}</tr></thead><tbody>${
       rows.map(r => {
-        const a = byId[r.id];
+        const a = current.asset(r.id);
         return `<tr data-id="${r.id}"><td>${assetIcon(a)}${esc(a.name)}</td>${PERF_KEYS.map(k => {
-          const v = S.performance[r.id][k];
+          const v = current.performance[r.id][k];
           return v == null ? `<td class="num">–</td>` : `<td class="num hm ${rotStep(v, PERF_STEP_SCALE[k])}${k === st.k ? " on" : ""}">${fmtPct(v)}</td>`;
         }).join("")}</tr>`;
       }).join("")}</tbody></table>`;
   }
 
   function draw() {
+    current = st.group === "sectors" ? sectorView() : globalView;
+    sub.textContent = current.note;
     drawCtl();
-    root.innerHTML = st.view === "bar" ? barHTML() : heatHTML();
+    root.innerHTML = current.ids.length ? (st.view === "bar" ? barHTML() : heatHTML())
+      : `<p class="perf-empty">ยังไม่มีผลตอบแทนราย Sector ที่ยืนยันได้ ระบบจะเติมให้ในรอบอัปเดตถัดไป</p>`;
     root.dataset.view = st.view;
+    root.dataset.group = st.group;
   }
   root.addEventListener("click", ev => {   // heatmap header = choose the sort period
     const b = ev.target.closest("th button[data-k]"); if (!b) return;
@@ -127,11 +166,12 @@ function renderPerformance(S, byId) {
   root.addEventListener("mousemove", ev => {
     const row = ev.target.closest("[data-id]");
     if (!row) return Tip.hide();
-    const a = byId[row.dataset.id], P = S.performance[row.dataset.id];
+    const a = current.asset(row.dataset.id), P = current.performance[row.dataset.id];
     Tip.show(`<b>${esc(a.name)}</b>${PERF_KEYS.map(k => `${k}: <span class="${cls(P[k])}">${fmtPct(P[k], 2)}</span>`).join("<br>")}` +
       `<br><span class="muted">${esc(asOfTip(a))}</span>`, ev);
   });
   root.addEventListener("mouseleave", () => Tip.hide());
+  addEventListener("resize", () => { if (st.view === "bar") draw(); });
   draw();
 }
 

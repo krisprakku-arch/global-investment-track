@@ -392,6 +392,7 @@ table.sum td { vertical-align: middle; }
 
 /* ---------- performance ---------- */
 .perf-ctl { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 12px; }
+.perf-empty { margin: 0; padding: 24px 8px; color: var(--text-3); text-align: center; }
 .pbar { display: flex; flex-direction: column; }
 .pb-row { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: center; height: 26px; gap: 10px; }
 .pb-row:hover { background: var(--surface-2); border-radius: 4px; }
@@ -591,8 +592,9 @@ footer.foot { color: var(--text-3); font-size: 12px; margin-top: 8px; }
   #tvchart { height: 480px; }
 }
 @media (max-width: 640px) {
-  .pb-row { grid-template-columns: 120px minmax(0, 1fr); }
-  .pb-lbl { font-size: 12px; }
+  .pb-row { grid-template-columns: minmax(0, 1fr); height: auto; gap: 0; padding: 3px 0; }
+  .pb-lbl { justify-content: flex-start; font-size: 12px; line-height: 18px; }
+  .pb-track { height: 24px; }
   .wrap { padding: 0 16px 40px; }
   .mast-inner { padding: 18px 16px 14px; }
   .mast-meta { text-align: left; font-size: 12px; }
