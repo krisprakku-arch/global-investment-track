@@ -80,6 +80,12 @@
     BAMLH0A2HYB: { th: 'B', short: 'B', color: '--m-purple' },
     BAMLH0A3HYC: { th: 'CCC และต่ำกว่า', short: 'CCC', color: '--m-red' },
     HY_IG: { th: 'ส่วนต่าง HY − IG', short: 'HY−IG', color: '--m-yellow' },
+    BAMLC0A0CMEY: { th: 'Yield หุ้นกู้ Investment Grade', short: 'IG', color: '--m-blue' },
+    BAMLC0A4CBBBEY: { th: 'Yield หุ้นกู้ BBB', short: 'BBB', color: '--m-yellow' },
+    BAMLH0A1HYBBEY: { th: 'Yield หุ้นกู้ BB', short: 'BB', color: '--m-green' },
+    BAMLH0A2HYBEY: { th: 'Yield หุ้นกู้ B', short: 'B', color: '--m-purple' },
+    BAMLH0A3HYCEY: { th: 'Yield หุ้นกู้ CCC และต่ำกว่า', short: 'CCC', color: '--m-red' },
+    BAMLH0A0HYM2EY: { th: 'Yield หุ้นกู้ High Yield (รวม)', short: 'HY', color: '--m-orange' },
     NFCI: { th: 'Chicago Fed NFCI', short: 'NFCI', color: '--m-blue', digits: 3 },
     STLFSI4: { th: 'St. Louis Fed Stress Index', short: 'STLFSI4', color: '--m-orange', digits: 3 },
     NETLIQ: { th: 'Net Liquidity (WALCL − RRP − TGA)', short: 'Net Liquidity', color: '--m-blue', pct: true },
@@ -109,9 +115,10 @@
   };
   const TABS = [
     { id: 'credit', label: '🚨 Credit Spreads', title: 'Credit Spreads และความตึงเครียดทางการเงิน',
-      note: 'Credit Spread ที่กว้างขึ้นเร็วมักเตือนก่อนตลาดหุ้น โดยกลุ่ม CCC มักขยับก่อนและแรงที่สุด · กดชื่อชุดข้อมูลเพื่อเปิด/ปิดเส้น',
+      note: 'Credit Spread ที่กว้างขึ้นเร็วมักเตือนก่อนตลาดหุ้น โดยกลุ่ม CCC มักขยับก่อนและแรงที่สุด · Effective Yield = Spread + ดอกเบี้ยพันธบัตร คือดอกเบี้ยที่บริษัทต้องจ่ายจริงเมื่อออกหุ้นกู้ใหม่ · กดชื่อชุดข้อมูลเพื่อเปิด/ปิดเส้น',
       panels: [
         { title: 'Credit Spread ตามอันดับเครดิต (bps)', series: ['BAMLH0A0HYM2', 'BAMLC0A0CM', 'BAMLH0A1HYBB', 'BAMLH0A2HYB', 'BAMLH0A3HYC', 'HY_IG'], off: ['BAMLH0A3HYC', 'HY_IG'], lines: [{ price: 500, title: 'เฝ้าระวัง 500', color: '--m-orange' }, { price: 700, title: 'วิกฤต 700', color: '--m-red' }] },
+        { title: 'ต้นทุนกู้ยืมจริงของบริษัทสหรัฐฯ: Effective Yield ตามอันดับเครดิต เทียบพันธบัตร 10 ปี (%)', series: ['BAMLC0A0CMEY', 'BAMLC0A4CBBBEY', 'BAMLH0A1HYBBEY', 'BAMLH0A2HYBEY', 'BAMLH0A0HYM2EY', 'BAMLH0A3HYCEY', 'DGS10'], off: ['BAMLH0A3HYCEY'], colors: { DGS10: '--text-3' } },
         { title: 'ดัชนีความตึงเครียดทางการเงิน (มากกว่า 0 = ตึงตัวกว่าปกติ)', series: ['NFCI', 'STLFSI4'], lines: [{ price: 0, title: '0', color: '--text-3' }] },
       ] },
     { id: 'liquidity', label: '💧 Net Liquidity', title: 'สภาพคล่องสุทธิของเฟดเทียบราคาสินทรัพย์',
@@ -143,6 +150,7 @@
   const CREDIT_ROWS = ['BAMLC0A0CM', 'BAMLH0A1HYBB', 'BAMLH0A2HYB', 'BAMLH0A3HYC', 'BAMLH0A0HYM2', 'HY_IG'];
   const GROUPS = [
     ['ความตึงเครียดทางการเงิน', ['NFCI', 'STLFSI4']],
+    ['ต้นทุนกู้ยืมภาคเอกชน (Effective Yield)', ['BAMLC0A0CMEY', 'BAMLC0A4CBBBEY', 'BAMLH0A1HYBBEY', 'BAMLH0A2HYBEY', 'BAMLH0A3HYCEY', 'BAMLH0A0HYM2EY']],
     ['สภาพคล่อง', ['NETLIQ', 'WALCL', 'RRPONTSYD', 'WTREGEN', 'SP500']],
     ['ธนาคารพาณิชย์', ['WRESBAL', 'DPSACBW027SBOG', 'WLCFLL', 'DRCRELEXFACBS', 'DRCCLACBS', 'DRALACBS']],
     ['ดอกเบี้ยและ Yield Curve', ['FEDFUNDS', 'DGS10', 'DGS2', 'DGS3MO', 'DFII10', 'T10Y2Y', 'T10Y3M']],
@@ -199,6 +207,7 @@
         return `<tr><th scope="row">${esc(META[id].th)}</th><td>${fmt(id, now?.[1])}</td><td>${delta(id, 30).text}</td><td>${delta(id, 365).text}</td><td>${fmt(id, stats(P(id), PERIODS['5Y']).avg)}</td><td>${badge(signal(id, now?.[1]) || (META[id].heat ? percentileStatus(percentile(P(id), PERIODS['5Y'])) : null))}</td><td>${now ? thDate(now[0]) : '—'}</td></tr>`;
       }).join('')).join('') + '</tbody>';
   }
+  const tint = (panel, id) => panel.colors?.[id] || META[id].color; // a panel may recolour a series it shares with another tab
   function drawPanel(panel, index) {
     const box = document.querySelector(`[data-panel="${index}"]`), el = box.querySelector('.macro-chart'), tip = box.querySelector('.macro-tooltip');
     const end = panel.series.map(id => last(P(id))?.[0]).filter(Boolean).sort().at(-1);
@@ -224,7 +233,7 @@
       band.setData(bandDays.map(time => ({ time, value: 1 })));
     }
     shown.forEach((s, i) => {
-      const line = chart.addSeries(LW.LineSeries, { color: color(META[s.id].color), lineWidth: 2, priceLineVisible: false, lastValueVisible: true,
+      const line = chart.addSeries(LW.LineSeries, { color: color(tint(panel, s.id)), lineWidth: 2, priceLineVisible: false, lastValueVisible: true,
         priceScaleId: panel.left?.includes(s.id) ? 'left' : 'right', priceFormat: { type: 'custom', minMove: 0.001, formatter: v => fmt(s.id, v).replace(' bps', '') } });
       line.setData(s.rows.map(r => ({ time: r[0], value: r[1] })));
       if (!i) (panel.lines || []).forEach(l => line.createPriceLine({ price: l.price, color: color(l.color), lineWidth: 1, lineStyle: LW.LineStyle.Dashed, axisLabelVisible: false, title: l.title }));
@@ -233,7 +242,7 @@
     const show = param => {
       const t = param.time, day = typeof t === 'string' ? t : t && typeof t === 'object' ? `${t.year}-${String(t.month).padStart(2, '0')}-${String(t.day).padStart(2, '0')}` : null;
       if (!day || !param.point || param.point.x < 0 || param.point.y < 0) { tip.hidden = true; return; }
-      tip.innerHTML = `<b>${thDate(day)}</b>` + shown.map(s => `<p style="--series-color:${color(META[s.id].color)}"><span>${esc(META[s.id].short)}</span><span>${fmt(s.id, at(s.rows, day)?.[1])}</span></p>`).join('');
+      tip.innerHTML = `<b>${thDate(day)}</b>` + shown.map(s => `<p style="--series-color:${color(tint(panel, s.id))}"><span>${esc(META[s.id].short)}</span><span>${fmt(s.id, at(s.rows, day)?.[1])}</span></p>`).join('');
       tip.hidden = false;
       tip.style.left = Math.max(0, Math.min(el.clientWidth - tip.offsetWidth, param.point.x + 12)) + 'px';
       tip.style.top = Math.max(0, Math.min(el.clientHeight - tip.offsetHeight, param.point.y + 12)) + 'px';
@@ -247,7 +256,7 @@
     $('macro-tab-title').textContent = current.title;
     $('macro-tab-note').textContent = current.note;
     $('macro-panels').innerHTML = current.panels.map((p, i) => `<div class="macro-panel" data-panel="${i}"><h3>${esc(p.title)}</h3><div class="macro-legend">`
-      + p.series.map(id => `<button type="button" data-toggle="${id}" aria-pressed="${!hidden.has(id)}" style="--series-color:${style.getPropertyValue(META[id].color).trim()}"><i></i>${esc(META[id].short)} ${fmt(id, last(P(id))?.[1])}</button>`).join('')
+      + p.series.map(id => `<button type="button" data-toggle="${id}" aria-pressed="${!hidden.has(id)}" style="--series-color:${style.getPropertyValue(tint(p, id)).trim()}"><i></i>${esc(META[id].short)} ${fmt(id, last(P(id))?.[1])}</button>`).join('')
       + `</div><div class="macro-plot"><div class="macro-chart"></div><div class="macro-tooltip" hidden></div><div class="macro-empty" hidden>ไม่มีข้อมูลสำหรับชุดที่เลือก</div></div></div>`).join('');
     document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.toggle; if (hidden.has(id)) hidden.delete(id); else hidden.add(id); renderCharts(); }));
     current.panels.forEach(drawPanel);

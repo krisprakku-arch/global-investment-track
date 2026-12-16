@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sector Yield Desk | Yield ราย Sector สหรัฐฯ เทียบพันธบัตร 10 ปี</title>
+<meta name="description" content="เปรียบเทียบ Earnings Yield และ Dividend Yield ของ 11 กลุ่มอุตสาหกรรมสหรัฐฯ กับอัตราผลตอบแทนพันธบัตรรัฐบาลสหรัฐฯ 10 ปี พร้อมกราฟย้อนหลังราย Sector">
+<meta property="og:title" content="Sector Yield Desk | Yield ราย Sector สหรัฐฯ">
+<meta property="og:description" content="Earnings Yield และ Dividend Yield ของ 11 Sector สหรัฐฯ เทียบพันธบัตร 10 ปี จัดอันดับและดูแนวโน้มย้อนหลัง">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=20261216d">
+<script src="assets/theme.js?v=20261216a"></script>
+<link rel="stylesheet" href="assets/macro.css?v=20261216d">
+<link rel="stylesheet" href="assets/sectors.css?v=20261216f">
+</head>
+<body class="macro-page sectors-page">
+<header class="masthead"><div class="mast-inner">
+ <div class="brand"><span class="eyebrow">Sector Research · Select Sector SPDR · US Treasury</span><h1>Yield ราย Sector สหรัฐฯ</h1></div>
+ <div class="mast-meta"><div id="sec-asof">กำลังอ่านข้อมูล Sector…</div><div>ตรวจข้อมูล 05:00, 09:00, 12:00, 15:00, 18:00 น.<br>จันทร์–เสาร์ เวลาไทย</div></div>
+</div></header>
+<nav class="secnav" aria-label="สลับหน้าการลงทุน"><div class="secnav-inner">
+ <a href="index.html">🌐 ภาพรวมตลาดโลก</a><a href="funds.html">📊 กองทุนบัวหลวง</a><a href="compare.html">📈 เปรียบเทียบกองทุน</a><a href="macro.html">🏛️ เศรษฐกิจ &amp; เครดิต</a><a href="energy.html">⛽ พลังงาน</a><a href="fx.html">💱 ค่าเงิน</a><a href="gold.html">🥇 ทองคำ</a><a href="sectors.html" aria-current="page">🏭 Sector Yield</a>
+</div></nav>
+<main class="wrap">
+ <section class="macro-intro"><div><h2>Sector Yield Desk</h2><p>Earnings Yield และ Dividend Yield ของ 11 กลุ่มอุตสาหกรรมสหรัฐฯ เทียบอัตราผลตอบแทนพันธบัตรรัฐบาล 10 ปี</p></div></section>
+ <p class="macro-status" id="sec-status" role="status">กำลังโหลดข้อมูล…</p>
+
+ <section class="macro-pulse" aria-label="สรุป Yield ราย Sector">
+  <article class="macro-meter sec-meter" id="sec-meter" aria-live="polite"></article>
+  <div class="macro-cards" id="sec-cards"></div>
+ </section>
+
+ <section class="macro-chart-section" aria-label="จัดอันดับ Yield ราย Sector">
+  <div class="macro-chart-head"><h2 id="sec-rank-title">Yield ราย Sector เทียบพันธบัตรสหรัฐฯ 10 ปี</h2><div class="macro-periods" role="group" aria-label="ชนิดของ Yield">
+   <button type="button" data-measure="earn" aria-pressed="false">Earnings Yield</button><button type="button" data-measure="div" aria-pressed="false">Dividend Yield</button>
+  </div></div>
+  <p class="macro-tab-note" id="sec-rank-note"></p>
+  <p class="sec-key"><span><i class="k-above"></i>สูงกว่าพันธบัตร</span><span><i class="k-below"></i>ต่ำกว่าพันธบัตร</span><span><i class="k-mark"></i><span id="sec-key-bond"></span></span></p>
+  <ol class="sec-rank" id="sec-rank"></ol>
+  <div class="macro-empty" id="sec-rank-empty" hidden></div>
+ </section>
+
+ <section class="macro-chart-section" aria-label="กราฟย้อนหลังราย Sector">
+  <div class="macro-chart-head"><h2>แนวโน้มย้อนหลังราย Sector</h2><div class="macro-periods" role="group" aria-label="ช่วงเวลา">
+   <button type="button" data-period="1Y" aria-pressed="false">1Y</button><button type="button" data-period="3Y" aria-pressed="false">3Y</button><button type="button" data-period="5Y" aria-pressed="true">5Y</button><button type="button" data-period="10Y" aria-pressed="false">10Y</button>
+  </div></div>
+  <div class="sec-controls"><label for="sec-sector">เลือก Sector</label><select id="sec-sector"></select></div>
+  <p class="macro-tab-note">ส่วนต่างที่แคบลงหรือติดลบมากขึ้น = หุ้นกลุ่มนั้นแพงขึ้นเมื่อเทียบกับพันธบัตร · กดชื่อชุดข้อมูลเพื่อเปิด/ปิดเส้น · ประวัติ Earnings Yield เริ่มสะสมตั้งแต่วันที่เปิดใช้หน้านี้ จึงยังไม่มีเส้นย้อนหลัง</p>
+  <div id="sec-panels"></div>
+ </section>
+
+ <section class="macro-table-section"><h2>Sector Monitor</h2><p class="macro-sub">เรียงจาก Dividend Yield สูงไปต่ำ · เทียบ 10 ปี = Yield ลบอัตราผลตอบแทนพันธบัตรสหรัฐฯ 10 ปี (จุดร้อยละ) · Percentile 5 ปี = Dividend Yield วันนี้สูงกว่ากี่ % ของช่วง 5 ปี</p>
+  <div class="scroll-x"><table class="macro-table" id="sec-table" aria-label="ตาราง Yield ราย Sector"></table></div></section>
+
+ <p class="macro-note">หน้านี้ใช้ Yield ของหุ้นราย Sector แทน Credit Spread ราย Sector ซึ่งไม่มีแหล่งข้อมูลฟรีที่เผยแพร่ได้ · Credit Spread และ Yield หุ้นกู้ตามอันดับเครดิตดูได้ที่หน้า <a href="macro.html">เศรษฐกิจ &amp; เครดิต</a><br>
+ แต่ละ Sector อ่านจากกองทุน Select Sector SPDR (เช่น XLK, XLE, XLF) ซึ่งถือหุ้น S&amp;P 500 ของกลุ่มนั้น ไม่ใช่ดัชนีทางการของ S&amp;P · S&amp;P 500 ทั้งตลาดอ่านจาก SPY<br>
+ Dividend Yield = เงินปันผลปกติ 4 ไตรมาสล่าสุด ÷ ราคาปิด ไม่นับเงินปันผลพิเศษ · Earnings Yield = 100 ÷ P/E ย้อนหลังของกองทุนตามที่ Yahoo Finance รายงาน (ไม่รวมบริษัทที่ขาดทุน จึงอาจสูงกว่าความจริงในกลุ่มที่มีบริษัทขาดทุนมาก)<br>
+ ข้อมูลย้อนหลังเกิน 2 ปีเก็บเป็นรายสัปดาห์ · — = ข้อมูลไม่เพียงพอ · ใช้เพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน</p>
+ <footer class="foot">ที่มา: ราคา เงินปันผล และ P/E ของกองทุนจาก <a href="https://finance.yahoo.com/" target="_blank" rel="noopener">Yahoo Finance</a> · อัตราผลตอบแทนพันธบัตร 10 ปีจาก <a href="https://fred.stlouisfed.org/series/DGS10" target="_blank" rel="noopener">FRED, Federal Reserve Bank of St. Louis</a> · This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</footer>
+</main>
+<script src="assets/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="assets/macro.js?v=20261216f"></script>
+<script src="assets/sectors.js?v=20261216f"></script>
+</body>
+</html>

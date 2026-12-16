@@ -25,7 +25,9 @@
 # US industry credit spreads
 - [x] Research documented alternatives to unverified FRED US industry series: S&P Corporate Yield Curves provides sector credit-spread curves; ICE and LSEG also offer licensed fixed-income data.
 - [x] Confirm owner constraints: no S&P Capital IQ, ICE, or LSEG access; use a free source only.
-- [ ] Implement US industry spread ingestion and charts once a free source with verified history, sector definitions, and public-display rights is available. Current research has not verified such a source for Energy, Technology, Financials, and Utilities; FRED rating buckets and historical Dallas Fed energy commentary are not substitutes for a current US industry OAS feed.
+- [x] Owner accepted the free substitute: sector yield page (earnings and dividend yield of the 11 US sectors vs the 10-year Treasury, ranking, history, table) and corporate effective yields by rating on the macro page; keyless updater, workflow step, Pages checks, navigation and tests.
+- [ ] True US industry OAS — still waits on a free source with public-display rights; none verified.
+- [ ] Verify the sector updater on GitHub — Yahoo Finance can rate-limit GitHub runners; a failed fund keeps its cached series.
 
 # Macro & Credit (FRED)
 - [x] Add macro page: credit risk meter, pulse cards, four chart tabs, credit matrix and indicator table.

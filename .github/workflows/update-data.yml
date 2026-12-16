@@ -48,6 +48,8 @@ jobs:
         run: python scripts/update_gold.py
       - name: Update gold reported by central banks (IMF)
         run: python scripts/update_central_banks.py
+      - name: Update US sector dividend and earnings yields
+        run: python scripts/update_sectors.py
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"

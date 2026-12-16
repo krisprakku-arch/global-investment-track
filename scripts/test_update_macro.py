@@ -163,6 +163,13 @@ class MacroBuild(unittest.TestCase):
     def test_thai_gold_skips_days_without_a_recent_baht_rate(self):
         self.assertEqual(m.thai_gold([['2026-12-15', 3700.0]], [['2026-11-01', 34.0]]), [])
 
+    def test_a_shorter_fresh_history_keeps_the_older_cached_points(self):
+        cached = [['2014-01-03', 1.0], ['2020-01-03', 2.0], ['2024-01-05', 3.0]]
+        fresh = [['2024-01-02', 9.0], ['2024-01-05', 3.5]]
+        self.assertEqual(m.extend(fresh, cached, '2015-01-01'), [['2020-01-03', 2.0], ['2024-01-02', 9.0], ['2024-01-05', 3.5]])
+        self.assertEqual(m.extend(fresh, None, '2015-01-01'), fresh)
+        self.assertEqual(m.extend([], cached, '2015-01-01'), [])
+
     def test_published_file_has_every_series_the_page_reads(self):
         import json
         data = json.loads(m.OUTPUT.read_text())

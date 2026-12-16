@@ -38,6 +38,13 @@ SERIES = [
     S('BAMLH0A1HYBB', 'BB OAS', 'credit', 'bps', 'D', 100, 100),
     S('BAMLH0A2HYB', 'B OAS', 'credit', 'bps', 'D', 100, 100),
     S('BAMLH0A3HYC', 'CCC & Lower OAS', 'credit', 'bps', 'D', 100, 100),
+    # Effective yields (percent) of the same ICE BofA indexes: what US companies pay to borrow, by rating.
+    S('BAMLC0A0CMEY', 'US Investment Grade Effective Yield', 'credit', '%', 'D'),
+    S('BAMLC0A4CBBBEY', 'BBB Effective Yield', 'credit', '%', 'D'),
+    S('BAMLH0A1HYBBEY', 'BB Effective Yield', 'credit', '%', 'D'),
+    S('BAMLH0A2HYBEY', 'B Effective Yield', 'credit', '%', 'D'),
+    S('BAMLH0A3HYCEY', 'CCC & Lower Effective Yield', 'credit', '%', 'D'),
+    S('BAMLH0A0HYM2EY', 'US High Yield Effective Yield', 'credit', '%', 'D'),
     S('NFCI', 'Chicago Fed Financial Conditions (NFCI)', 'stress', 'index', 'W'),
     S('STLFSI4', 'St. Louis Fed Financial Stress (STLFSI4)', 'stress', 'index', 'W'),
     S('WALCL', 'Fed Total Assets', 'liquidity', 'USD bn', 'W', 1e-3, 1e-9, guard=True),
@@ -133,6 +140,13 @@ def plausible(fresh, cached, guard):
         if a <= 0 or b <= 0 or not 1 / limit <= a / b <= limit:
             return False  # most likely a unit change at the source; keep the verified cache
     return True
+
+
+def extend(points, cached, start):
+    """Put cached history in front of a fresh series that starts later (FRED serves only 3 years of ICE indexes)."""
+    if not points or not cached:
+        return points
+    return [p for p in cached if start <= p[0] < points[0][0]] + points
 
 
 def yoy(points):
@@ -264,6 +278,7 @@ def build(previous, key, today, fred=fetch_fred, tv=fetch_tradingview):
         cached = old.get(spec['id'])
         points, source = load_series(spec, key, start, fred, tv)
         if points and plausible(points, (cached or {}).get('points'), spec['guard']):
+            points = extend(points, cached and cached.get('points'), start)
             series[spec['id']] = dict(name=spec['name'], group=spec['group'], unit=spec['unit'], freq=spec['freq'],
                                       source=source, asOf=points[-1][0], points=compact(points, today))
         elif cached:
