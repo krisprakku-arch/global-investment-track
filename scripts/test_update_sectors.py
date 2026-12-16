@@ -1,5 +1,5 @@
 import unittest
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import update_sectors as s
 
@@ -51,6 +51,30 @@ class SectorYields(unittest.TestCase):
         self.assertTrue(all(result[k] is None for k in ('MTD', '1M', '3M', '6M', '12M')))
         self.assertIsNone(s.price_performance([]))
 
+    def test_technical_asset_uses_verified_ohlc_and_shared_indicators(self):
+        rows = []
+        for i in range(260):
+            close = 100 + i * 0.25 + (0.5 if i % 2 else -0.5)  # both up and down days exercise RSI
+            rows.append(((date(2026, 1, 1) + timedelta(days=i)).isoformat(),
+                         close - 0.2, close + 1, close - 1, close))
+        asset = s.technical_asset('XLK', 'Information Technology', rows,
+                                  datetime(2026, 12, 16, tzinfo=timezone.utc))
+        self.assertEqual(asset['id'], 'XLK')
+        self.assertEqual(asset['provider'], 'Yahoo Finance')
+        self.assertEqual(asset['trend'], 'UPTREND')
+        self.assertFalse(asset['intraday'])
+        self.assertEqual(asset['bars']['c'][-1], 165.25)
+        self.assertTrue(all(len(values) == 260 for values in asset['bars'].values()))
+        self.assertTrue(all(isinstance(asset['bars'][key][-1], (int, float))
+                            for key in ('ema50', 'ema200', 'rsi', 'atr')))
+
+    def test_technical_asset_rejects_short_or_invalid_candle_history(self):
+        self.assertIsNone(s.technical_asset('XLE', 'Energy', history(260)))
+        rows = [((date(2026, 1, 1) + timedelta(days=i)).isoformat(), 10, 11, 9, 10)
+                for i in range(260)]
+        rows[5] = (rows[5][0], 10, 9, 8, 10)  # high below open/close is not a valid candle
+        self.assertIsNone(s.technical_asset('XLE', 'Energy', rows))
+
     def test_publishes_each_fund_with_source_and_date_and_adds_to_the_earnings_history(self):
         fetch = lambda ticker: (history(), QUARTERS, 20)
         first, fresh = s.build(None, date(2026, 12, 16), fetch)
@@ -76,6 +100,7 @@ class SectorYields(unittest.TestCase):
         self.assertEqual(fresh, 0)
         self.assertEqual((second['series'], second['earnings'], second['performance'], second['updated']),
                          (first['series'], first['earnings'], first['performance'], first['updated']))
+        self.assertEqual(second['_charts'], {})  # no replacement is written, so published chart files stay cached
 
     def test_one_failed_fund_does_not_block_the_others(self):
         def flaky(ticker):

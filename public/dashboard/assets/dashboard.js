@@ -96,7 +96,7 @@ function renderPerformance(S, byId, sectorPerformance = {}) {
         const [, name, color] = PERF_SECTORS.find(s => s[0] === id);
         return { id, name: `${name} (${id})`, color, lastDate: sectorPerformance[id].asOf, intraday: false };
       },
-      note: `ผลตอบแทนจากราคาปิดของ Select Sector SPDR 11 กลุ่ม คิดเป็นเงินดอลลาร์ ไม่รวมเงินปันผล · ที่มา Yahoo Finance${latest ? ` · ข้อมูลถึง ${thDate(latest)}` : ""} · เลือกช่วงเวลาเพื่อเรียงลำดับ`,
+      note: `ผลตอบแทนจากราคาปิดของ Select Sector SPDR 11 กลุ่ม คิดเป็นเงินดอลลาร์ ไม่รวมเงินปันผล · ที่มา Yahoo Finance${latest ? ` · ข้อมูลถึง ${thDate(latest)}` : ""} · เลือกช่วงเวลาเพื่อเรียงลำดับ · กดชื่อ Sector เพื่อเปิดกราฟเทคนิคัล`,
     };
   };
   let current = globalView;
@@ -117,6 +117,12 @@ function renderPerformance(S, byId, sectorPerformance = {}) {
   });
 
   const sorted = k => current.ids.map(id => ({ id, v: current.performance[id][k] })).filter(r => r.v != null).sort((a, b) => b.v - a.v);
+  const nameHTML = a => {
+    const label = `${assetIcon(a)}<span>${esc(a.name)}</span>`;
+    return st.group === "sectors"
+      ? `<a class="perf-chart-link" href="chart.html?s=${encodeURIComponent(a.id)}" aria-label="ดูกราฟเทคนิคัล ${esc(a.name)}" title="เปิดกราฟเทคนิคัล">${label}</a>`
+      : label;
+  };
 
   function barHTML() {
     const rows = sorted(st.k);
@@ -130,7 +136,7 @@ function renderPerformance(S, byId, sectorPerformance = {}) {
       const a = current.asset(r.id), w = Math.abs(r.v) * scale, pos = r.v >= 0;
       const bar = pos ? `left:${zero}%;width:${w}%` : `left:${zero - w}%;width:${w}%`;
       const val = pos ? `left:calc(${zero + w}% + 5px)` : `right:calc(${100 - zero + w}% + 5px)`;
-      return `<div class="pb-row" data-id="${r.id}"><div class="pb-lbl">${assetIcon(a)}<span>${esc(a.name)}</span></div>
+      return `<div class="pb-row" data-id="${r.id}"><div class="pb-lbl">${nameHTML(a)}</div>
         <div class="pb-track"><div class="zero" style="left:${zero}%"></div>
         <div class="pb-bar ${pos ? "pos" : "neg"}" style="${bar}"></div>
         <div class="pb-val ${cls(r.v)}" style="${val}">${fmtPct(r.v)}</div></div></div>`;
@@ -143,7 +149,7 @@ function renderPerformance(S, byId, sectorPerformance = {}) {
       `<th class="num${k === st.k ? " on" : ""}"><button data-k="${k}" title="เรียงตาม ${k}">${k}${k === st.k ? " ▼" : ""}</button></th>`).join("")}</tr></thead><tbody>${
       rows.map(r => {
         const a = current.asset(r.id);
-        return `<tr data-id="${r.id}"><td>${assetIcon(a)}${esc(a.name)}</td>${PERF_KEYS.map(k => {
+        return `<tr data-id="${r.id}"><td>${nameHTML(a)}</td>${PERF_KEYS.map(k => {
           const v = current.performance[r.id][k];
           return v == null ? `<td class="num">–</td>` : `<td class="num hm ${rotStep(v, PERF_STEP_SCALE[k])}${k === st.k ? " on" : ""}">${fmtPct(v)}</td>`;
         }).join("")}</tr>`;

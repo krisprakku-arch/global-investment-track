@@ -40,6 +40,8 @@ const ASSET_ICON = {
   SXXP: "eu", NI225: "jp", TOPIX: "jp", CSI300: "cn", SSEC: "cn",
   HSI: "hk", HSTECH: "hk", HSCEI: "hk", SENSEX: "in", KOSPI: "kr", SET: "th",
   USDTHB: ["us", "th"], XAUUSD: "@gold", BRENT: "@oil", DXY: "@dollar", VIX: "@vix",
+  XLK: "us", XLC: "us", XLY: "us", XLP: "us", XLE: "us", XLF: "us",
+  XLV: "us", XLI: "us", XLB: "us", XLRE: "us", XLU: "us", SPY: "us",
 };
 const DRAWN_ICON = {
   gold: `<rect width="20" height="15" rx="2" fill="#5a4a1c"/><path d="M3 12l2-4h4l2 4z M9 12l2-4h4l2 4z M6 7.5l2-4h4l2 4z" fill="#f2c94c" stroke="#a87f12" stroke-width=".6"/>`,

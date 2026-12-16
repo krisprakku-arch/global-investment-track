@@ -20,6 +20,8 @@
 .sec-val small { font-weight: 400; }
 .sec-bench { padding-top: 9px; border-top: 1px solid var(--border); }
 .sec-bench .sec-name { font-weight: 700; }
+#sec-table th a { color: var(--text); }
+#sec-table th a:hover, #sec-table th a:focus-visible { color: var(--accent); text-decoration: underline; }
 .sec-above { color: var(--up); }
 .sec-below { color: var(--m-orange); }
 @media (max-width: 700px) {

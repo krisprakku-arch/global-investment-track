@@ -15,8 +15,9 @@
   document.title = `Technical Chart: ${A.name}`;
   document.getElementById("title").innerHTML = `${assetIcon(A)}Technical Chart: ${esc(A.name)}`;
   document.getElementById("src").textContent = `${A.group} · ${A.source} · Daily · ${asOfTip({ ...A, lastDate: b.t[LAST] })}`;
+  const attribution = A.provider ? A.source : `TradingView (ผ่าน tvdatafeed) · ${A.source}`;
   document.getElementById("foot").textContent =
-    `ที่มา: TradingView (ผ่าน tvdatafeed) ณ วันที่ ${thDate(b.t[LAST])} · ข้อมูลเพื่อการวิเคราะห์ ไม่ใช่คำแนะนำการลงทุน`;
+    `ที่มา: ${attribution} ณ วันที่ ${thDate(b.t[LAST])} · ข้อมูลเพื่อการวิเคราะห์ ไม่ใช่คำแนะนำการลงทุน`;
 
   const el = document.getElementById("tvchart");
   await fontsReady;

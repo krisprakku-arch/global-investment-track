@@ -398,6 +398,8 @@ table.sum td { vertical-align: middle; }
 .pb-row:hover { background: var(--surface-2); border-radius: 4px; }
 .pb-lbl { display: flex; align-items: center; justify-content: flex-end; font-size: 13px; color: var(--text); min-width: 0; }
 .pb-lbl span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-lbl .perf-chart-link, .pheat .perf-chart-link { display: inline-flex; align-items: center; gap: 5px; min-width: 0; color: inherit; }
+.perf-chart-link:hover span, .perf-chart-link:focus-visible span { text-decoration: underline; }
 .pb-track { position: relative; height: 100%; }
 .pb-track .zero { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--text-3); }
 .pb-bar { position: absolute; top: 6px; height: 14px; }

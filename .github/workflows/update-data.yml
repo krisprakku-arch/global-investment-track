@@ -48,7 +48,7 @@ jobs:
         run: python scripts/update_gold.py
       - name: Update gold reported by central banks (IMF)
         run: python scripts/update_central_banks.py
-      - name: Update US sector price performance and yields
+      - name: Update US sector performance, yields and technical charts
         run: python scripts/update_sectors.py
       - name: Commit updated data
         run: |

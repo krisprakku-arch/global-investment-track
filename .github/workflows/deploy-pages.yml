@@ -52,6 +52,8 @@ jobs:
           test -f _site/data/shipping.json
           test -f _site/data/gold.json
           test -f _site/data/sectors.json
+          test -f _site/data/assets/XLK.json
+          test -f _site/data/assets/XLU.json
           echo "staged files: $(find _site -type f | wc -l)"
 
       - uses: actions/configure-pages@v5

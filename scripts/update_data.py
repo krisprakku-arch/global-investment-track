@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import yfinance as yf
+from technical import atr, ema, rounded as r, rsi
 from tradingview import history as tv_history
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,22 +50,6 @@ def fetch(tickers, tv=None, session_h=7.5):
         print(f"  {t}: not enough data", file=sys.stderr)
     return None, False, None
 
-
-def ema(s, n): return s.ewm(span=n, adjust=False).mean()
-
-def rsi(s, n=14):
-    d = s.diff()
-    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
-    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
-    return 100 - 100 / (1 + up / dn.replace(0, np.nan))
-
-def atr(df, n=14):
-    pc = df.Close.shift()
-    tr = pd.concat([df.High - df.Low, (df.High - pc).abs(), (df.Low - pc).abs()], axis=1).max(axis=1)
-    return tr.ewm(alpha=1 / n, adjust=False).mean()
-
-def r(v, dp=4):
-    return None if v is None or pd.isna(v) else round(float(v), dp)
 
 def ret_since(c, start_date):
     base = c[c.index <= start_date]

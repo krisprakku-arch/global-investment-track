@@ -151,7 +151,7 @@
   function renderTable() {
     const row = s => {
       const d = latest(s.id, 'div'), e = latest(s.id, 'earn'), pts = D(s.id), pc = percentile(pts, PERIODS['5Y']);
-      return `<tr><th scope="row">${esc(s.th)}<small>${esc(s.en)} · ${esc(s.id)}</small></th><td>${pct(d.value)}</td><td${tone(d.gap)}>${pp(d.gap)}</td><td>${pp(change(pts, 365))}</td><td>${pct(stats(pts, PERIODS['5Y']).avg)}</td><td>${isNum(pc) ? Math.round(pc) : '—'}</td>`
+      return `<tr><th scope="row"><a href="chart.html?s=${encodeURIComponent(s.id)}" aria-label="ดูกราฟเทคนิคัล ${esc(s.th)} (${esc(s.id)})">${esc(s.th)}</a><small>${esc(s.en)} · ${esc(s.id)}</small></th><td>${pct(d.value)}</td><td${tone(d.gap)}>${pp(d.gap)}</td><td>${pp(change(pts, 365))}</td><td>${pct(stats(pts, PERIODS['5Y']).avg)}</td><td>${isNum(pc) ? Math.round(pc) : '—'}</td>`
         + `<td>${isNum(e.value) ? (100 / e.value).toFixed(1) : '—'}</td><td>${pct(e.value)}</td><td${tone(e.gap)}>${pp(e.gap)}</td><td>${d.day ? thDate(d.day) : '—'}</td></tr>`;
     };
     $('sec-table').innerHTML = '<thead><tr><th scope="col">Sector</th><th scope="col">Dividend Yield</th><th scope="col">เทียบ 10 ปี</th><th scope="col">เปลี่ยนแปลง 1 ปี</th><th scope="col">เฉลี่ย 5 ปี</th><th scope="col">Percentile 5 ปี</th><th scope="col">P/E</th><th scope="col">Earnings Yield</th><th scope="col">เทียบ 10 ปี</th><th scope="col">ข้อมูล ณ</th></tr></thead><tbody>'

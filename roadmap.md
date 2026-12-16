@@ -28,6 +28,7 @@
 - [x] Owner accepted the free substitute: sector yield page (earnings and dividend yield of the 11 US sectors vs the 10-year Treasury, ranking, history, table) and corporate effective yields by rating on the macro page; keyless updater, workflow step, Pages checks, navigation and tests.
 - [ ] True US industry OAS — still waits on a free source with public-display rights; none verified.
 - [x] Add S&P 500 sector price performance to the homepage Performance tab: global/sector switch, ranking and heatmap, verified returns, missing-data fallback and desktop/mobile checks.
+- [x] Link homepage sector rankings/heatmaps and Sector Monitor to technical candlestick charts with EMA50/200, RSI, support/resistance and source-correct daily data; preserve cached charts on failures.
 - [ ] Verify the sector updater on GitHub — Yahoo Finance can rate-limit GitHub runners; a failed fund keeps its cached series.
 
 # Macro & Credit (FRED)
