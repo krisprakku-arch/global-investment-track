@@ -78,6 +78,11 @@ SERIES = [
     S('DEXCHUS', 'Chinese Yuan to One US Dollar', 'fx', 'CNY per USD', 'D', guard=True),
     # ICE's US Dollar Index (6 currencies, 1973 = 100) is licensed and not on FRED; market feed only.
     S('DXY', 'US Dollar Index (ICE DXY)', 'fx', 'index', 'D', tv='TVC:DXY', guard=True, fred=False),
+    # Gold: FRED no longer carries the LBMA gold and silver fixes, so spot prices are market feeds only.
+    # The 10-year breakeven joins the real yield (DFII10) and dollar already above as gold's main drivers.
+    S('XAUUSD', 'Gold Spot (USD per troy ounce)', 'gold', 'USD/oz', 'D', tv='OANDA:XAUUSD', guard=True, fred=False),
+    S('XAGUSD', 'Silver Spot (USD per troy ounce)', 'gold', 'USD/oz', 'D', tv='OANDA:XAGUSD', guard=True, fred=False),
+    S('T10YIE', 'US 10Y Breakeven Inflation Rate', 'gold', '%', 'D'),
 ]
 DERIVED = {
     'NETLIQ': dict(name='US Net Liquidity (WALCL - RRP - TGA)', group='liquidity', unit='USD bn', freq='W'),
@@ -85,7 +90,12 @@ DERIVED = {
     'CPI_YOY': dict(name='CPI YoY', group='inflation', unit='%', freq='M'),
     'COREPCE_YOY': dict(name='Core PCE YoY', group='inflation', unit='%', freq='M'),
     'PAYEMS_CHG': dict(name='Nonfarm Payrolls monthly change', group='labor', unit='thousand', freq='M'),
+    'GOLD_SILVER': dict(name='Gold / Silver Ratio', group='gold', unit='ratio', freq='D'),
+    'GOLD_THB': dict(name='Gold 96.5% in Thai baht per baht-weight (estimate from spot and USD/THB)', group='gold',
+                     unit='THB per baht-weight', freq='D'),
 }
+# One Thai baht-weight of 96.5% gold bar is 15.244 g; a troy ounce is 31.1034768 g.
+BAHT_WEIGHT_PER_OUNCE = 15.244 / 31.1034768 * 0.965
 
 
 def clean(rows, scale=1, start='0000-00-00'):
@@ -165,6 +175,21 @@ def spread(a, b):
     return [[d, round(v - other[d], 1)] for d, v in a if d in other]
 
 
+def ratio(a, b):
+    other = dict(b)
+    return [[d, round(v / other[d], 2)] for d, v in a if other.get(d)]
+
+
+def thai_gold(gold, usdthb):
+    """Spot gold converted to baht per baht-weight of 96.5% gold; days without a recent USD/THB rate are skipped."""
+    out = []
+    for d, usd in gold:
+        rate = asof(usdthb, d)
+        if rate is not None:
+            out.append([d, round(usd * rate * BAHT_WEIGHT_PER_OUNCE)])
+    return out
+
+
 def recessions(flags):
     spans, start, last = [], None, None
     for d, v in flags:
@@ -199,11 +224,11 @@ def fetch_fred(series_id, key, start):
     return []
 
 
-FX_FEEDS = ('FX_IDC:', 'TVC:DXY')
+FX_FEEDS = ('FX_IDC:', 'TVC:DXY', 'OANDA:')
 
 
 def bar_day(symbol, ts):
-    """FX daily bars open at 21:00-22:00 UTC the evening before; label them with the trading day they cover."""
+    """FX and spot metal daily bars open at 21:00-22:00 UTC the evening before; label them with the trading day they cover."""
     return str(ts + timedelta(hours=6) if symbol.startswith(FX_FEEDS) else ts)[:10]
 
 
@@ -249,7 +274,8 @@ def build(previous, key, today, fred=fetch_fred, tv=fetch_tradingview):
     pts = lambda sid: series.get(sid, {}).get('points') or []
     derived = dict(NETLIQ=net_liquidity(pts('WALCL'), pts('RRPONTSYD'), pts('WTREGEN')),
                    HY_IG=spread(pts('BAMLH0A0HYM2'), pts('BAMLC0A0CM')),
-                   CPI_YOY=yoy(pts('CPIAUCSL')), COREPCE_YOY=yoy(pts('PCEPILFE')), PAYEMS_CHG=diff(pts('PAYEMS')))
+                   CPI_YOY=yoy(pts('CPIAUCSL')), COREPCE_YOY=yoy(pts('PCEPILFE')), PAYEMS_CHG=diff(pts('PAYEMS')),
+                   GOLD_SILVER=ratio(pts('XAUUSD'), pts('XAGUSD')), GOLD_THB=thai_gold(pts('XAUUSD'), pts('DEXTHUS')))
     for sid, points in derived.items():
         if len(points) >= MIN_POINTS:
             series[sid] = dict(DERIVED[sid], source='derived', asOf=points[-1][0], points=points)

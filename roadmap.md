@@ -1,3 +1,9 @@
+# Gold Desk
+- [x] Add gold page: driver summary, cards, driver table, five chart tabs with dual-axis comparisons, monitor table with 1-year correlation.
+- [x] Add spot gold, silver, 10Y breakeven and derived gold/silver and Thai-baht gold to the macro updater with real starter data.
+- [x] Add the gold link to every page's menu and the Pages deploy check; test rules and check desktop/mobile in both themes.
+- [ ] ETF holdings and central-bank purchases — no free feed with verified history found; the page links to World Gold Council and SPDR instead.
+
 # FX Desk
 - [x] Move FX out of the macro page into its own page (fx.html) with a navigation button on every page.
 

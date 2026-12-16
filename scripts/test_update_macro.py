@@ -113,7 +113,7 @@ class MacroBuild(unittest.TestCase):
             calls.append(key)
             return daily(30, 2.0)
         def tv(symbol):
-            self.assertEqual(symbol, 'TVC:DXY', 'mirror not needed')
+            self.assertIn(symbol, {x['tv'] for x in m.SERIES if not x['fred']}, 'mirror not needed')
             return daily(30, 105.0)
         result, fresh = m.build(None, 'secret-key', TODAY, fred=fred, tv=tv)
         self.assertEqual(fresh, len(m.SERIES))
@@ -142,6 +142,26 @@ class MacroBuild(unittest.TestCase):
         self.assertEqual(result['series']['DGS10'], cached['series']['DGS10'])
         self.assertEqual(result['status'], 'cache')
         self.assertEqual(result['updated'], '2026-12-01T00:00:00Z')
+
+    def test_gold_bars_opening_the_evening_before_are_dated_by_trading_day(self):
+        from datetime import datetime, timezone
+        self.assertEqual(m.bar_day('OANDA:XAUUSD', datetime(2026, 12, 15, 22, tzinfo=timezone.utc)), '2026-12-16')
+        self.assertEqual(m.bar_day('FRED:T10YIE', datetime(2026, 12, 15, tzinfo=timezone.utc)), '2026-12-15')
+
+    def test_spot_gold_and_silver_are_never_requested_from_fred(self):
+        for sid in ('XAUUSD', 'XAGUSD'):
+            self.assertFalse(next(s for s in m.SERIES if s['id'] == sid)['fred'], sid)
+
+    def test_gold_silver_ratio_uses_common_dates_only(self):
+        gold, silver = [['2026-12-14', 3700.0], ['2026-12-15', 3690.0]], [['2026-12-15', 41.0], ['2026-12-16', 42.0]]
+        self.assertEqual(m.ratio(gold, silver), [['2026-12-15', 90.0]])
+
+    def test_thai_gold_converts_an_ounce_to_a_baht_weight_of_965_gold(self):
+        # 3,110.34768 USD/oz is 100 USD/g; x 34 THB x 15.244 g x 0.965 purity = 50,015.56 THB
+        self.assertEqual(m.thai_gold([['2026-12-15', 3110.34768]], [['2026-12-11', 34.0]]), [['2026-12-15', 50016]])
+
+    def test_thai_gold_skips_days_without_a_recent_baht_rate(self):
+        self.assertEqual(m.thai_gold([['2026-12-15', 3700.0]], [['2026-11-01', 34.0]]), [])
 
     def test_published_file_has_every_series_the_page_reads(self):
         import json

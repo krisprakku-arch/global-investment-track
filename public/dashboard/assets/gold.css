@@ -1,0 +1,9 @@
+.gold-support { --regime: var(--m-green); }
+.gold-pressure { --regime: var(--m-red); }
+.gold-mixed, .gold-neutral { --regime: var(--m-yellow); }
+.gold-unknown { --regime: var(--text-3); }
+.gold-neutral.macro-badge { --regime: var(--text-3); }
+#gold-drivers td:last-child { white-space: normal; text-align: left; min-width: 260px; color: var(--text-2); }
+.gold-gap ul { margin: 0; padding-left: 20px; line-height: 2; font-size: 14px; }
+.gold-gap a { color: var(--accent); }
+.gold-axis { color: var(--text-3); font-size: 12px; margin: 6px 0 0; }

@@ -42,6 +42,7 @@ jobs:
           test -f _site/macro.html
           test -f _site/energy.html
           test -f _site/fx.html
+          test -f _site/gold.html
           test -f _site/data/summary.json
           test -f _site/data/funds.json
           test -f _site/data/nav_history.json

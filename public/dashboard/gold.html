@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Desk | ราคาทองคำและปัจจัยขับเคลื่อน: ดอกเบี้ยแท้จริง ดอลลาร์ เงินเฟ้อ</title>
+<meta name="description" content="ติดตามราคาทองคำโลกและทองคำในรูปเงินบาท เทียบกับดอกเบี้ยแท้จริงสหรัฐฯ ดัชนีดอลลาร์ เงินเฟ้อคาดการณ์ สภาพคล่อง และอัตราส่วนทองคำต่อเงิน">
+<meta property="og:title" content="Gold Desk | ราคาทองคำและปัจจัยขับเคลื่อน">
+<meta property="og:description" content="ราคาทองคำ เทียบดอกเบี้ยแท้จริง ดอลลาร์ เงินเฟ้อคาดการณ์ และสภาพคล่องของเฟด พร้อมความสัมพันธ์ย้อนหลัง 1 ปี">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=20261216d">
+<script src="assets/theme.js?v=20261216a"></script>
+<link rel="stylesheet" href="assets/macro.css?v=20261216d">
+<link rel="stylesheet" href="assets/gold.css?v=20261216a">
+</head>
+<body class="macro-page gold-page">
+<header class="masthead"><div class="mast-inner">
+ <div class="brand"><span class="eyebrow">Gold Research · Spot · FRED</span><h1>ทองคำและปัจจัยขับเคลื่อน</h1></div>
+ <div class="mast-meta"><div id="gold-asof">กำลังอ่านข้อมูลทองคำ…</div><div>ตรวจข้อมูล 05:00, 09:00, 12:00, 15:00, 18:00 น.<br>จันทร์–เสาร์ เวลาไทย</div></div>
+</div></header>
+<nav class="secnav" aria-label="สลับหน้าการลงทุน"><div class="secnav-inner">
+ <a href="index.html">🌐 ภาพรวมตลาดโลก</a><a href="funds.html">📊 กองทุนบัวหลวง</a><a href="compare.html">📈 เปรียบเทียบกองทุน</a><a href="macro.html">🏛️ เศรษฐกิจ &amp; เครดิต</a><a href="energy.html">⛽ พลังงาน</a><a href="fx.html">💱 ค่าเงิน</a><a href="gold.html" aria-current="page">🥇 ทองคำ</a>
+</div></nav>
+<main class="wrap">
+ <section class="macro-intro"><div><h2>Gold Desk</h2><p>ราคาทองคำโลกและทองคำในรูปเงินบาท · ดอกเบี้ยแท้จริง · ดอลลาร์ · เงินเฟ้อคาดการณ์ · สภาพคล่อง</p></div></section>
+ <p class="macro-status" id="gold-status" role="status">กำลังโหลดข้อมูล…</p>
+
+ <section class="macro-pulse" aria-label="สรุปปัจจัยทองคำ">
+  <article class="macro-meter" id="gold-meter" aria-live="polite"></article>
+  <div class="macro-cards" id="gold-cards"></div>
+ </section>
+
+ <section class="macro-table-section"><h2>ปัจจัยที่หนุนหรือกดดันทองคำ</h2><p class="macro-sub">ดูจากการเปลี่ยนแปลง 1 เดือนล่าสุดของแต่ละปัจจัย</p>
+  <div class="scroll-x"><table class="macro-table" id="gold-drivers" aria-label="ตารางปัจจัยขับเคลื่อนทองคำ"></table></div></section>
+
+ <section class="macro-chart-section" aria-label="กราฟทองคำ">
+  <div class="macro-tabs" role="tablist" aria-label="หมวดกราฟ" id="gold-tabs"></div>
+  <div class="macro-chart-head"><h2 id="gold-tab-title"></h2><div class="macro-periods" role="group" aria-label="ช่วงเวลา">
+   <button data-period="1Y" aria-pressed="false">1Y</button><button data-period="3Y" aria-pressed="true">3Y</button><button data-period="5Y" aria-pressed="false">5Y</button><button data-period="10Y" aria-pressed="false">10Y</button>
+  </div></div>
+  <p class="macro-tab-note" id="gold-tab-note"></p>
+  <div id="gold-panels"></div>
+ </section>
+
+ <section class="macro-table-section"><h2>Gold Monitor</h2><p class="macro-sub">ราคาเปลี่ยนแปลงเป็น % · อัตราดอกเบี้ยเปลี่ยนแปลงเป็น bps · ความสัมพันธ์กับทองคำคำนวณจากการเปลี่ยนแปลงรายสัปดาห์ย้อนหลัง 1 ปี (−1 ถึง +1)</p>
+  <div class="scroll-x"><table class="macro-table" id="gold-table" aria-label="ตารางทองคำและปัจจัยที่เกี่ยวข้อง"></table></div></section>
+
+ <section class="macro-table-section gold-gap"><h2>การซื้อของกองทุน ETF และธนาคารกลาง</h2>
+  <p class="macro-sub">สองปัจจัยนี้ยังไม่มีในหน้านี้ เพราะ FRED ไม่มีข้อมูลปริมาณทองคำที่กองทุน ETF ถือ และไม่มียอดซื้อสุทธิของธนาคารกลางทั่วโลก ดูตัวเลขล่าสุดได้จากแหล่งต้นทาง:</p>
+  <ul>
+   <li><a href="https://www.gold.org/goldhub/data/gold-etfs-holdings-and-flows" target="_blank" rel="noopener">World Gold Council — Gold ETF holdings and flows</a> (รายเดือน)</li>
+   <li><a href="https://www.gold.org/goldhub/data/gold-reserves-by-country" target="_blank" rel="noopener">World Gold Council — Central bank gold reserves</a> (รายเดือน/รายไตรมาส)</li>
+   <li><a href="https://www.spdrgoldshares.com/" target="_blank" rel="noopener">SPDR Gold Shares (GLD)</a> — ปริมาณทองคำที่กองทุนถือ รายวัน</li>
+  </ul></section>
+
+ <p class="macro-note">สรุปปัจจัยนับจาก 3 ตัวในรอบ 1 เดือน: ดอกเบี้ยแท้จริง 10 ปี ลดลง 10 bps ขึ้นไป = หนุน เพิ่มขึ้น 10 bps ขึ้นไป = กดดัน · DXY ลดลง 0.5% ขึ้นไป = หนุน เพิ่มขึ้น 0.5% ขึ้นไป = กดดัน · เงินเฟ้อคาดการณ์ 10 ปี เพิ่มขึ้น 10 bps ขึ้นไป = หนุน ลดลง 10 bps ขึ้นไป = กดดัน · หนุนมากกว่ากดดันตั้งแต่ 2 ตัว = ปัจจัยหนุน กลับกัน = ปัจจัยกดดัน นอกนั้น = ปัจจัยผสม<br>
+ ราคาทองคำและเงินเป็นราคา Spot จาก TradingView (OANDA) เพราะ FRED เลิกเผยแพร่ราคาทองคำ LBMA แล้ว · ดอกเบี้ยแท้จริงและเงินเฟ้อคาดการณ์มาจาก FRED<br>
+ ราคาทองคำแท่ง 96.5% เป็นค่าประมาณจากราคาโลก × USD/THB × 15.244 กรัม × 96.5% ไม่ใช่ราคาประกาศของสมาคมค้าทองคำ และไม่รวมค่าพรีเมียมหรือค่ากำเหน็จ<br>
+ ข้อมูลย้อนหลังเกิน 2 ปีเก็บเป็นรายสัปดาห์ · — = ข้อมูลไม่เพียงพอ · ใช้เพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน</p>
+ <footer class="foot">ที่มา: ราคา Spot และ DXY จาก TradingView · <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED, Federal Reserve Bank of St. Louis</a> · This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</footer>
+</main>
+<script src="assets/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="assets/macro.js?v=20261216d"></script>
+<script src="assets/gold.js?v=20261216a"></script>
+</body>
+</html>
