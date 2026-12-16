@@ -61,6 +61,8 @@
     DTWEXBGS: { th: 'ดัชนีดอลลาร์ Broad ของเฟด', short: 'ดอลลาร์ Broad', color: '--m-green' },
     NETLIQ: { th: 'สภาพคล่องสุทธิของเฟด (Net Liquidity)', short: 'Net Liquidity', color: '--m-green', kind: 'bn' },
     GLD_TONNES: { th: 'ทองคำที่กองทุน SPDR GLD ถือ (ตัน)', short: 'GLD ถือทองคำ', color: '--m-orange', kind: 't' },
+    CB_NET: { th: 'ธนาคารกลางซื้อสุทธิรายเดือน (ตัน)', short: 'ซื้อสุทธิ', color: '--m-green', kind: 't' },
+    CB_TONNES: { th: 'ทองคำสำรองรวมของธนาคารกลาง (ตัน)', short: 'ทองคำสำรองรวม', color: '--m-purple', kind: 't' },
   };
   const DRIVERS = [
     { id: 'DFII10', why: 'ทองคำไม่มีดอกเบี้ย เมื่อผลตอบแทนแท้จริงของพันธบัตรสูงขึ้น การถือทองคำจึงเสียโอกาสมากขึ้น' },
@@ -86,13 +88,25 @@
     { id: 'etf', label: '🏦 กองทุน ETF', title: 'ทองคำ เทียบปริมาณทองคำที่กองทุน SPDR GLD ถือ',
       note: 'GLD เป็นกองทุน ETF ทองคำที่ใหญ่ที่สุดในโลก ปริมาณทองคำที่ถือเพิ่มขึ้นเมื่อมีเงินไหลเข้ากองทุน และลดลงเมื่อมีการขายคืน · ถ้าราคาทองคำขึ้นโดยที่กองทุนไม่ได้ถือเพิ่ม แปลว่าแรงซื้อมาจากกลุ่มอื่น เช่น ธนาคารกลาง · เป็นกองทุนเดียว ไม่ใช่ยอดรวมกองทุน ETF ทองคำทั้งโลก',
       panels: [{ title: 'ทองคำ (แกนขวา) และทองคำที่ GLD ถือ (แกนซ้าย ตัน)', right: ['XAUUSD'], left: ['GLD_TONNES'] }] },
+    { id: 'official', label: '🏛️ ธนาคารกลาง', title: 'การซื้อทองคำของธนาคารกลางทั่วโลก',
+      note: 'ยอดซื้อสุทธิ = ผลรวมการเปลี่ยนแปลงทองคำสำรองที่ธนาคารกลางแต่ละแห่งรายงานต่อ IMF ในเดือนนั้น แท่งเขียวคือซื้อสุทธิ แท่งแดงคือขายสุทธิ · นับเฉพาะที่รายงานอย่างเป็นทางการ ไม่รวมการซื้อที่ไม่เปิดเผย · เดือนที่ประเทศส่วนใหญ่ยังไม่รายงานจะยังไม่แสดง',
+      panels: [{ title: 'ธนาคารกลางซื้อ/ขายทองคำสุทธิ รายเดือน (ตัน)', right: [], bars: ['CB_NET'] },
+        { title: 'ทองคำ (แกนขวา) และทองคำสำรองรวมของธนาคารกลาง (แกนซ้าย ตัน)', right: ['XAUUSD'], left: ['CB_TONNES'] }] },
     { id: 'ratio', label: '⚖️ ทองคำ/เงิน', title: 'อัตราส่วนทองคำต่อเงิน',
       note: 'ทองคำ 1 ออนซ์แลกเงินได้กี่ออนซ์ · ค่าสูงมักเกิดในช่วงตลาดกลัวความเสี่ยง (ทองคำแข็งกว่าเงิน) ค่าที่ลดลงมักมากับช่วงเศรษฐกิจและภาคอุตสาหกรรมฟื้นตัว',
       panels: [{ title: 'อัตราส่วนทองคำต่อเงิน', right: ['GOLD_SILVER'] }] },
   ];
   const CARDS = ['XAUUSD', 'GOLD_THB', 'DFII10', 'DXY', 'T10YIE', 'GLD_TONNES'];
   const ROWS = ['XAUUSD', 'GOLD_THB', 'XAGUSD', 'GOLD_SILVER', 'DFII10', 'T10YIE', 'DGS10', 'DXY', 'DTWEXBGS', 'NETLIQ', 'GLD_TONNES'];
-  let data = { series: {} }, tab = 'price', period = '3Y', charts = [];
+  // Thai names for the banks that move most often; others keep the IMF's English name.
+  const COUNTRY = { POL: 'โปแลนด์', CHN: 'จีน', UZB: 'อุซเบกิสถาน', KAZ: 'คาซัคสถาน', BRA: 'บราซิล', CZE: 'เช็ก', CHL: 'ชิลี', KGZ: 'คีร์กีซสถาน', DEU: 'เยอรมนี', BGR: 'บัลแกเรีย',
+    RUS: 'รัสเซีย', TUR: 'ตุรกี', GHA: 'กานา', IND: 'อินเดีย', THA: 'ไทย', SGP: 'สิงคโปร์', JOR: 'จอร์แดน', BOL: 'โบลิเวีย', QAT: 'กาตาร์', IRQ: 'อิรัก', EGY: 'อียิปต์', HUN: 'ฮังการี',
+    PHL: 'ฟิลิปปินส์', IDN: 'อินโดนีเซีย', AZE: 'อาเซอร์ไบจาน', SRB: 'เซอร์เบีย', MNG: 'มองโกเลีย', KHM: 'กัมพูชา', JPN: 'ญี่ปุ่น', USA: 'สหรัฐฯ', ARE: 'สหรัฐอาหรับเอมิเรตส์', SAU: 'ซาอุดีอาระเบีย',
+    GTM: 'กัวเตมาลา', BLR: 'เบลารุส', LBY: 'ลิเบีย', ZWE: 'ซิมบับเว', TJK: 'ทาจิกิสถาน', KOR: 'เกาหลีใต้', MYS: 'มาเลเซีย', MEX: 'เม็กซิโก', ARG: 'อาร์เจนตินา', ECU: 'เอกวาดอร์', COL: 'โคลอมเบีย' };
+  const place = m => COUNTRY[m.code] || String(m.name || m.code).split(',')[0];
+  const thMonth = m => `${Number(m.slice(5, 7))}/${m.slice(0, 4)}`;
+  const tonnes = (v, digits = 1) => signed(v, `${num(Math.abs(v), digits)} ตัน`);
+  let data = { series: {} }, official = null, tab = 'price', period = '3Y', charts = [];
   const hidden = new Set(['GOLD_THB', 'XAGUSD']);
   const S = id => data.series[id] || {};
   const P = id => clean(S(id).points);
@@ -149,9 +163,9 @@
   }
   function drawPanel(panel, index) {
     const box = document.querySelector(`[data-panel="${index}"]`), el = box.querySelector('.macro-chart'), tip = box.querySelector('.macro-tooltip');
-    const ids = [...panel.right, ...(panel.left || [])];
+    const ids = [...(panel.bars || []), ...panel.right, ...(panel.left || [])];
     const end = ids.map(id => last(P(id))?.[0]).filter(Boolean).sort().at(-1);
-    const shown = ids.filter(id => !hidden.has(id)).map(id => ({ id, left: (panel.left || []).includes(id), rows: end ? (PERIODS[period] > 730 ? weekly : clean)(windowed(P(id), PERIODS[period], end)) : [] })).filter(s => s.rows.length > 1);
+    const shown = ids.filter(id => !hidden.has(id)).map(id => ({ id, left: (panel.left || []).includes(id), bar: (panel.bars || []).includes(id), rows: end ? (PERIODS[period] > 730 ? weekly : clean)(windowed(P(id), PERIODS[period], end)) : [] })).filter(s => s.rows.length > 1);
     box.querySelector('.macro-empty').hidden = shown.length > 0;
     el.hidden = !shown.length;
     if (!shown.length) return;
@@ -167,6 +181,11 @@
     });
     charts.push(chart);
     shown.forEach(s => {
+      if (s.bar) { // signed monthly amounts: green above zero, red below
+        const bars = chart.addSeries(LW.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, priceFormat: { type: 'custom', minMove: 0.1, formatter: v => num(v, 0) } });
+        bars.setData(s.rows.map(r => ({ time: r[0], value: r[1], color: color(r[1] < 0 ? '--m-red' : '--m-green') })));
+        return;
+      }
       const line = chart.addSeries(LW.LineSeries, { color: color(META[s.id].color), lineWidth: 2, priceLineVisible: false, lastValueVisible: true, priceScaleId: s.left ? 'left' : 'right',
         priceFormat: { type: 'custom', minMove: 0.01, formatter: v => fmt(s.id, v).replace(/[$฿]| bn| ตัน/g, '') } });
       line.setData(s.rows.map(r => ({ time: r[0], value: r[1] })));
@@ -189,7 +208,7 @@
     $('gold-tab-title').textContent = current.title;
     $('gold-tab-note').textContent = current.note;
     $('gold-panels').innerHTML = current.panels.map((p, i) => `<div class="macro-panel" data-panel="${i}"><h3>${esc(p.title)}</h3><div class="macro-legend">`
-      + [...p.right, ...(p.left || [])].map(id => `<button type="button" data-toggle="${id}" data-in="${i}" aria-pressed="${!hidden.has(id)}" style="--series-color:${style.getPropertyValue(META[id].color).trim()}"><i></i>${esc(META[id].short)} ${fmt(id, last(P(id))?.[1])}</button>`).join('')
+      + [...(p.bars || []), ...p.right, ...(p.left || [])].map(id => `<button type="button" data-toggle="${id}" data-in="${i}" aria-pressed="${!hidden.has(id)}" style="--series-color:${style.getPropertyValue(META[id].color).trim()}"><i></i>${esc(META[id].short)} ${fmt(id, last(P(id))?.[1])}</button>`).join('')
       + `</div><div class="macro-plot"><div class="macro-chart"></div><div class="macro-tooltip" hidden></div><div class="macro-empty" hidden>ไม่มีข้อมูลสำหรับชุดที่เลือก</div></div></div>`).join('');
     document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.toggle, panel = current.panels[b.dataset.in];
@@ -197,6 +216,33 @@
       renderCharts();
     }));
     current.panels.forEach(drawPanel);
+  }
+  // Central bank purchases are context, like GLD holdings: they are shown but never scored as a driver.
+  function renderOfficial() {
+    const net = P('CB_NET'), total = P('CB_TONNES'), now = last(net), movers = Array.isArray(official?.movers) ? official.movers : [];
+    if (!now || !official?.asOf) {
+      $('gold-official-sub').textContent = 'ยังไม่มีข้อมูลการซื้อของธนาคารกลาง ดูตัวเลขล่าสุดได้จากแหล่งต้นทางด้านล่าง';
+      $('gold-official-cards').innerHTML = ''; $('gold-official-movers').innerHTML = ''; $('gold-official').innerHTML = '';
+      return;
+    }
+    const month = thMonth(official.asOf), year = net.slice(-12), sum12 = year.length === 12 ? year.reduce((a, p) => a + p[1], 0) : null;
+    const pending = (Array.isArray(official.pending) ? official.pending : []).map(p => `${thMonth(p[0])} (${p[1]} แห่ง)`);
+    $('gold-official-sub').textContent = `ข้อมูลล่าสุดที่รายงานครบ: เดือน ${month} จากธนาคารกลาง ${official.reporters} แห่ง`
+      + (pending.length ? ` · ยังรายงานไม่ครบจึงยังไม่นับ: ${pending.join(', ')}` : '');
+    const card = (title, value, small) => `<article class="macro-card"><h3>${esc(title)}</h3><strong>${value}</strong><small>${esc(small)}</small></article>`;
+    $('gold-official-cards').innerHTML = card(`ซื้อสุทธิเดือน ${month}`, tonnes(now[1]), now[1] < 0 ? 'ขายมากกว่าซื้อ' : 'ซื้อมากกว่าขาย')
+      + card('ซื้อสุทธิรวม 12 เดือน', isNum(sum12) ? tonnes(sum12, 0) : '—', `ถึงเดือน ${month}`)
+      + card('ทองคำสำรองรวม', last(total) ? `${num(last(total)[1], 0)} ตัน` : '—', 'ธนาคารกลางที่รายงานต่อ IMF');
+    const moved = movers.filter(m => isNum(m.m1) && Math.abs(m.m1) >= 0.5).sort((a, b) => b.m1 - a.m1);
+    const list = rows => rows.map(m => `${esc(place(m))} ${tonnes(m.m1)}`).join(' · ') || 'ไม่มีแห่งใดเกิน 0.5 ตัน';
+    $('gold-official-movers').innerHTML = `<p><b>ซื้อมากที่สุดเดือน ${month}:</b> ${list(moved.filter(m => m.m1 > 0).slice(0, 5))}</p>`
+      + `<p><b>ขายมากที่สุดเดือน ${month}:</b> ${list(moved.filter(m => m.m1 < 0).reverse().slice(0, 5))}</p>`;
+    // Ten largest buyers and five largest sellers over 12 months keep the table short on a phone.
+    const by12 = movers.filter(m => isNum(m.m12)).sort((x, y) => y.m12 - x.m12);
+    const ranked = [...by12.filter(m => m.m12 > 0).slice(0, 10), ...by12.filter(m => m.m12 < 0).slice(-5)];
+    $('gold-official').innerHTML = `<thead><tr><th scope="col">ธนาคารกลาง</th><th scope="col">ถือทองคำ</th><th scope="col">เดือน ${month}</th><th scope="col">12 เดือน</th><th scope="col">รายงานล่าสุด</th></tr></thead><tbody>`
+      + ranked.map(m => `<tr><th scope="row">${esc(place(m))}</th><td>${isNum(m.tonnes) ? `${num(m.tonnes, 1)} ตัน` : '—'}</td><td>${isNum(m.m1) ? tonnes(m.m1) : '—'}</td>`
+        + `<td>${isNum(m.m12) ? `<span class="macro-badge gold-${m.m12 > 0 ? 'support' : m.m12 < 0 ? 'pressure' : 'neutral'}">${tonnes(m.m12)}</span>` : '—'}</td><td>${m.asOf ? thMonth(m.asOf) : '—'}</td></tr>`).join('') + '</tbody>';
   }
   function renderHeader() {
     const ids = Object.keys(META).filter(id => P(id).length), newest = last(P('XAUUSD'))?.[0];
@@ -216,10 +262,14 @@
         const etf = await (await fetch(`data/gold.json?t=${Date.now()}`, { cache: 'no-store' })).json();
         if (etf && etf.series && typeof etf.series === 'object') data = { ...json, series: { ...json.series, ...etf.series } };
       } catch { /* shown as no data */ }
+      try { // central bank gold is a third file; the page keeps working without it
+        const cb = await (await fetch(`data/central_banks.json?t=${Date.now()}`, { cache: 'no-store' })).json();
+        if (cb && cb.series && typeof cb.series === 'object') { official = cb; data = { ...data, series: { ...data.series, ...cb.series } }; }
+      } catch { /* shown as no data */ }
       $('gold-tabs').innerHTML = TABS.map(t => `<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === tab}">${esc(t.label)}</button>`).join('');
       document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(el => el.setAttribute('aria-selected', String(el === b))); renderCharts(); }));
       document.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => { period = b.dataset.period; document.querySelectorAll('[data-period]').forEach(el => el.setAttribute('aria-pressed', String(el === b))); renderCharts(); }));
-      renderHeader(); renderPulse(); renderDrivers(); renderCharts(); renderTable();
+      renderHeader(); renderPulse(); renderDrivers(); renderCharts(); renderTable(); renderOfficial();
     } catch {
       $('gold-status').textContent = 'โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่';
       $('gold-asof').textContent = 'ไม่สามารถอ่านข้อมูล';

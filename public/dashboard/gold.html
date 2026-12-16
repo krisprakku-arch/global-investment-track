@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gold Desk | ราคาทองคำและปัจจัยขับเคลื่อน: ดอกเบี้ยแท้จริง ดอลลาร์ เงินเฟ้อ</title>
-<meta name="description" content="ติดตามราคาทองคำโลกและทองคำในรูปเงินบาท เทียบกับดอกเบี้ยแท้จริงสหรัฐฯ ดัชนีดอลลาร์ เงินเฟ้อคาดการณ์ สภาพคล่อง และอัตราส่วนทองคำต่อเงิน">
+<meta name="description" content="ติดตามราคาทองคำโลกและทองคำในรูปเงินบาท เทียบกับดอกเบี้ยแท้จริงสหรัฐฯ ดัชนีดอลลาร์ เงินเฟ้อคาดการณ์ สภาพคล่อง ทองคำที่กองทุน ETF ถือ และการซื้อของธนาคารกลาง">
 <meta property="og:title" content="Gold Desk | ราคาทองคำและปัจจัยขับเคลื่อน">
 <meta property="og:description" content="ราคาทองคำ เทียบดอกเบี้ยแท้จริง ดอลลาร์ เงินเฟ้อคาดการณ์ และสภาพคล่องของเฟด พร้อมความสัมพันธ์ย้อนหลัง 1 ปี">
 <meta property="og:type" content="website">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="assets/style.css?v=20261216d">
 <script src="assets/theme.js?v=20261216a"></script>
 <link rel="stylesheet" href="assets/macro.css?v=20261216d">
-<link rel="stylesheet" href="assets/gold.css?v=20261216a">
+<link rel="stylesheet" href="assets/gold.css?v=20261216c">
 </head>
 <body class="macro-page gold-page">
 <header class="masthead"><div class="mast-inner">
@@ -25,7 +25,7 @@
  <a href="index.html">🌐 ภาพรวมตลาดโลก</a><a href="funds.html">📊 กองทุนบัวหลวง</a><a href="compare.html">📈 เปรียบเทียบกองทุน</a><a href="macro.html">🏛️ เศรษฐกิจ &amp; เครดิต</a><a href="energy.html">⛽ พลังงาน</a><a href="fx.html">💱 ค่าเงิน</a><a href="gold.html" aria-current="page">🥇 ทองคำ</a>
 </div></nav>
 <main class="wrap">
- <section class="macro-intro"><div><h2>Gold Desk</h2><p>ราคาทองคำโลกและทองคำในรูปเงินบาท · ดอกเบี้ยแท้จริง · ดอลลาร์ · เงินเฟ้อคาดการณ์ · สภาพคล่อง · ทองคำที่กองทุน ETF ถือ</p></div></section>
+ <section class="macro-intro"><div><h2>Gold Desk</h2><p>ราคาทองคำโลกและทองคำในรูปเงินบาท · ดอกเบี้ยแท้จริง · ดอลลาร์ · เงินเฟ้อคาดการณ์ · สภาพคล่อง · ทองคำที่กองทุน ETF ถือ · การซื้อของธนาคารกลาง</p></div></section>
  <p class="macro-status" id="gold-status" role="status">กำลังโหลดข้อมูล…</p>
 
  <section class="macro-pulse" aria-label="สรุปปัจจัยทองคำ">
@@ -48,22 +48,30 @@
  <section class="macro-table-section"><h2>Gold Monitor</h2><p class="macro-sub">ราคาเปลี่ยนแปลงเป็น % · อัตราดอกเบี้ยเปลี่ยนแปลงเป็น bps · ทองคำที่ GLD ถือเปลี่ยนแปลงเป็นตัน · ความสัมพันธ์กับทองคำคำนวณจากการเปลี่ยนแปลงรายสัปดาห์ย้อนหลัง 1 ปี (−1 ถึง +1)</p>
   <div class="scroll-x"><table class="macro-table" id="gold-table" aria-label="ตารางทองคำและปัจจัยที่เกี่ยวข้อง"></table></div></section>
 
- <section class="macro-table-section gold-gap"><h2>การซื้อของกองทุน ETF และธนาคารกลาง</h2>
-  <p class="macro-sub">กองทุน ETF: ปริมาณทองคำที่ SPDR Gold Shares (GLD) ถืออยู่ในการ์ดด้านบน แท็บ "🏦 กองทุน ETF" และตาราง Gold Monitor · ธนาคารกลาง: ยังไม่มีแหล่งข้อมูลฟรีที่ดึงอัตโนมัติได้ ดูตัวเลขล่าสุดได้จากแหล่งต้นทาง:</p>
+ <section class="macro-table-section gold-official"><h2>การซื้อทองคำของธนาคารกลาง</h2>
+  <p class="macro-sub" id="gold-official-sub">กำลังโหลดข้อมูล…</p>
+  <div class="macro-cards" id="gold-official-cards"></div>
+  <div class="gold-movers" id="gold-official-movers"></div>
+  <h3>ซื้อมากที่สุด 10 แห่ง และขายมากที่สุด 5 แห่ง ในรอบ 12 เดือน</h3>
+  <div class="scroll-x"><table class="macro-table" id="gold-official" aria-label="ตารางการซื้อขายทองคำของธนาคารกลาง"></table></div>
+  <p class="macro-sub">ดูกราฟรายเดือนได้ที่แท็บ "🏛️ ธนาคารกลาง" ด้านบน · ตัวเลขคือทองคำสำรองที่ธนาคารกลางรายงานต่อ IMF โดยไม่ปรับแก้ จึงต่ำกว่ายอดประมาณการของ World Gold Council ซึ่งรวมการซื้อที่ไม่เปิดเผยและปรับตัวเลขบางประเทศ เช่น ตุรกี · แต่ละประเทศรายงานช้าไม่เท่ากัน ตัวเลขย้อนหลังจึงอาจถูกปรับเมื่อมีรายงานเพิ่ม · ไม่ได้นำมานับในสรุปปัจจัยหนุน/กดดัน</p></section>
+
+ <section class="macro-table-section gold-gap"><h2>แหล่งข้อมูลต้นทาง</h2>
   <ul>
-   <li><a href="https://www.gold.org/goldhub/data/gold-reserves-by-country" target="_blank" rel="noopener">World Gold Council — Central bank gold reserves</a> (รายเดือน/รายไตรมาส)</li>
-   <li><a href="https://www.gold.org/goldhub/data/gold-etfs-holdings-and-flows" target="_blank" rel="noopener">World Gold Council — Gold ETF holdings and flows</a> (รวมกองทุน ETF ทั้งโลก รายเดือน)</li>
-   <li><a href="https://www.spdrgoldshares.com/" target="_blank" rel="noopener">SPDR Gold Shares (GLD)</a> — ต้นทางของปริมาณทองคำที่กองทุนถือ รายวัน</li>
+   <li><a href="https://data.imf.org/en/datasets/IMF.STA:IL" target="_blank" rel="noopener">IMF — International Liquidity</a> ทองคำสำรองของธนาคารกลางรายประเทศ รายเดือน</li>
+   <li><a href="https://www.gold.org/goldhub/data/gold-reserves-by-country" target="_blank" rel="noopener">World Gold Council — Central bank gold reserves</a> ยอดประมาณการรวมการซื้อที่ไม่เปิดเผย</li>
+   <li><a href="https://www.gold.org/goldhub/data/gold-etfs-holdings-and-flows" target="_blank" rel="noopener">World Gold Council — Gold ETF holdings and flows</a> รวมกองทุน ETF ทั้งโลก รายเดือน</li>
+   <li><a href="https://www.spdrgoldshares.com/" target="_blank" rel="noopener">SPDR Gold Shares (GLD)</a> ต้นทางของปริมาณทองคำที่กองทุนถือ รายวัน</li>
   </ul></section>
 
  <p class="macro-note">สรุปปัจจัยนับจาก 3 ตัวในรอบ 1 เดือน: ดอกเบี้ยแท้จริง 10 ปี ลดลง 10 bps ขึ้นไป = หนุน เพิ่มขึ้น 10 bps ขึ้นไป = กดดัน · DXY ลดลง 0.5% ขึ้นไป = หนุน เพิ่มขึ้น 0.5% ขึ้นไป = กดดัน · เงินเฟ้อคาดการณ์ 10 ปี เพิ่มขึ้น 10 bps ขึ้นไป = หนุน ลดลง 10 bps ขึ้นไป = กดดัน · หนุนมากกว่ากดดันตั้งแต่ 2 ตัว = ปัจจัยหนุน กลับกัน = ปัจจัยกดดัน นอกนั้น = ปัจจัยผสม<br>
- ราคาทองคำและเงินเป็นราคา Spot จาก TradingView (OANDA) เพราะ FRED เลิกเผยแพร่ราคาทองคำ LBMA แล้ว · ดอกเบี้ยแท้จริงและเงินเฟ้อคาดการณ์มาจาก FRED · ปริมาณทองคำที่ GLD ถือมาจากไฟล์ย้อนหลังของ SPDR Gold Shares และไม่ได้นำมานับในสรุปปัจจัยหนุน/กดดัน<br>
+ ราคาทองคำและเงินเป็นราคา Spot จาก TradingView (OANDA) เพราะ FRED เลิกเผยแพร่ราคาทองคำ LBMA แล้ว · ดอกเบี้ยแท้จริงและเงินเฟ้อคาดการณ์มาจาก FRED · ปริมาณทองคำที่ GLD ถือมาจากไฟล์ย้อนหลังของ SPDR Gold Shares และไม่ได้นำมานับในสรุปปัจจัยหนุน/กดดัน · ทองคำสำรองของธนาคารกลางมาจาก IMF International Liquidity รายเดือน<br>
  ราคาทองคำแท่ง 96.5% เป็นค่าประมาณจากราคาโลก × USD/THB × 15.244 กรัม × 96.5% ไม่ใช่ราคาประกาศของสมาคมค้าทองคำ และไม่รวมค่าพรีเมียมหรือค่ากำเหน็จ<br>
  ข้อมูลย้อนหลังเกิน 2 ปีเก็บเป็นรายสัปดาห์ · — = ข้อมูลไม่เพียงพอ · ใช้เพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน</p>
- <footer class="foot">ที่มา: ราคา Spot และ DXY จาก TradingView · ทองคำที่กองทุนถือจาก <a href="https://www.spdrgoldshares.com/" target="_blank" rel="noopener">SPDR Gold Shares</a> · <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED, Federal Reserve Bank of St. Louis</a> · This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</footer>
+ <footer class="foot">ที่มา: ราคา Spot และ DXY จาก TradingView · ทองคำที่กองทุนถือจาก <a href="https://www.spdrgoldshares.com/" target="_blank" rel="noopener">SPDR Gold Shares</a> · ทองคำสำรองของธนาคารกลางจาก <a href="https://data.imf.org/en/datasets/IMF.STA:IL" target="_blank" rel="noopener">International Monetary Fund, International Liquidity</a> · <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED, Federal Reserve Bank of St. Louis</a> · This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</footer>
 </main>
 <script src="assets/vendor/lightweight-charts.standalone.production.js"></script>
 <script src="assets/macro.js?v=20261216d"></script>
-<script src="assets/gold.js?v=20261216b"></script>
+<script src="assets/gold.js?v=20261216d"></script>
 </body>
 </html>

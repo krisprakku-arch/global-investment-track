@@ -7,3 +7,7 @@
 .gold-gap ul { margin: 0; padding-left: 20px; line-height: 2; font-size: 14px; }
 .gold-gap a { color: var(--accent); }
 .gold-axis { color: var(--text-3); font-size: 12px; margin: 6px 0 0; }
+.gold-official h3 { font-size: 15px; margin: 18px 0 8px; }
+.gold-official .macro-cards { margin: 12px 0; }
+.gold-movers p { margin: 4px 0; font-size: 14px; line-height: 1.7; color: var(--text-2); }
+.gold-movers b { color: var(--text); }
