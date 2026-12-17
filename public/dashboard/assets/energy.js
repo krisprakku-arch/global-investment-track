@@ -56,7 +56,29 @@
     if (share >= 20) return { key: 'stress', label: 'ติดขัดมาก', en: 'Severely restricted' };
     return { key: 'crisis', label: 'หยุดชะงัก', en: 'Halted' };
   }
-  globalThis.EnergyDesk = { marginStatus, yearStart, ytd, seasonalAverage, vsSeasonal, yearAverage, shareOfNormal, flowStatus };
+  // Effect of one driver on crude oil prices: 1 = supports, -1 = pressures, 0 = neutral, null = no data.
+  // Stocks and production are 4-week % changes, the crack spread a 1-month change in USD/bbl, DXY a 1-month % change.
+  const DRIVER_RULES = { WCESTUS1: { step: 1, sign: -1 }, WCRFPUS2: { step: 1, sign: -1 }, CRACK321: { step: 2, sign: 1 }, DXY: { step: 0.5, sign: -1 } };
+  // Hormuz is judged on its level (tankers as % of the previous year's average): a passage that stays blocked
+  // keeps supporting prices even when traffic stops falling, and normal traffic is neutral, never a pressure.
+  const HORMUZ_NORMAL = 80;
+  function driver(id, move) {
+    if (!isNum(move)) return null;
+    if (id === 'HORMUZ_TANKER') return move < HORMUZ_NORMAL ? 1 : 0;
+    const rule = DRIVER_RULES[id];
+    if (!rule) return null;
+    const m = Math.round(move * 1e6) / 1e6;
+    return m >= rule.step ? rule.sign : m <= -rule.step ? -rule.sign : 0;
+  }
+  function bias(scores) {
+    const known = scores.filter(isNum);
+    if (!known.length) return { key: 'unknown', label: 'ไม่มีข้อมูล', en: 'No data' };
+    const sum = known.reduce((a, b) => a + b, 0);
+    if (sum >= 2) return { key: 'support', label: 'ปัจจัยหนุนน้ำมัน', en: 'Drivers supportive' };
+    if (sum <= -2) return { key: 'pressure', label: 'ปัจจัยกดดันน้ำมัน', en: 'Drivers under pressure' };
+    return { key: 'mixed', label: 'ปัจจัยผสม', en: 'Mixed drivers' };
+  }
+  globalThis.EnergyDesk = { marginStatus, yearStart, ytd, seasonalAverage, vsSeasonal, yearAverage, shareOfNormal, flowStatus, driver, bias };
   if (typeof document === 'undefined') return;
 
   const DAY = 86400000;
@@ -88,6 +110,15 @@
     SUEZ_TANKER: { th: 'คลองสุเอซ', short: 'คลองสุเอซ', color: '--m-blue' },
     CAPE_TANKER: { th: 'แหลมกู๊ดโฮป', short: 'แหลมกู๊ดโฮป', color: '--m-green' },
   };
+  // Drivers of crude oil prices, scored by `driver`. `days` is the look-back; `pct` a % change; `share` a level against last year.
+  const DRIVERS = [
+    { id: 'WCESTUS1', name: 'สต็อกน้ำมันดิบสหรัฐฯ', days: 28, span: '4 สัปดาห์', pct: true, why: 'สต็อกที่ลดลงแปลว่าความต้องการใช้มากกว่าน้ำมันที่เข้าตลาด ตลาดตึงตัวจึงหนุนราคา สต็อกที่เพิ่มขึ้นให้ผลตรงข้าม' },
+    { id: 'WCRFPUS2', name: 'การผลิตน้ำมันดิบสหรัฐฯ', days: 28, span: '4 สัปดาห์', pct: true, why: 'สหรัฐฯ เป็นผู้ผลิตน้ำมันดิบรายใหญ่ที่สุดของโลก การผลิตที่เพิ่มขึ้นเติมน้ำมันเข้าตลาดและกดราคา' },
+    { id: 'CRACK321', name: 'ค่าการกลั่น 3:2:1', days: 30, span: '1 เดือน', why: 'ค่าการกลั่นที่สูงขึ้นแปลว่าความต้องการน้ำมันสำเร็จรูปแข็งแรง โรงกลั่นจึงซื้อน้ำมันดิบมากลั่นเพิ่ม' },
+    { id: 'DXY', name: 'ดัชนีดอลลาร์ (DXY)', days: 30, span: '1 เดือน', pct: true, why: 'น้ำมันซื้อขายเป็นดอลลาร์ ดอลลาร์แข็งทำให้น้ำมันแพงขึ้นสำหรับผู้ซื้อสกุลอื่น ความต้องการจึงลดลง' },
+    { id: 'HORMUZ_TANKER', name: 'เรือบรรทุกน้ำมันผ่านช่องแคบฮอร์มุซ', share: true, why: 'น้ำมันประมาณหนึ่งในห้าที่โลกใช้ต้องผ่านช่องแคบนี้ เรือที่ผ่านน้อยกว่าปกติเพิ่มความเสี่ยงน้ำมันขาดตลาด' },
+  ];
+  const EFFECT = { 1: { key: 'support', label: 'หนุน' }, '-1': { key: 'pressure', label: 'กดดัน' }, 0: { key: 'neutral', label: 'เป็นกลาง' } };
   const TABS = [
     { id: 'price', label: '🛢️ ราคาน้ำมันและก๊าซ', title: 'ราคาน้ำมันดิบและก๊าซธรรมชาติ',
       note: 'Brent สะท้อนตลาดโลก ส่วน WTI สะท้อนตลาดสหรัฐฯ · ส่วนต่าง Brent − WTI ที่กว้างขึ้นมักหนุนการส่งออกน้ำมันของสหรัฐฯ · กดชื่อชุดข้อมูลเพื่อเปิด/ปิดเส้น',
@@ -123,7 +154,8 @@
   const CARDS = ['BRENT', 'WTI', 'BRENT_WTI', 'NATGAS', 'CRACK_DIESEL', 'WCESTUS1'];
   let data = { series: {} }, tab = 'price', period = '3Y', charts = [];
   const hidden = new Set();
-  const S = id => data.series[id] || {};
+  let dollar = null; // DXY comes from the macro file; the energy files do not carry it
+  const S = id => (id === 'DXY' ? dollar : data.series[id]) || {};
   const P = id => clean(S(id).points);
   const unit = id => S(id).unit || '';
   function fmt(id, v, sign) {
@@ -151,10 +183,30 @@
   }
   const tone = v => !isNum(v) || v === 0 ? '' : v > 0 ? 'up' : 'down';
   const cell = d => `<td class="${tone(d.v)}">${d.text}</td>`;
+  // The move each driver is scored on, and the text shown for it.
+  function driverMove(d) {
+    if (d.share) { const v = shareOfNormal(P(d.id)); return { v, text: isNum(v) ? `${Math.round(v)}% ของค่าเฉลี่ยปีก่อน` : '—' }; }
+    const v = (d.pct ? pctChange : change)(P(d.id), d.days);
+    return { v, text: isNum(v) ? `${d.span} ${d.pct ? signed(v, `${Math.abs(v).toFixed(2)}%`) : fmt(d.id, v, true)}` : '—' };
+  }
+  function renderDrivers() {
+    const rows = DRIVERS.map(d => { const m = driverMove(d); return { d, m, score: driver(d.id, m.v) }; });
+    const scores = rows.map(r => r.score), view = bias(scores);
+    $('energy-meter').className = `macro-meter energy-${view.key}`;
+    $('energy-meter').innerHTML = `<span class="eyebrow">Oil Price Drivers</span><strong>${esc(view.label)}</strong>`
+      + `<p>${esc(view.en)} · หนุน ${scores.filter(s => s === 1).length} · กดดัน ${scores.filter(s => s === -1).length} จาก ${scores.filter(isNum).length} ปัจจัย</p>`
+      + `<p>WTI ${fmt('WTI', last(P('WTI'))?.[1])} · 1 เดือน ${delta('WTI', 30).text}</p>`;
+    $('energy-drivers').innerHTML = '<thead><tr><th scope="col">ปัจจัย</th><th scope="col">ล่าสุด</th><th scope="col">การเปลี่ยนแปลง</th><th scope="col">ผลต่อราคาน้ำมัน</th><th scope="col">เหตุผล</th></tr></thead><tbody>'
+      + rows.map(({ d, m, score }) => {
+        const now = last(P(d.id)), effect = EFFECT[score];
+        return `<tr><th scope="row">${esc(d.name)}<small>${now ? `ณ ${thDate(now[0])}` : 'ไม่มีข้อมูล'}</small></th><td>${fmt(d.id, now?.[1])}</td><td>${m.text}</td>`
+          + `<td>${effect ? `<span class="macro-badge energy-${effect.key}">${effect.label}</span>` : '—'}</td><td>${esc(d.why)}</td></tr>`;
+      }).join('') + '</tbody>';
+  }
   function renderPulse() {
     const now = last(P('CRACK321')), pct5 = percentile(P('CRACK321'), PERIODS['5Y']), status = marginStatus(pct5);
-    $('energy-meter').className = `macro-meter level-${status.key}`;
-    $('energy-meter').innerHTML = `<span class="eyebrow">Refining Margin</span><strong>${esc(status.label)}</strong><p>${esc(status.en)} · ค่าการกลั่น 3:2:1 ${fmt('CRACK321', now?.[1])}/บาร์เรล</p>`
+    $('energy-margin').className = `macro-meter energy-margin level-${status.key}`;
+    $('energy-margin').innerHTML = `<span class="eyebrow">Refining Margin</span><strong>${esc(status.label)}</strong><p>${esc(status.en)} · ค่าการกลั่น 3:2:1 ${fmt('CRACK321', now?.[1])}/บาร์เรล</p>`
       + `<p>${isNum(pct5) ? `สูงกว่า ${Math.round(pct5)}% ของช่วง 5 ปีล่าสุด` : 'ยังคำนวณเทียบ 5 ปีไม่ได้'}</p>`
       + `<div class="macro-scale" aria-hidden="true">${['low', 'normal', 'above', 'high'].map(k => `<span class="level-${k}${k === status.key ? ' on' : ''}"></span>`).join('')}</div>`
       + `<div class="macro-scale-labels" aria-hidden="true"><span>ต่ำ</span><span>ปกติ</span><span>สูงกว่าปกติ</span><span>สูงมาก</span></div>`;
@@ -260,7 +312,11 @@
       $('energy-tabs').innerHTML = TABS.map(t => `<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === tab}">${esc(t.label)}</button>`).join('');
       document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(el => el.setAttribute('aria-selected', String(el === b))); renderCharts(); }));
       document.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => { period = b.dataset.period; document.querySelectorAll('[data-period]').forEach(el => el.setAttribute('aria-pressed', String(el === b))); renderCharts(); }));
-      renderHeader(); renderPulse(); renderCharts(); renderTables(); renderShips();
+      renderHeader(); renderPulse(); renderDrivers(); renderCharts(); renderTables(); renderShips();
+      try {
+        const macro = await (await fetch(`data/macro.json?t=${Date.now()}`, { cache: 'no-store' })).json();
+        if (macro?.series?.DXY) { dollar = macro.series.DXY; renderDrivers(); }
+      } catch { /* the dollar driver stays blank; the other drivers still score */ }
     } catch {
       $('energy-status').textContent = 'โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่';
       $('energy-asof').textContent = 'ไม่สามารถอ่านข้อมูล';

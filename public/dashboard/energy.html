@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="assets/style.css?v=20261216d">
 <script src="assets/theme.js?v=20261216a"></script>
 <link rel="stylesheet" href="assets/macro.css?v=20261216d">
-<link rel="stylesheet" href="assets/energy.css?v=20261215b">
+<link rel="stylesheet" href="assets/energy.css?v=20261217a">
 </head>
 <body class="macro-page energy-page">
 <header class="masthead"><div class="mast-inner">
@@ -33,6 +33,9 @@
   <div class="macro-cards" id="energy-cards"></div>
  </section>
 
+ <section class="macro-table-section"><h2>ปัจจัยที่หนุนหรือกดดันราคาน้ำมัน</h2><p class="macro-sub">สต็อกและการผลิตดูจากการเปลี่ยนแปลง 4 สัปดาห์ · ค่าการกลั่นและดอลลาร์ดูจาก 1 เดือน · ช่องแคบฮอร์มุซดูจากจำนวนเรือเทียบค่าเฉลี่ยปีก่อน</p>
+  <div class="scroll-x"><table class="macro-table" id="energy-drivers" aria-label="ตารางปัจจัยขับเคลื่อนราคาน้ำมัน"></table></div></section>
+
  <section class="macro-chart-section" aria-label="กราฟตลาดพลังงาน">
   <div class="macro-tabs" role="tablist" aria-label="หมวดกราฟ" id="energy-tabs"></div>
   <div class="macro-chart-head"><h2 id="energy-tab-title"></h2><div class="macro-periods" role="group" aria-label="ช่วงเวลา">
@@ -43,6 +46,7 @@
  </section>
 
  <section class="macro-table-section"><h2>ราคาและค่าการกลั่น</h2><p class="macro-sub">ราคาสัญญาล่วงหน้าเดือนใกล้สุด (NYMEX) · ราคาแสดงการเปลี่ยนแปลงเป็น % · ส่วนต่างและค่าการกลั่นแสดงเป็นดอลลาร์ต่อบาร์เรล</p>
+  <article class="macro-meter energy-margin" id="energy-margin" aria-live="polite"></article>
   <div class="scroll-x"><table class="macro-table" id="energy-price-table" aria-label="ตารางราคาพลังงานและค่าการกลั่น"></table></div></section>
  <section class="macro-table-section"><h2>สต็อกและการผลิตน้ำมันสหรัฐฯ</h2><p class="macro-sub">ข้อมูลรายสัปดาห์จาก EIA · เฉลี่ย 5 ปี = ค่าเฉลี่ยของสัปดาห์เดียวกันใน 5 ปีก่อนหน้า</p>
   <div class="scroll-x"><table class="macro-table" id="energy-stock-table" aria-label="ตารางสต็อกและการผลิตน้ำมันสหรัฐฯ"></table></div></section>
@@ -54,12 +58,13 @@
  <p class="macro-note">ค่าการกลั่น 3:2:1 = (เบนซิน 2 บาร์เรล + ดีเซล 1 บาร์เรล − น้ำมันดิบ WTI 3 บาร์เรล) ÷ 3 · ส่วนต่างเบนซินและดีเซล = ราคาผลิตภัณฑ์ 1 บาร์เรล − WTI 1 บาร์เรล (1 บาร์เรล = 42 แกลลอน)<br>
  สถานะค่าการกลั่นเทียบกับช่วง 5 ปีล่าสุด (Percentile): ไม่เกิน 15 = ต่ำ · 16–59 = ปกติ · 60–84 = สูงกว่าปกติ · 85 ขึ้นไป = สูงมาก<br>
  ค่าการกลั่นนี้เป็นตัวแทนตลาดสหรัฐฯ จากราคาสัญญาล่วงหน้า ไม่ใช่ค่าการกลั่นสิงคโปร์ (GRM) และยังไม่หักต้นทุนดำเนินงานของโรงกลั่น<br>
+ ปัจจัยราคาน้ำมัน: สต็อกหรือการผลิตเปลี่ยน 1% ขึ้นไปใน 4 สัปดาห์ (ลดลง = หนุน เพิ่มขึ้น = กดดัน) · ค่าการกลั่น 3:2:1 เปลี่ยน 2 ดอลลาร์/บาร์เรลขึ้นไปใน 1 เดือน (เพิ่มขึ้น = หนุน) · ดัชนีดอลลาร์เปลี่ยน 0.5% ขึ้นไปใน 1 เดือน (อ่อนค่า = หนุน) · เรือบรรทุกน้ำมันผ่านฮอร์มุซต่ำกว่า 80% ของค่าเฉลี่ยปีก่อน = หนุน · สรุปเป็นหนุนหรือกดดันเมื่อฝั่งหนึ่งมากกว่าอีกฝั่งอย่างน้อย 2 ปัจจัย<br>
  สถานะเส้นทางเดินเรือ = จำนวนเรือบรรทุกน้ำมันล่าสุดเทียบค่าเฉลี่ยปีก่อนหน้า: 80% ขึ้นไป = ปกติ · 50–79% = ลดลง · 20–49% = ติดขัดมาก · ต่ำกว่า 20% = หยุดชะงัก · เรือที่ปิดสัญญาณ AIS จะไม่ถูกนับ<br>
  ราคาวันล่าสุดอาจเป็นราคาระหว่างวัน · ข้อมูลย้อนหลังเกิน 2 ปีเก็บเป็นรายสัปดาห์ · — = ข้อมูลไม่เพียงพอ · ใช้เพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน</p>
  <footer class="foot">ที่มา: ราคาสัญญาล่วงหน้า NYMEX ผ่าน TradingView · สต็อก การผลิต และอัตราการใช้กำลังการกลั่นจาก <a href="https://www.eia.gov/petroleum/supply/weekly/" target="_blank" rel="noopener">U.S. Energy Information Administration (EIA), Weekly Petroleum Status Report</a> · เรือผ่านช่องแคบจาก <a href="https://portwatch.imf.org/" target="_blank" rel="noopener">IMF PortWatch</a> (IMF และ University of Oxford) และ <a href="https://hormuz.now/" target="_blank" rel="noopener">hormuz.now</a> (CC BY 4.0)</footer>
 </main>
 <script src="assets/vendor/lightweight-charts.standalone.production.js"></script>
 <script src="assets/macro.js?v=20261216f"></script>
-<script src="assets/energy.js?v=20261216d"></script>
+<script src="assets/energy.js?v=20261217a"></script>
 </body>
 </html>

@@ -7,4 +7,9 @@
 .energy-page .macro-scale span { background: var(--regime); }
 .energy-page .macro-table .up { color: var(--up); }
 .energy-page .macro-table .down { color: var(--down); }
-.energy-hormuz { margin: 0 0 16px; max-width: 640px; }
+.energy-hormuz, .energy-margin { margin: 0 0 16px; max-width: 640px; }
+.energy-support { --regime: var(--m-green); }
+.energy-pressure { --regime: var(--m-red); }
+.energy-mixed { --regime: var(--m-yellow); }
+.energy-neutral, .energy-unknown { --regime: var(--text-3); }
+#energy-drivers td:last-child { white-space: normal; text-align: left; min-width: 260px; color: var(--text-2); }

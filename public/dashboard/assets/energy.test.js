@@ -1,7 +1,7 @@
 import { test, expect } from 'bun:test';
 import './macro.js';
 import './energy.js';
-const { marginStatus, ytd, yearStart, seasonalAverage, vsSeasonal, yearAverage, shareOfNormal, flowStatus } = globalThis.EnergyDesk;
+const { marginStatus, ytd, yearStart, seasonalAverage, vsSeasonal, yearAverage, shareOfNormal, flowStatus, driver, bias } = globalThis.EnergyDesk;
 
 test('refining margin status uses 5-year percentile bands 15, 60 and 85', () => {
   expect(marginStatus(15).key).toBe('low');
@@ -53,4 +53,40 @@ test('share of normal is the latest reading over the previous calendar year aver
 test('share of normal is unknown without enough readings in the previous year', () => {
   expect(shareOfNormal([...year(2025, 40, 5), ['2026-12-06', 4]])).toBeNull();
   expect(shareOfNormal([])).toBeNull();
+});
+test('falling crude stocks or production support oil, rising ones pressure it, from a 1% move in 4 weeks', () => {
+  for (const id of ['WCESTUS1', 'WCRFPUS2']) {
+    expect(driver(id, -1)).toBe(1);
+    expect(driver(id, 1)).toBe(-1);
+    expect(driver(id, 0.99)).toBe(0);
+    expect(driver(id, -0.99)).toBe(0);
+  }
+});
+test('a refining margin up 2 dollars a barrel in a month supports oil, down 2 pressures it', () => {
+  expect(driver('CRACK321', 2)).toBe(1);
+  expect(driver('CRACK321', -2)).toBe(-1);
+  expect(driver('CRACK321', 1.99)).toBe(0);
+});
+test('a dollar index down 0.5% in a month supports oil, up 0.5% pressures it', () => {
+  expect(driver('DXY', -0.5)).toBe(1);
+  expect(driver('DXY', 0.5)).toBe(-1);
+  expect(driver('DXY', 0.49)).toBe(0);
+});
+test('Hormuz tanker traffic below 80% of last year supports oil and normal traffic is neutral, never a pressure', () => {
+  expect(driver('HORMUZ_TANKER', 79)).toBe(1);
+  expect(driver('HORMUZ_TANKER', 5)).toBe(1);
+  expect(driver('HORMUZ_TANKER', 80)).toBe(0);
+  expect(driver('HORMUZ_TANKER', 140)).toBe(0);
+});
+test('oil drivers never guess without data or for an unscored series', () => {
+  expect(driver('DXY', null)).toBe(null);
+  expect(driver('HORMUZ_TANKER', NaN)).toBe(null);
+  expect(driver('BRENT', 5)).toBe(null);
+});
+test('overall oil view needs one side to lead by two drivers and ignores missing ones', () => {
+  expect(bias([1, 1, 0, 0, 0]).key).toBe('support');
+  expect(bias([-1, -1, 0, null, 0]).key).toBe('pressure');
+  expect(bias([1, -1, 1, 0, 0]).key).toBe('mixed');
+  expect(bias([1, -1, -1, 1, 1]).key).toBe('mixed');
+  expect(bias([null, null]).key).toBe('unknown');
 });
