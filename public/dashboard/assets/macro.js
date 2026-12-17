@@ -49,11 +49,30 @@
     if (p >= 60) return { key: 'caution', label: 'เฝ้าระวัง' };
     return { key: 'normal', label: 'ปกติ' };
   }
-  function signal(id, v) {
+  // Indicator-table signals. Every rule reads only the series itself; null (shown as —) when the data cannot support a verdict.
+  const HEAT = new Set(['BAMLC0A0CMEY', 'BAMLC0A4CBBBEY', 'BAMLH0A1HYBBEY', 'BAMLH0A2HYBEY', 'BAMLH0A3HYCEY', 'BAMLH0A0HYM2EY', 'WLCFLL', 'DRCRELEXFACBS', 'DRCCLACBS', 'DRALACBS']); // higher 5-year percentile = worse
+  const RATES = new Set(['FEDFUNDS', 'DGS10', 'DGS2', 'DGS3MO']); // ranked within their own 5 years, in thirds
+  const POOLS = new Set(['NETLIQ', 'WALCL', 'WRESBAL', 'DPSACBW027SBOG']); // growing over a year = easier
+  const DRAINS = new Set(['RRPONTSYD', 'WTREGEN']); // growing over 3 months = cash leaving markets
+  const EASY = { key: 'normal', label: 'ผ่อนคลาย' }, TIGHT = { key: 'stress', label: 'ตึงตัว' }, FINE = { key: 'normal', label: 'ปกติ' }, MID = { key: 'caution', label: 'ปานกลาง' };
+  function signal(id, v, pts) {
     if (!isNum(v)) return null;
-    if (id === 'T10Y2Y' || id === 'T10Y3M') return v < 0 ? { key: 'stress', label: 'Inverted' } : { key: 'normal', label: 'ปกติ' };
-    if (id === 'SAHMREALTIME') return v >= 0.5 ? { key: 'crisis', label: 'สัญญาณถดถอย' } : { key: 'normal', label: 'ปกติ' };
-    if (id === 'NFCI' || id === 'STLFSI4') return v > 0 ? { key: 'stress', label: 'ตึงตัว' } : { key: 'normal', label: 'ผ่อนคลาย' };
+    if (id === 'T10Y2Y' || id === 'T10Y3M') return v < 0 ? { key: 'stress', label: 'Inverted' } : FINE;
+    if (id === 'SAHMREALTIME') return v >= 0.5 ? { key: 'crisis', label: 'สัญญาณถดถอย' } : FINE;
+    if (id === 'NFCI' || id === 'STLFSI4') return v > 0 ? TIGHT : EASY;
+    if (id === 'CPI_YOY' || id === 'COREPCE_YOY') return v <= 2.5 ? { key: 'normal', label: 'เข้าเป้าหมาย' } : v <= 3.5 ? { key: 'caution', label: 'เฝ้าระวัง' } : { key: 'stress', label: 'สูงกว่าเป้า' };
+    if (id === 'UNRATE') return v <= 4.2 ? { key: 'normal', label: 'แข็งแกร่ง' } : v <= 4.8 ? { key: 'caution', label: 'เฝ้าระวัง' } : { key: 'stress', label: 'อ่อนแอ' };
+    if (id === 'PAYEMS_CHG') return v > 150 ? { key: 'normal', label: 'แข็งแกร่ง' } : v >= 50 ? { key: 'caution', label: 'ชะลอตัว' } : { key: 'stress', label: 'ซบเซา' };
+    if (id === 'DFII10') return v < 1 ? EASY : v <= 2 ? MID : TIGHT;
+    if (HEAT.has(id)) { const p = percentile(pts, PERIODS['5Y']); return isNum(p) ? percentileStatus(p) : null; }
+    if (RATES.has(id)) { const p = percentile(pts, PERIODS['5Y']); return !isNum(p) ? null : p < 100 / 3 ? EASY : p <= 200 / 3 ? MID : TIGHT; }
+    if (POOLS.has(id)) { const c = pctChange(pts, 365); return !isNum(c) ? null : c >= 2 ? EASY : c <= -2 ? TIGHT : FINE; }
+    if (DRAINS.has(id)) { const c = change(pts, 91); return !isNum(c) ? null : c >= 50 ? TIGHT : c <= -50 ? EASY : FINE; }
+    if (id === 'SP500') { // distance below the 52-week high
+      const high = stats(pts, 365).high;
+      if (!isNum(high) || high <= 0) return null;
+      return v <= high * 0.8 ? { key: 'stress', label: 'ตลาดหมี' } : v <= high * 0.9 ? { key: 'caution', label: 'ปรับฐาน' } : FINE;
+    }
     return null;
   }
   // Recession spans arrive as first-of-month flags; stretch each span to the end of its last month.
@@ -204,7 +223,7 @@
     $('macro-indicator-table').innerHTML = '<thead><tr><th scope="col">ตัวชี้วัด</th><th scope="col">ล่าสุด</th><th scope="col">1 เดือน</th><th scope="col">1 ปี</th><th scope="col">เฉลี่ย 5 ปี</th><th scope="col">สัญญาณ</th><th scope="col">ข้อมูล ณ</th></tr></thead><tbody>'
       + GROUPS.map(([name, ids]) => `<tr class="macro-group"><th scope="colgroup" colspan="7">${esc(name)}</th></tr>` + ids.map(id => {
         const now = last(P(id));
-        return `<tr><th scope="row">${esc(META[id].th)}</th><td>${fmt(id, now?.[1])}</td><td>${delta(id, 30).text}</td><td>${delta(id, 365).text}</td><td>${fmt(id, stats(P(id), PERIODS['5Y']).avg)}</td><td>${badge(signal(id, now?.[1]) || (META[id].heat ? percentileStatus(percentile(P(id), PERIODS['5Y'])) : null))}</td><td>${now ? thDate(now[0]) : '—'}</td></tr>`;
+        return `<tr><th scope="row">${esc(META[id].th)}</th><td>${fmt(id, now?.[1])}</td><td>${delta(id, 30).text}</td><td>${delta(id, 365).text}</td><td>${fmt(id, stats(P(id), PERIODS['5Y']).avg)}</td><td>${badge(signal(id, now?.[1], P(id)))}</td><td>${now ? thDate(now[0]) : '—'}</td></tr>`;
       }).join('')).join('') + '</tbody>';
   }
   const tint = (panel, id) => panel.colors?.[id] || META[id].color; // a panel may recolour a series it shares with another tab
