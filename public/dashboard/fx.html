@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="assets/style.css?v=20261216d">
 <script src="assets/theme.js?v=20261216a"></script>
 <link rel="stylesheet" href="assets/macro.css?v=20261216d">
-<link rel="stylesheet" href="assets/fx.css?v=20261216a">
+<link rel="stylesheet" href="assets/fx.css?v=20261218a">
 </head>
 <body class="macro-page fx-page">
 <header class="masthead"><div class="mast-inner">
@@ -33,6 +33,12 @@
   <div class="macro-cards" id="fx-cards"></div>
  </section>
 
+ <section class="macro-table-section fx-driver-section" aria-label="ปัจจัยขับเคลื่อนดอลลาร์">
+  <article class="macro-meter fx-driver-meter" id="fx-driver-meter" aria-live="polite"></article>
+  <h2>Dollar Drivers</h2><p class="macro-sub">ปัจจัยเศรษฐกิจสหรัฐฯ และนโยบายเฟดโดยตรง · สัญญาณ “หนุน” หมายถึงหนุนให้ดอลลาร์แข็งค่า ส่วน “กดดัน” หมายถึงกดดันให้ดอลลาร์อ่อนค่า</p>
+  <div class="scroll-x"><table class="macro-table" id="fx-drivers" aria-label="ตารางปัจจัยหนุนและกดดันดอลลาร์"></table></div>
+ </section>
+
  <section class="macro-chart-section" aria-label="กราฟค่าเงิน">
   <div class="macro-tabs" role="tablist" aria-label="หมวดกราฟ" id="fx-tabs"></div>
   <div class="macro-chart-head"><h2 id="fx-tab-title"></h2><div class="macro-periods" role="group" aria-label="ช่วงเวลา">
@@ -45,7 +51,9 @@
  <section class="macro-table-section"><h2>FX Monitor</h2><p class="macro-sub">% เปลี่ยนแปลงเทียบค่าปิดก่อนหน้า · Swap Lines แสดงการเปลี่ยนแปลงเป็นพันล้านดอลลาร์ เพราะยอดปกติอยู่ใกล้ศูนย์</p>
   <div class="scroll-x"><table class="macro-table" id="fx-table" aria-label="ตารางค่าเงินและดัชนีดอลลาร์"></table></div></section>
 
- <p class="macro-note">สถานะดอลลาร์ดูจากการเปลี่ยนแปลง 1 เดือนของดัชนีดอลลาร์ Broad ของเฟด: เพิ่มขึ้น 0.5% ขึ้นไป = ดอลลาร์แข็งค่า · ลดลง 0.5% ขึ้นไป = ดอลลาร์อ่อนค่า · น้อยกว่านั้น = ทรงตัว<br>
+ <p class="macro-note">เกณฑ์ Dollar Drivers: พันธบัตร 2 ปีและดอกเบี้ยแท้จริง 10 ปีเปลี่ยนอย่างน้อย 10 bps ใน 1 เดือน = หนุนเมื่อขึ้น / กดดันเมื่อลง · การจ้างงานนอกภาคเกษตรอย่างน้อย 150K = หนุน ต่ำกว่านั้น = กดดัน · Net Liquidity หดตัวอย่างน้อย 1% ใน 1 เดือน = หนุน ขยายตัวอย่างน้อย 1% = กดดัน<br>
+ CPI รายปีสูงกว่า 3.0% = หนุน · หากไม่เกิน 3.0% การชะลอลงจากเดือนก่อนหรือการอยู่ไม่เกิน 2.5% = กดดัน · กรณีอื่น = เป็นกลาง · ภาพรวมเป็นหนุน/กดดันเมื่อผลรวมสัญญาณอย่างน้อย ±2 ปัจจัย · การจ้างงานและ CPI เป็นข้อมูลรายเดือนจึงออกช้ากว่าดอกเบี้ย<br>
+ สถานะดอลลาร์ดูจากการเปลี่ยนแปลง 1 เดือนของดัชนีดอลลาร์ Broad ของเฟด: เพิ่มขึ้น 0.5% ขึ้นไป = ดอลลาร์แข็งค่า · ลดลง 0.5% ขึ้นไป = ดอลลาร์อ่อนค่า · น้อยกว่านั้น = ทรงตัว<br>
  อัตราแลกเปลี่ยนใช้ค่า H.10 ของเฟด (ออกช้าราว 1 สัปดาห์) เมื่อดึงจาก FRED ได้ และใช้ราคาตลาดจาก TradingView เป็นตัวสำรอง ดูที่มาแต่ละคู่ในตาราง · Swap Lines ไม่มีป้ายสถานะ<br>
  DXY เป็นดัชนีของ ICE ซึ่งไม่มีใน FRED จึงใช้ราคาตลาดจาก TradingView · สถานะดอลลาร์ด้านบนยังอิงดัชนี Broad ของเฟด<br>
  ข้อมูลย้อนหลังเกิน 2 ปีเก็บเป็นรายสัปดาห์ · — = ข้อมูลไม่เพียงพอ · ใช้เพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน</p>
@@ -53,6 +61,6 @@
 </main>
 <script src="assets/vendor/lightweight-charts.standalone.production.js"></script>
 <script src="assets/macro.js?v=20261217a"></script>
-<script src="assets/fx.js?v=20261216d"></script>
+<script src="assets/fx.js?v=20261218a"></script>
 </body>
 </html>

@@ -7,6 +7,7 @@
 
 # FX Desk
 - [x] Move FX out of the macro page into its own page (fx.html) with a navigation button on every page.
+- [x] Add the selected direct US macro Dollar Drivers monitor: 2-year and real yields, payrolls, Fed Net Liquidity and CPI, with summary and per-factor support/pressure signals.
 
 # Bank health (FRED)
 - [x] Add FX data (shown on the FX page): trade-weighted dollar indexes, Fed swap lines, daily exchange rates, FX Monitor table and three cards.

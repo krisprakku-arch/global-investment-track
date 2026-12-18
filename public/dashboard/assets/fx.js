@@ -10,7 +10,38 @@
     if (pct <= -0.5) return { key: 'weak', label: 'ดอลลาร์อ่อนค่า', en: 'Dollar weakening' };
     return { key: 'flat', label: 'ทรงตัว', en: 'Flat' };
   }
-  globalThis.FxDesk = { dollarTrend };
+  // Direct US macro drivers: 1 = supports the dollar, -1 = pressures it, 0 = neutral, null = no verdict.
+  // Rates use their 1-month move in percentage points; Net Liquidity uses a 1-month % change.
+  function driver(id, value, move) {
+    if (!isNum(value)) return null;
+    if (id === 'DGS2' || id === 'DFII10') {
+      if (!isNum(move)) return null;
+      const m = Math.round(move * 1e6) / 1e6;
+      return m >= 0.10 ? 1 : m <= -0.10 ? -1 : 0;
+    }
+    if (id === 'PAYEMS_CHG') return value >= 150 ? 1 : -1;
+    if (id === 'NETLIQ') {
+      if (!isNum(move)) return null;
+      const m = Math.round(move * 1e6) / 1e6;
+      return m <= -1 ? 1 : m >= 1 ? -1 : 0;
+    }
+    // Above 3%, inflation itself is the signal. At or below 3%, easing towards target pressures the dollar.
+    if (id === 'CPI_YOY') {
+      if (value > 3) return 1;
+      if (value <= 2.5 || (isNum(move) && move < 0)) return -1;
+      return 0;
+    }
+    return null;
+  }
+  function bias(scores) {
+    const known = scores.filter(isNum);
+    if (!known.length) return { key: 'unknown', label: 'ไม่มีข้อมูล', en: 'No data' };
+    const sum = known.reduce((a, b) => a + b, 0);
+    if (sum >= 2) return { key: 'support', label: 'ปัจจัยหนุนดอลลาร์', en: 'Drivers supportive' };
+    if (sum <= -2) return { key: 'pressure', label: 'ปัจจัยกดดันดอลลาร์', en: 'Drivers under pressure' };
+    return { key: 'mixed', label: 'ปัจจัยผสม', en: 'Mixed drivers' };
+  }
+  globalThis.FxDesk = { dollarTrend, driver, bias };
   if (typeof document === 'undefined') return;
 
   const DAY = 86400000;
@@ -44,6 +75,14 @@
       panels: [{ title: 'ยอดคงค้าง Swap Lines (พันล้านดอลลาร์)', series: ['SWPT'] }] },
   ];
   const CARDS = ['DXY', 'DTWEXEMEGS', 'DEXTHUS', 'DEXUSEU', 'DEXJPUS', 'SWPT'];
+  const DRIVERS = [
+    { id: 'DGS2', name: 'ทิศทางดอกเบี้ยเฟด', indicator: 'พันธบัตรสหรัฐฯ 2 ปี', kind: 'rate', why: 'พันธบัตร 2 ปีสะท้อนคาดการณ์ดอกเบี้ยเฟด ผลตอบแทนที่สูงขึ้นดึงดูดเงินฝากและการลงทุนเข้าดอลลาร์' },
+    { id: 'DFII10', name: 'ดอกเบี้ยแท้จริง', indicator: 'พันธบัตร TIPS 10 ปี', kind: 'rate', why: 'ผลตอบแทนหลังหักเงินเฟ้อที่สูงขึ้นเพิ่มแรงจูงใจในการถือสินทรัพย์ดอลลาร์' },
+    { id: 'PAYEMS_CHG', name: 'การจ้างงานสหรัฐฯ', indicator: 'Nonfarm Payrolls รายเดือน', kind: 'jobs', why: 'ตลาดแรงงานที่แข็งแกร่งทำให้เฟดไม่จำเป็นต้องรีบลดดอกเบี้ย จึงหนุนดอลลาร์' },
+    { id: 'NETLIQ', name: 'สภาพคล่องดอลลาร์', indicator: 'Fed Net Liquidity', kind: 'bn', why: 'สภาพคล่องที่หดตัวทำให้ดอลลาร์ในระบบตึงตัว ส่วนสภาพคล่องที่ขยายตัวมักกดดันดอลลาร์' },
+    { id: 'CPI_YOY', name: 'แรงกดดันเงินเฟ้อ', indicator: 'CPI รายปี', kind: 'rate', why: 'เงินเฟ้อที่ยังสูงบีบให้เฟดคงดอกเบี้ยสูงนานขึ้น ขณะที่เงินเฟ้อชะลอสู่เป้าหมายเปิดทางให้ผ่อนคลายนโยบาย' },
+  ];
+  const EFFECT = { 1: { key: 'support', label: 'หนุน' }, '-1': { key: 'pressure', label: 'กดดัน' }, 0: { key: 'neutral', label: 'เป็นกลาง' } };
   let data = { series: {} }, tab = 'pairs', period = '3Y', charts = [];
   const hidden = new Set(PAIRS.slice(1));
   const S = id => data.series[id] || {};
@@ -71,6 +110,39 @@
       const now = last(P(id));
       return `<article class="macro-card"><h3>${esc(META[id].th)}</h3><strong>${fmt(id, now?.[1])}</strong><small>1 เดือน ${delta(id, 30)}</small><small>${now ? `ณ ${thDate(now[0])}` : 'ไม่มีข้อมูล'}</small></article>`;
     }).join('');
+  }
+  function driverValue(d, v) {
+    if (!isNum(v)) return '—';
+    if (d.kind === 'rate') return `${v.toFixed(2)}%`;
+    if (d.kind === 'jobs') return signed(v, `${Math.abs(Math.round(v)).toLocaleString('en-US')}K`);
+    if (d.kind === 'bn') return Math.abs(v) >= 1000 ? `$${(v / 1000).toFixed(2)} tn` : `$${v.toFixed(1)} bn`;
+    return v.toFixed(2);
+  }
+  function driverMove(d) {
+    if (d.id === 'PAYEMS_CHG') return { v: null, text: 'ใช้ยอดเดือนล่าสุด' };
+    const v = d.id === 'NETLIQ' ? pctChange(P(d.id), 30) : change(P(d.id), 30);
+    if (!isNum(v)) return { v, text: '—' };
+    if (d.id === 'NETLIQ') return { v, text: signed(v, `${Math.abs(v).toFixed(2)}%`) };
+    if (d.id === 'CPI_YOY') return { v, text: signed(v, `${Math.abs(v).toFixed(2)} pp`) };
+    return { v, text: signed(v, `${Math.abs(Math.round(v * 100))} bps`) };
+  }
+  function renderDrivers() {
+    const rows = DRIVERS.map(d => {
+      const now = last(P(d.id)), move = driverMove(d);
+      return { d, now, move, score: driver(d.id, now?.[1], move.v) };
+    });
+    const scores = rows.map(r => r.score), view = bias(scores), known = scores.filter(isNum).length;
+    const dxy = last(P('DXY'));
+    $('fx-driver-meter').className = `macro-meter fx-${view.key}`;
+    $('fx-driver-meter').innerHTML = '<span class="eyebrow">Dollar Drivers · 1 เดือน</span>'
+      + `<strong>${esc(view.label)}</strong><p>${esc(view.en)} · หนุน ${scores.filter(s => s === 1).length} · กดดัน ${scores.filter(s => s === -1).length} · เป็นกลาง ${scores.filter(s => s === 0).length} จาก ${known} ปัจจัย</p>`
+      + `<p>DXY ${fmt('DXY', dxy?.[1])}${dxy ? ` ณ ${thDate(dxy[0])}` : ''} · 1 เดือน ${delta('DXY', 30)}</p>`;
+    $('fx-drivers').innerHTML = '<thead><tr><th scope="col">ปัจจัย</th><th scope="col">ล่าสุด</th><th scope="col">เปลี่ยนแปลง 1 เดือน</th><th scope="col">ผลต่อดอลลาร์</th><th scope="col">เหตุผล</th></tr></thead><tbody>'
+      + rows.map(({ d, now, move, score }) => {
+        const effect = EFFECT[score];
+        return `<tr><th scope="row">${esc(d.name)}<small>${esc(d.indicator)}${now ? ` · ณ ${thDate(now[0])}` : ' · ไม่มีข้อมูล'}</small></th><td>${driverValue(d, now?.[1])}</td><td>${move.text}</td>`
+          + `<td>${effect ? `<span class="macro-badge fx-${effect.key}">${effect.label}</span>` : '—'}</td><td>${esc(d.why)}</td></tr>`;
+      }).join('') + '</tbody>';
   }
   function renderTable() {
     $('fx-table').innerHTML = '<thead><tr><th scope="col">ดัชนี / คู่เงิน</th><th scope="col">ล่าสุด</th><th scope="col">1 วัน</th><th scope="col">1 สัปดาห์</th><th scope="col">1 เดือน</th><th scope="col">1 ปี</th><th scope="col">ต่ำสุด 52 สัปดาห์</th><th scope="col">สูงสุด 52 สัปดาห์</th><th scope="col">ที่มา</th></tr></thead><tbody>'
@@ -145,7 +217,7 @@
       $('fx-tabs').innerHTML = TABS.map(t => `<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === tab}">${esc(t.label)}</button>`).join('');
       document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(el => el.setAttribute('aria-selected', String(el === b))); renderCharts(); }));
       document.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => { period = b.dataset.period; document.querySelectorAll('[data-period]').forEach(el => el.setAttribute('aria-pressed', String(el === b))); renderCharts(); }));
-      renderHeader(); renderPulse(); renderCharts(); renderTable();
+      renderHeader(); renderPulse(); renderDrivers(); renderCharts(); renderTable();
     } catch {
       $('fx-status').textContent = 'โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่';
       $('fx-asof').textContent = 'ไม่สามารถอ่านข้อมูล';
