@@ -28,7 +28,7 @@ MAX_BYTES = 2_000_000
 MAX_AGE = timedelta(hours=72)      # covers a weekend, when the newest stories are from Friday
 MAX_ITEMS, MIN_ITEMS, PER_TAG = 6, 3, 2
 GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
-GEMINI_MODEL = 'gemini-flash-latest'   # Google's alias for its current Flash model; GEMINI_MODEL overrides it
+GEMINI_MODEL = 'gemini-2.5-flash'   # Google's alias for its current Flash model; GEMINI_MODEL overrides it
 MAX_POINTS, MAX_POINT_CHARS, MIN_THAI = 3, 260, 10
 THAI = re.compile(r'[\u0e01-\u0e4f]')
 THAI_DIGIT = re.compile(r'[\u0e50-\u0e59]')
