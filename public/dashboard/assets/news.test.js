@@ -1,6 +1,6 @@
 import { test, expect } from 'bun:test';
 import './news.js';
-const { ago, safeLink, usable, itemHTML } = globalThis.NewsDesk;
+const { ago, safeLink, usable, itemHTML, digestPoints, pointHTML } = globalThis.NewsDesk;
 const NOW = Date.parse('2026-12-19T06:00:00Z');
 const item = (over = {}) => ({ title: 'Stocks rally', link: 'https://www.cnbc.com/a.html', source: 'CNBC', published: '2026-12-19T04:00:00Z', tag: 'stocks', ...over });
 
@@ -31,4 +31,19 @@ test('a headline is shown as text, never as markup', () => {
   expect(html).toContain('&lt;img src=x onerror=alert(1)&gt; &quot;Stocks&quot;');
   expect(html).toContain('rel="noopener noreferrer"');
   expect(html).toContain('งบการเงิน / ตลาดหุ้น');
+});
+test('the AI digest shows at most three known-topic points and only beside headlines', () => {
+  const point = (over = {}) => ({ tag: 'fed', text: 'ญี่ปุ่นขึ้นดอกเบี้ย', ...over });
+  const data = points => ({ items: [item()], digest: { points } });
+  expect(digestPoints(data([point(), point({ tag: 'other' }), point({ text: ' ' }), point({ text: 5 }), null]))).toEqual([point()]);
+  expect(digestPoints(data(Array.from({ length: 5 }, () => point()))).length).toBe(3);
+  expect(digestPoints({ items: [], digest: { points: [point()] } })).toEqual([]);
+  expect(digestPoints({ items: [item()] })).toEqual([]);
+  expect(digestPoints(data('x'))).toEqual([]);
+});
+test('a digest point is shown as text, never as markup', () => {
+  const html = pointHTML({ tag: 'fed', text: '<script>alert(1)</script> เฟด' });
+  expect(html).not.toContain('<script');
+  expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt; เฟด');
+  expect(html).toContain('เฟด / ดอกเบี้ย');
 });

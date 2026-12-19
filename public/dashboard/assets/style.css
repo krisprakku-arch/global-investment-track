@@ -645,5 +645,11 @@ footer.foot { color: var(--text-3); font-size: 12px; margin-top: 8px; }
 .news-tag.news-stocks { color: var(--up); }
 .news-tag.news-energy { color: var(--text-2); }
 .news-meta { font-size: 12px; color: var(--text-3); }
+.news-digest { margin: 4px 0 12px; padding: 12px 14px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.news-digest h3 { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--text-2); }
+.news-digest ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.news-digest li { font-size: 14px; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+.news-digest .news-tag { display: block; }
+.news-digest-note { margin: 10px 0 0; font-size: 12px; color: var(--text-3); }
 @media (max-width: 760px) { .news-list { grid-template-columns: minmax(0, 1fr); } }
 @media print { .news-card { display: none !important; } }

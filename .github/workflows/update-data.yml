@@ -51,6 +51,8 @@ jobs:
       - name: Update US sector performance, yields and technical charts
         run: python scripts/update_sectors.py
       - name: Update market news headlines
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # optional: adds the Thai AI digest
         run: python scripts/update_news.py
       - name: Commit updated data
         run: |

@@ -1,7 +1,9 @@
 # Market news box
 - [x] Add RSS headline updater with topic tags, link/age checks and cache fallback, plus workflow step.
 - [x] Add the home-page news box under the market summary; tested rules and desktop/mobile in both themes.
+- [x] Add the optional Thai AI digest (Google Gemini) above the headlines, with checks that drop a doubtful digest and keep the headlines.
 - [ ] Verify the scheduled refresh on GitHub — runs with the next Update market data workflow.
+- [ ] Verify the live Gemini digest — waits on the owner adding GEMINI_API_KEY to the GitHub repository secrets; no key is available in this sandbox.
 
 # Gold Desk
 - [x] Add gold page: driver summary, cards, driver table, five chart tabs with dual-axis comparisons, monitor table with 1-year correlation.

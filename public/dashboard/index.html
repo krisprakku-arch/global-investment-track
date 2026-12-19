@@ -6,7 +6,7 @@
 <title>Global Market Technical Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=20261219a">
+<link rel="stylesheet" href="assets/style.css?v=20261219b">
 <script src="assets/theme.js?v=20261216a"></script>
 </head>
 <body>
@@ -43,6 +43,11 @@
     <section class="card news-card" id="news" aria-labelledby="news-title" hidden>
       <h2 id="news-title">ข่าวสำคัญต่อตลาดหุ้น</h2>
       <p class="sub" id="news-sub"></p>
+      <div class="news-digest" id="news-digest" role="group" aria-labelledby="news-digest-title" hidden>
+        <h3 id="news-digest-title">สรุปภาษาไทยโดย AI</h3>
+        <ul id="news-digest-list"></ul>
+        <p class="news-digest-note" id="news-digest-note"></p>
+      </div>
       <ul class="news-list" id="news-list"></ul>
     </section>
 
@@ -230,6 +235,6 @@
 <script src="assets/worldmap.js?v=20261120d"></script>
 <script src="assets/overview.js?v=20261120d"></script>
 <script src="assets/dashboard.js?v=20261216h"></script>
-<script src="assets/news.js?v=20261219a"></script>
+<script src="assets/news.js?v=20261219b"></script>
 </body>
 </html>
