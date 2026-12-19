@@ -6,7 +6,7 @@
 <title>Global Market Technical Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=20261216h">
+<link rel="stylesheet" href="assets/style.css?v=20261219a">
 <script src="assets/theme.js?v=20261216a"></script>
 </head>
 <body>
@@ -39,6 +39,12 @@
 
   <section id="overview" class="anchor">
     <div class="pulse" id="pulse"></div>
+
+    <section class="card news-card" id="news" aria-labelledby="news-title" hidden>
+      <h2 id="news-title">ข่าวสำคัญต่อตลาดหุ้น</h2>
+      <p class="sub" id="news-sub"></p>
+      <ul class="news-list" id="news-list"></ul>
+    </section>
 
     <div class="macro-grid">
       <section class="card risk-card" id="risk" hidden>
@@ -224,5 +230,6 @@
 <script src="assets/worldmap.js?v=20261120d"></script>
 <script src="assets/overview.js?v=20261120d"></script>
 <script src="assets/dashboard.js?v=20261216h"></script>
+<script src="assets/news.js?v=20261219a"></script>
 </body>
 </html>

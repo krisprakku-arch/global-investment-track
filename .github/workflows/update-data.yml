@@ -50,6 +50,8 @@ jobs:
         run: python scripts/update_central_banks.py
       - name: Update US sector performance, yields and technical charts
         run: python scripts/update_sectors.py
+      - name: Update market news headlines
+        run: python scripts/update_news.py
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"

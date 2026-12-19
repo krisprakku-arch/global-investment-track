@@ -1,3 +1,8 @@
+# Market news box
+- [x] Add RSS headline updater with topic tags, link/age checks and cache fallback, plus workflow step.
+- [x] Add the home-page news box under the market summary; tested rules and desktop/mobile in both themes.
+- [ ] Verify the scheduled refresh on GitHub — runs with the next Update market data workflow.
+
 # Gold Desk
 - [x] Add gold page: driver summary, cards, driver table, five chart tabs with dual-axis comparisons, monitor table with 1-year correlation.
 - [x] Add spot gold, silver, 10Y breakeven and derived gold/silver and Thai-baht gold to the macro updater with real starter data.
