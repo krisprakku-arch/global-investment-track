@@ -143,5 +143,77 @@ class News(unittest.TestCase):
         self.assertNotIn('cnbc.com', sent['body'])           # links stay home; only tag, outlet and headline go
 
 
+    def gemini(self, answers, env_model=None):
+        """Run ask_gemini against scripted replies keyed by model name (or 'list'); returns (result, calls, log)."""
+        import contextlib, io, os
+        from urllib.error import HTTPError
+        calls = []
+
+        class Reply:
+            def __init__(self, data): self.data = data
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self, size): return self.data
+
+        def urlopen(request, timeout):
+            url = request.full_url
+            name = 'list' if '/models?' in url else url.split('/models/')[1].split(':')[0]
+            calls.append(name)
+            status, data = answers[name]
+            if status != 200:
+                raise HTTPError(url, status, 'x', None, io.BytesIO(data.encode()))
+            return Reply(data.encode())
+        real, n.urllib.request.urlopen = n.urllib.request.urlopen, urlopen
+        old = os.environ.pop('GEMINI_MODEL', None)
+        if env_model:
+            os.environ['GEMINI_MODEL'] = env_model
+        log = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(log):
+                try:
+                    result = n.ask_gemini(self.HEADLINES, 'SECRET-KEY')
+                except n.DigestError as error:
+                    result = error
+        finally:
+            n.urllib.request.urlopen = real
+            os.environ.pop('GEMINI_MODEL', None)
+            if old is not None:
+                os.environ['GEMINI_MODEL'] = old
+        return result, calls, log.getvalue()
+
+    OK = (200, '{"candidates":[{"content":{"parts":[{"text":"{\\"points\\":[]}"}]}}]}')
+    GONE = (404, '{"error":{"code":404,"message":"models/x is not found for SECRET-KEY","status":"NOT_FOUND"}}')
+
+    def test_a_retired_model_falls_back_to_the_next_one(self):
+        result, calls, log = self.gemini({'gemini-2.5-flash': self.GONE, 'gemini-2.0-flash': self.OK})
+        self.assertEqual((result, calls), ([], ['gemini-2.5-flash', 'gemini-2.0-flash']))
+        self.assertIn('answered by gemini-2.0-flash after gemini-2.5-flash: HTTP 404 NOT_FOUND', log)
+        self.assertNotIn('SECRET-KEY', log)
+
+    def test_a_refused_key_stops_at_once_and_says_why_without_the_reply_text(self):
+        bad = (400, '{"error":{"code":400,"message":"API key SECRET-KEY not valid","status":"INVALID_ARGUMENT",'
+                    '"details":[{"reason":"API_KEY_INVALID"},{"reason":"leak SECRET-KEY"}]}}')
+        result, calls, _ = self.gemini({'gemini-2.5-flash': bad})
+        self.assertEqual((str(result), calls), ('gemini-2.5-flash: HTTP 400 INVALID_ARGUMENT / API_KEY_INVALID', ['gemini-2.5-flash']))
+        result, calls, _ = self.gemini({'gemini-2.5-flash': (403, 'not json SECRET-KEY')})
+        self.assertEqual((str(result), calls), ('gemini-2.5-flash: HTTP 403', ['gemini-2.5-flash']))
+
+    def test_when_every_known_model_is_retired_the_newest_listed_flash_model_is_used(self):
+        listing = (200, '{"models":[{"name":"models/gemini-3.0-flash","supportedGenerationMethods":["generateContent"]},'
+                        '{"name":"models/gemini-10.0-flash","supportedGenerationMethods":["generateContent"]},'
+                        '{"name":"models/gemini-11.0-flash","supportedGenerationMethods":["embedContent"]},'
+                        '{"name":"models/gemini-12.0-flash-image","supportedGenerationMethods":["generateContent"]}]}')
+        answers = dict({m: self.GONE for m in n.GEMINI_MODELS}, **{'list': listing, 'gemini-10.0-flash': self.OK})
+        result, calls, _ = self.gemini(answers)
+        self.assertEqual((result, calls), ([], list(n.GEMINI_MODELS) + ['list', 'gemini-10.0-flash']))
+        result, calls, _ = self.gemini(dict({m: self.GONE for m in n.GEMINI_MODELS}, list=(200, '{"models":[]}')))
+        self.assertIsInstance(result, n.DigestError)
+        self.assertEqual(calls.count('list'), 1)
+
+    def test_the_model_override_is_tried_first_and_a_busy_model_moves_on(self):
+        busy = (429, '{"error":{"status":"RESOURCE_EXHAUSTED"}}')
+        result, calls, _ = self.gemini({'my-model': busy, 'gemini-2.5-flash': self.OK}, env_model=' my-model\n')
+        self.assertEqual((result, calls), ([], ['my-model', 'gemini-2.5-flash']))
+
 if __name__ == '__main__':
     unittest.main()

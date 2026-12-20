@@ -8,13 +8,15 @@ so a feed outage or format change can never blank or pollute the box.
 When GEMINI_API_KEY is set, the picked headlines (never article text) are sent to Google Gemini for a
 short Thai digest. The digest is published only when every point passes check_digest: Thai text, a
 topic the headlines have, and no number the headlines do not contain. Any failure publishes the
-headlines without a digest, and the key travels in a request header and is never printed.
+headlines without a digest, and the key travels in a request header and is never printed. A failed
+request logs only the model name, the HTTP status and Google's fixed error codes, never the reply text.
 """
 import html
 import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -28,7 +30,13 @@ MAX_BYTES = 2_000_000
 MAX_AGE = timedelta(hours=72)      # covers a weekend, when the newest stories are from Friday
 MAX_ITEMS, MIN_ITEMS, PER_TAG = 6, 3, 2
 GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
-GEMINI_MODEL = 'gemini-2.5-flash'   # Google's alias for its current Flash model; GEMINI_MODEL overrides it
+GEMINI_LIST = 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200'
+# Tried in order after the optional GEMINI_MODEL override; when Google no longer serves any of them
+# (404), the key's own model list supplies a current Flash model, so a retired name cannot end the digest.
+GEMINI_MODELS = ('gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-flash-latest')
+KEY_REASONS = {'API_KEY_INVALID', 'API_KEY_SERVICE_BLOCKED', 'SERVICE_DISABLED', 'PERMISSION_DENIED', 'UNAUTHENTICATED'}
+SAFE_CODE = re.compile(r'[A-Z][A-Z_]{2,40}\Z')
+FLASH = re.compile(r'models/(gemini-[0-9][0-9.]*-flash)\Z')
 MAX_POINTS, MAX_POINT_CHARS, MIN_THAI = 3, 260, 10
 THAI = re.compile(r'[\u0e01-\u0e4f]')
 THAI_DIGIT = re.compile(r'[\u0e50-\u0e59]')
@@ -150,6 +158,41 @@ def check_digest(points, items):
     return out
 
 
+class DigestError(Exception):
+    """A failed digest request whose text is safe to log: model names, HTTP statuses and Google's error codes."""
+
+
+def failure(error):
+    """What went wrong in words that cannot hold the key or the reply: a status and fixed upper-case codes."""
+    if not isinstance(error, urllib.error.HTTPError):
+        return None, type(error).__name__
+    codes = []
+    try:
+        detail = json.loads(error.read(MAX_BYTES)).get('error', {})
+        codes = [detail.get('status')] + [d.get('reason') for d in detail.get('details', []) if isinstance(d, dict)]
+    except Exception:  # noqa: BLE001 - an unreadable error body still leaves the status
+        pass
+    codes = [c for c in dict.fromkeys(codes) if isinstance(c, str) and SAFE_CODE.match(c)]
+    return codes, f"HTTP {error.code}" + (f" {' / '.join(codes)}" if codes else '')
+
+
+def call(url, key, body=None):
+    request = urllib.request.Request(url, data=json.dumps(body).encode() if body else None,
+                                     headers={'Content-Type': 'application/json', 'x-goog-api-key': key})
+    with urllib.request.urlopen(request, timeout=45) as response:
+        return json.loads(response.read(MAX_BYTES))
+
+
+def current_flash(key):
+    """The newest plain Flash models this key may call, read from Google's own list."""
+    found = []
+    for model in call(GEMINI_LIST, key).get('models', []):
+        match = FLASH.match(str(model.get('name', '')))
+        if match and 'generateContent' in model.get('supportedGenerationMethods', []):
+            found.append(match.group(1))
+    return sorted(found, key=lambda name: [int(n) for n in re.findall(r'\d+', name)], reverse=True)
+
+
 def ask_gemini(items, key):
     """Send only the headlines; the key goes in a header so it can never appear in a URL or an error."""
     body = dict(
@@ -161,13 +204,32 @@ def ask_gemini(items, key):
                 type='OBJECT', required=['tag', 'text'],
                 properties=dict(tag=dict(type='STRING', enum=[tag for tag, _ in TAGS]), text=dict(type='STRING'))))))),
     )
-    model = (os.environ.get('GEMINI_MODEL') or GEMINI_MODEL).strip()
-    request = urllib.request.Request(GEMINI.format(model=model), data=json.dumps(body).encode(),
-                                     headers={'Content-Type': 'application/json', 'x-goog-api-key': key})
-    with urllib.request.urlopen(request, timeout=45) as response:
-        reply = json.loads(response.read(MAX_BYTES))
-    text = ''.join(part.get('text', '') for part in reply['candidates'][0]['content']['parts'])
-    return json.loads(text)['points']
+    override = re.sub(r'[^\w.-]', '', os.environ.get('GEMINI_MODEL') or '')
+    models = list(dict.fromkeys(([override] if override else []) + list(GEMINI_MODELS)))
+    tried, listed = [], False
+    while models:
+        model = models.pop(0)
+        try:
+            reply = call(GEMINI.format(model=model), key, body)
+            text = ''.join(part.get('text', '') for part in reply['candidates'][0]['content']['parts'])
+            points = json.loads(text)['points']
+        except Exception as error:  # noqa: BLE001 - try the next model; only safe words are kept
+            codes, why = failure(error)
+            tried.append(f"{model}: {why}")
+            status = getattr(error, 'code', None)
+            if codes is not None and (status in (401, 403) or KEY_REASONS & set(codes)):
+                break                       # the key itself is refused: another model cannot help
+            if not models and not listed and status == 404:
+                listed = True               # every known name is retired: ask Google which Flash models exist
+                try:
+                    models = [m for m in current_flash(key) if not any(t.startswith(m + ':') for t in tried)][:2]
+                except Exception as list_error:  # noqa: BLE001
+                    tried.append(f"model list: {failure(list_error)[1]}")
+            continue
+        if tried:
+            print(f"  digest: answered by {model} after {'; '.join(tried)}")
+        return points
+    raise DigestError('; '.join(tried))
 
 
 def digest_for(items, previous, now, key, ask=ask_gemini):
@@ -182,7 +244,8 @@ def digest_for(items, previous, now, key, ask=ask_gemini):
     try:
         points = check_digest(ask(items, key), items)
     except Exception as error:  # noqa: BLE001 - the digest is optional; never print the error body or the key
-        print(f"  digest: request failed ({type(error).__name__})")
+        detail = str(error) if isinstance(error, DigestError) else type(error).__name__
+        print(f"  digest: request failed ({detail})")
         return None
     if not points:
         print('  digest: answer failed the checks; headlines published without it')
@@ -220,7 +283,7 @@ def build(previous, now, fetch=download, key=None, ask=ask_gemini):
 
 def main():
     previous = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else None
-    key = (os.environ.get('GEMINI_API_KEY') or '').strip()
+    key = re.sub(r'\s+', '', os.environ.get('GEMINI_API_KEY') or '').strip('"\'')   # a pasted key often carries a newline or quotes
     result, fresh = build(previous, datetime.now(timezone.utc), key=key)
     if not fresh:
         print('Too few market headlines passed the checks; cached news.json preserved')
