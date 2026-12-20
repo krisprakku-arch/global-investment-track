@@ -265,7 +265,7 @@ def build(previous, now, fetch=download, key=None, ask=ask_gemini):
         try:
             found = parse_feed(fetch(feed), feed, now)
         except Exception as error:  # noqa: BLE001 - one feed failing must not stop the others
-            print(f"  {feed['source']}: feed failed ({type(error).__name__})")
+            print(f"  {feed['source']}: feed failed ({failure(error)[1]})")
             continue
         if found and feed['source'] not in used:
             used.append(feed['source'])
