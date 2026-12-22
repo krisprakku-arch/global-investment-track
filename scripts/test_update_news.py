@@ -1,4 +1,9 @@
 import unittest
+import contextlib
+import io
+import json
+from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 import update_news as n
@@ -214,6 +219,69 @@ class News(unittest.TestCase):
         busy = (429, '{"error":{"status":"RESOURCE_EXHAUSTED"}}')
         result, calls, _ = self.gemini({'my-model': busy, 'gemini-2.5-flash': self.OK}, env_model=' my-model\n')
         self.assertEqual((result, calls), ([], ['my-model', 'gemini-2.5-flash']))
+
+    def test_transient_requests_retry_once_with_sixty_second_timeout(self):
+        class Reply:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self, size): return b'{"ok":true}'
+
+        for error in (TimeoutError('SECRET-KEY'), URLError('SECRET-KEY'),
+                      HTTPError('https://example.test', 503, 'SECRET-KEY', None, io.BytesIO())):
+            with patch.object(n.urllib.request, 'urlopen', side_effect=[error, Reply()]) as request, \
+                    patch.object(n.time, 'sleep') as pause, contextlib.redirect_stdout(io.StringIO()) as log:
+                self.assertEqual(n.call(n.GEMINI_LIST, 'SECRET-KEY'), {'ok': True})
+            self.assertEqual(request.call_count, 2)
+            self.assertEqual([c.kwargs['timeout'] for c in request.call_args_list], [60, 60])
+            pause.assert_called_once_with(3)
+            self.assertIn('retry 1/1', log.getvalue())
+            self.assertNotIn('SECRET-KEY', log.getvalue())
+
+    def test_timeout_exhaustion_switches_model_and_returns_checked_digest(self):
+        class Reply:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self, size):
+                return json.dumps({'candidates': [{'content': {'parts': [
+                    {'text': json.dumps({'points': News.GOOD})}]}}]}).encode()
+
+        with patch.dict(n.os.environ, {'GEMINI_MODEL': ''}), \
+                patch.object(n.urllib.request, 'urlopen', side_effect=[TimeoutError(), TimeoutError(), Reply()]) as request, \
+                patch.object(n.time, 'sleep') as pause, contextlib.redirect_stdout(io.StringIO()) as log:
+            result = n.digest_for(self.HEADLINES, None, NOW, 'SECRET-KEY')
+        self.assertEqual(result['points'], self.GOOD)
+        self.assertEqual([c.args[0].full_url for c in request.call_args_list],
+                         [n.GEMINI.format(model=m) for m in ('gemini-2.5-flash', 'gemini-2.5-flash', 'gemini-2.0-flash')])
+        pause.assert_called_once_with(3)
+        self.assertIn('gemini-2.5-flash: TimeoutError', log.getvalue())
+        self.assertNotIn('SECRET-KEY', log.getvalue())
+
+    def test_all_model_timeouts_still_publish_fresh_headlines(self):
+        def fetch(feed):
+            return rss(('Stocks rally', 'https://www.cnbc.com/a.html', 1),
+                       ('Fed cuts rates', 'https://www.cnbc.com/b.html', 2),
+                       ('Oil slides', 'https://www.cnbc.com/c.html', 3))
+
+        with patch.dict(n.os.environ, {'GEMINI_MODEL': ''}), \
+                patch.object(n.urllib.request, 'urlopen', side_effect=TimeoutError('SECRET-KEY')) as request, \
+                patch.object(n.time, 'sleep') as pause, contextlib.redirect_stdout(io.StringIO()) as log:
+            out, fresh = n.build(None, NOW, fetch, key='SECRET-KEY')
+        self.assertEqual((fresh, out['status'], len(out['items'])), (3, 'live', 3))
+        self.assertNotIn('digest', out)
+        self.assertEqual(request.call_count, len(n.GEMINI_MODELS) * 2)
+        self.assertEqual(pause.call_count, len(n.GEMINI_MODELS))
+        self.assertIn('digest: request failed', log.getvalue())
+        self.assertNotIn('SECRET-KEY', log.getvalue() + str(out))
+
+    def test_permanent_http_errors_do_not_retry(self):
+        for status in (400, 401, 403, 404, 429):
+            error = HTTPError('https://example.test', status, 'x', None, io.BytesIO())
+            with patch.object(n.urllib.request, 'urlopen', side_effect=error) as request, \
+                    patch.object(n.time, 'sleep') as pause:
+                with self.assertRaises(HTTPError):
+                    n.call(n.GEMINI_LIST, 'SECRET-KEY')
+            self.assertEqual(request.call_count, 1)
+            pause.assert_not_called()
 
 if __name__ == '__main__':
     unittest.main()

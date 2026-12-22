@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -31,6 +32,9 @@ MAX_AGE = timedelta(hours=72)      # covers a weekend, when the newest stories a
 MAX_ITEMS, MIN_ITEMS, PER_TAG = 6, 3, 2
 GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
 GEMINI_LIST = 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200'
+GEMINI_TIMEOUT = 60
+GEMINI_ATTEMPTS = 2                 # one retry, then let ask_gemini try the next model
+GEMINI_RETRY_DELAY = 3
 # Tried in order after the optional GEMINI_MODEL override; when Google no longer serves any of them
 # (404), the key's own model list supplies a current Flash model, so a retired name cannot end the digest.
 GEMINI_MODELS = ('gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-flash-latest')
@@ -179,8 +183,21 @@ def failure(error):
 def call(url, key, body=None):
     request = urllib.request.Request(url, data=json.dumps(body).encode() if body else None,
                                      headers={'Content-Type': 'application/json', 'x-goog-api-key': key})
-    with urllib.request.urlopen(request, timeout=45) as response:
-        return json.loads(response.read(MAX_BYTES))
+    for attempt in range(GEMINI_ATTEMPTS):
+        try:
+            with urllib.request.urlopen(request, timeout=GEMINI_TIMEOUT) as response:
+                return json.loads(response.read(MAX_BYTES))
+        except (TimeoutError, urllib.error.URLError) as error:
+            # HTTPError is also a URLError: do not retry invalid keys, retired models or quota errors.
+            transient = (error.code in (500, 502, 503, 504) if isinstance(error, urllib.error.HTTPError)
+                         else True)
+            if not transient or attempt + 1 == GEMINI_ATTEMPTS:
+                raise
+            why = f'HTTP {error.code}' if isinstance(error, urllib.error.HTTPError) else type(error).__name__
+            print(f'  digest: temporary request failure ({why}); retry {attempt + 1}/{GEMINI_ATTEMPTS - 1} '
+                  f'in {GEMINI_RETRY_DELAY}s')
+            error.close() if isinstance(error, urllib.error.HTTPError) else None
+            time.sleep(GEMINI_RETRY_DELAY)
 
 
 def current_flash(key):
