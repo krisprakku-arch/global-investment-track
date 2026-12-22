@@ -37,18 +37,19 @@ class SectorYields(unittest.TestCase):
 
     def test_price_performance_uses_the_last_close_on_or_before_each_calendar_target(self):
         prices = [('2025-12-15', 60), ('2026-06-15', 80), ('2026-09-15', 100),
-                  ('2026-11-13', 110), ('2026-11-30', 120), ('2026-12-15', 120)]
+                  ('2026-11-13', 110), ('2026-11-30', 120), ('2026-12-08', 100),
+                  ('2026-12-15', 120)]
         result = s.price_performance(prices)
         self.assertEqual(result['asOf'], '2026-12-15')
         self.assertEqual(result['source'], 'Yahoo Finance')
-        self.assertEqual((result['MTD'], result['1M'], result['3M'], result['6M'], result['12M']),
-                         (0.0, 0.0909, 0.2, 0.5, 1.0))
+        self.assertEqual((result['1W'], result['MTD'], result['1M'], result['3M'], result['6M'], result['12M']),
+                         (0.2, 0.0, 0.0909, 0.2, 0.5, 1.0))
 
     def test_price_performance_leaves_unavailable_periods_null_and_ignores_bad_prices(self):
-        result = s.price_performance([('2026-12-01', 100), ('2026-12-02', float('nan')),
-                                      ('2026-12-03', -2), ('2026-12-15', 120)])
+        result = s.price_performance([('2026-12-10', 100), ('2026-12-12', float('nan')),
+                                      ('2026-12-13', -2), ('2026-12-15', 120)])
         self.assertEqual(result['asOf'], '2026-12-15')
-        self.assertTrue(all(result[k] is None for k in ('MTD', '1M', '3M', '6M', '12M')))
+        self.assertTrue(all(result[k] is None for k in ('1W', 'MTD', '1M', '3M', '6M', '12M')))
         self.assertIsNone(s.price_performance([]))
 
     def test_technical_asset_uses_verified_ohlc_and_shared_indicators(self):

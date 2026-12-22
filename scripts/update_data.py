@@ -133,7 +133,9 @@ def main():
         assets.append(rec)
         if strat is not None:
             month_start = (ld.replace(day=1) - pd.Timedelta(days=1))
-            perf[aid] = {"MTD": ret_since(c, month_start), **{f"{m}M": ret_since(c, ld - pd.DateOffset(months=m)) for m in (1, 3, 6, 12)}}
+            perf[aid] = {"1W": ret_since(c, ld - pd.Timedelta(days=7)),
+                         "MTD": ret_since(c, month_start),
+                         **{f"{m}M": ret_since(c, ld - pd.DateOffset(months=m)) for m in (1, 3, 6, 12)}}
         bars = tail(df.assign(ema50=e50, ema200=e200, rsi=rs, atr=at))
         (OUT / f"assets/{aid}.json").write_text(json.dumps({
             **{k: cfg[k] for k in ("id", "name", "group", "kind", "source")}, "trend": trend, "strategy": strat,

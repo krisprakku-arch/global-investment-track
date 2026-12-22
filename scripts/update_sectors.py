@@ -82,7 +82,7 @@ def months_before(day, months):
 
 
 def price_performance(prices):
-    """Daily closes -> MTD/1M/3M/6M/12M decimal returns from verified trading-day endpoints.
+    """Daily closes -> 1W/MTD/1M/3M/6M/12M decimal returns from verified trading-day endpoints.
 
     Each period uses the last close on or before its calendar target, matching the main dashboard.
     Missing baselines stay null; invalid prices are ignored rather than becoming a fabricated return.
@@ -107,6 +107,7 @@ def price_performance(prices):
         return round(last_close / rows[i][1] - 1, 4) if i >= 0 else None
 
     return dict(source=SOURCE, asOf=last_day.isoformat(),
+                **{'1W': ret(last_day - timedelta(days=7))},
                 MTD=ret(last_day.replace(day=1) - timedelta(days=1)),
                 **{f'{m}M': ret(months_before(last_day, m)) for m in (1, 3, 6, 12)})
 

@@ -61,9 +61,9 @@ function renderTicker(S) {
 // ------------------------------------------------------------ Performance
 // One full-width view with a period picker, shown either as a bar chart or as a heatmap
 // (assets x periods). Bars and heatmap cells use the same green/red language as Rotation.
-const PERF_KEYS = ["MTD", "1M", "3M", "6M", "12M"];
+const PERF_KEYS = ["1W", "MTD", "1M", "3M", "6M", "12M"];
 // heatmap colour steps widen with the horizon, so a 12M column isn't all dark (ROT_STEPS x this)
-const PERF_STEP_SCALE = { MTD: 1, "1M": 1, "3M": 1.7, "6M": 2.4, "12M": 3.5 };
+const PERF_STEP_SCALE = { "1W": 0.7, MTD: 1, "1M": 1, "3M": 1.7, "6M": 2.4, "12M": 3.5 };
 const PERF_SECTORS = [
   ["XLK", "เทคโนโลยี", "#6a5acd"], ["XLC", "บริการสื่อสาร", "#9b59b6"],
   ["XLY", "สินค้าฟุ่มเฟือย", "#e67e22"], ["XLP", "สินค้าจำเป็น", "#2e8b57"],
