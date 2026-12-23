@@ -24,9 +24,13 @@ class News(unittest.TestCase):
         self.assertEqual(n.tag_of('Core inflation surges to highest in a year'), 'economy')
         self.assertEqual(n.tag_of('Oil jumps as OPEC holds output'), 'energy')
         self.assertEqual(n.tag_of('Nike misses earnings and revenue estimates'), 'stocks')
-        self.assertIsNone(n.tag_of('Singapore non-oil exports growth plunges'))
+        self.assertEqual(n.tag_of('Singapore non-oil exports growth plunges'), 'asia')     # not an oil story
+        self.assertEqual(n.tag_of('Bank of Thailand keeps key rate unchanged'), 'asia')
+        self.assertEqual(n.tag_of("China's record-low bond yields stoke stagnation worries"), 'asia')
+        self.assertIsNone(n.tag_of('Why wealthy Asian buyers are spending millions on homes in the Swiss Alps'))
         self.assertIsNone(n.tag_of('Critics panned the new superhero film'))
         self.assertIsNone(n.tag_of('I retired at 45 with $5 million. Why do stocks scare me?'))
+        self.assertIsNone(n.tag_of('Gold trading platform checklist for beginners'))
         self.assertIsNone(n.tag_of('Prediction market odds of a resignation fall after hearing'))
 
     def test_only_recent_https_links_on_the_outlets_own_site_are_kept(self):
@@ -75,213 +79,198 @@ class News(unittest.TestCase):
         self.assertEqual((fresh, out['status'], out['sources'], out['updated']), (3, 'live', ['CNBC'], '2026-12-19T06:00:00Z'))
 
 
-    HEADLINES = [dict(title='Anthropic soars 12% to close above $2 trillion market cap', link='https://www.cnbc.com/a', source='CNBC',
-                      published='2026-12-18T22:00:00Z', tag='stocks'),
-                 dict(title='Japan raises rates to fresh 31-year high', link='https://www.cnbc.com/b', source='CNBC',
-                      published='2026-12-18T04:00:00Z', tag='fed')]
-    GOOD = [dict(tag='stocks', text='หุ้น Anthropic พุ่งขึ้น 12% ปิดตลาดด้วยมูลค่าเหนือ 2 ล้านล้านดอลลาร์'),
-            dict(tag='fed', text='ญี่ปุ่นขึ้นดอกเบี้ยสู่ระดับสูงสุดในรอบ 31 ปี')]
+    HEADLINES = [dict(title='Nvidia slides 3% after the Match Act passes', link='https://www.cnbc.com/a', source='CNBC',
+                      published='2026-12-22T22:00:00Z', tag='stocks'),
+                 dict(title='Stock futures fall as release of Fed’s preferred inflation gauge looms', link='https://www.cnbc.com/b',
+                      source='CNBC', published='2026-12-23T08:00:00Z', tag='fed')]
+    MORNING = datetime(2026, 12, 23, 1, 5, tzinfo=timezone.utc)      # 08:05 in Bangkok
+    EVENING = datetime(2026, 12, 23, 10, 5, tzinfo=timezone.utc)     # 17:05 in Bangkok
 
-    def test_digest_is_rejected_whole_when_any_point_could_mislead(self):
-        self.assertEqual(n.check_digest(self.GOOD, self.HEADLINES), self.GOOD)
+    @staticmethod
+    def market(drop=()):
+        """Two trading days of closes for every asset the briefing can use, plus the risk gauge."""
+        closes = dict(SPX=(7349.16, 7318.07, 7300), IXIC=(25016.0, 24745.98, 24700), RUT=(2695.7, 2676.87, 2670),
+                      VIX=(16.99, 17.34, 17.5), NI225=(61000, 61014.0, 60196.41), HSI=(22000, 22230.9, 22613.32),
+                      HSTECH=(3500, 3545.9, 3598.01), CSI300=(3950, 3956.35, 3929.45), KOSPI=(5100, 5173.26, 5223.44),
+                      SENSEX=(82000, 82831.5, 82889.49), SET=(1451.74, 1454.66, 1455.78), SXXP=(650, 650.58, 654.29),
+                      US10Y=(5.016, 5.02, 5.011), US02Y=(4.86, 4.85, 4.846), XAUUSD=(3619.095, 3599.775, 3605.785),
+                      BRENT=(90.81, 93.79, 89.6), DXY=(106.14, 106.12, 106.334), USDTHB=(34.15, 34.03, 34.08))
+        days = ['2026-12-21', '2026-12-22', '2026-12-23']
+        bars = {a: dict(t=days, c=list(c)) for a, c in closes.items() if a not in drop}
+        return dict(risk=dict(date='2026-12-22', score=38.4, label='เอียง Risk-Off')), bars.get
+
+    GOOD = dict(market='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 -0.42% และ Nasdaq -1.08% ขณะที่ VIX +2.06% Risk Gauge อยู่ที่ 38.4',
+                assets='Brent +3.28% ส่วนทองคำ -0.53% และ US 10Y ทรงตัวที่ 5.02% ด้าน USD/THB -0.35%',
+                points=['หุ้น Nvidia ร่วง 3% หลัง Match Act ผ่านสภา', 'ตลาดรอมาตรวัดเงินเฟ้อที่ Fed ให้ความสำคัญ'])
+
+    def facts(self, session='morning'):
+        return n.market_facts(session, self.MORNING.astimezone(n.BKK).date(), self.market())
+
+    def test_rounds_start_at_eight_and_five_bangkok_time_on_trading_days_only(self):
+        at = lambda text: n.due_round(datetime.fromisoformat(text).replace(tzinfo=timezone.utc))
+        day = datetime(2026, 12, 23).date()
+        self.assertEqual(at('2026-12-23T01:00'), (day, 'morning'))        # 08:00 Wednesday
+        self.assertEqual(at('2026-12-23T05:00'), (day, 'morning'))        # the noon run may still catch up
+        self.assertIsNone(at('2026-12-23T00:59'))                         # 07:59: last evening's round is long past
+        self.assertIsNone(at('2026-12-23T08:00'))                         # 15:00: too late for the morning round
+        self.assertEqual(at('2026-12-23T10:00'), (day, 'evening'))        # 17:00
+        self.assertEqual(at('2026-12-26T01:00')[1], 'morning')            # Saturday reports Friday's US close
+        self.assertIsNone(at('2026-12-26T10:00'))                         # no Asian session on Saturday
+        self.assertIsNone(at('2026-12-28T01:00'))                         # Monday morning: no US session on Sunday
+        self.assertEqual(at('2026-12-28T10:00')[1], 'evening')
+
+    def test_figures_come_from_the_exact_trading_day_and_keep_their_sign(self):
+        morning, evening = self.facts(), self.facts('evening')
+        self.assertEqual(morning['market'][0], dict(name='S&P 500', level='7,318.07', change='-0.42%'))
+        self.assertEqual(morning['market'][-1], dict(name='Risk Gauge', level='38.4', note='เอียง Risk-Off'))
+        ten = next(f for f in morning['assets'] if f['name'] == 'US 10Y')
+        self.assertEqual((ten['level'], ten['change']), ('5.02%', '0 bp'))                # yields move in basis points
+        self.assertEqual(next(f for f in evening['market'] if f['name'] == 'Hang Seng')['change'], '+1.72%')
+        self.assertEqual(next(f for f in evening['assets'] if f['name'] == 'US 2Y')['change'], '0 bp')
+        self.assertNotIn('Risk Gauge', [f['name'] for f in evening['market']])
+        day = self.MORNING.astimezone(n.BKK).date()
+        self.assertIsNone(n.market_facts('morning', day, self.market(drop=('SPX',))))     # no US close: no morning round
+        self.assertIsNone(n.market_facts('morning', day + timedelta(days=2), self.market()))   # holiday: no bar for the day
+        self.assertIsNone(n.market_facts('evening', day, self.market(drop=('NI225', 'HSI', 'HSTECH', 'CSI300', 'KOSPI'))))
+
+    def test_briefing_is_rejected_whole_when_any_text_could_mislead(self):
+        facts = self.facts()
+        self.assertEqual(n.check_briefing(self.GOOD, facts, self.HEADLINES), self.GOOD)
+        change = lambda **over: dict(self.GOOD, **over)
         bad = [
-            [dict(tag='stocks', text='หุ้น Anthropic พุ่งขึ้น 15% ปิดตลาดด้วยมูลค่าสูงเป็นประวัติการณ์')],   # 15 is in no headline
-            [dict(tag='stocks', text='Anthropic soars 12% to close above $2 trillion market cap')],          # not Thai
-            [dict(tag='energy', text='ราคาน้ำมันดิบปรับตัวขึ้นต่อเนื่องจากความกังวลด้านอุปทาน')],               # no energy headline
-            [dict(tag='stocks', text='หุ้น Anthropic พุ่งขึ้น ๑๒% ปิดตลาดด้วยมูลค่าสูงเป็นประวัติการณ์')],    # digits that cannot be checked
-            [dict(tag='stocks', text='หุ้น Anthropic พุ่งขึ้นแรง อ่านต่อที่ https://evil.example/x')],
-            [dict(tag='stocks', text='หุ้น Anthropic พุ่งขึ้นแรง <b>มาก</b> ในการซื้อขายล่าสุด')],
-            [dict(tag='stocks', text='หุ้น' + 'ขึ้น' * 100)],                                                # too long
-            self.GOOD + [dict(tag='fed', text='ญี่ปุ่นขึ้นดอกเบี้ยอีก 0.25% ในการประชุมล่าสุด')],             # one bad point spoils all
-            self.GOOD * 2, [], 'ข้อความ', None,
+            change(market='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 -1.08% และ Nasdaq -0.42% ขณะที่ VIX +2.06%'),     # figures swapped
+            change(market='หุ้นสหรัฐฯ ปิดบวก โดย S&P 500 +0.42% และ Nasdaq -1.08% ขณะที่ VIX +2.06%'),    # sign flipped
+            change(market='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 ลดลง 0.42% และ Nasdaq -1.08% ขณะที่ VIX +2.06%'), # sign dropped
+            change(market='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 -0.4% และ Nasdaq -1.08% ขณะที่ VIX +2.06%'),      # rounded
+            change(market='หุ้นสหรัฐฯ ปิดลบแรงที่สุดในรอบ 6 เดือน โดย S&P 500 -0.42% และ Nasdaq -1.08%'),  # 6 is nowhere
+            change(assets='Brent +3.28% ส่วนทองคำ -0.53% และ US 10Y ขยับขึ้น +4 bp ด้าน USD/THB -0.35%'), # invented move
+            change(market='US stocks closed lower with S&P 500 -0.42% and Nasdaq -1.08%'),                   # not Thai
+            change(market='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 -0.42% และ Nasdaq -1.08% อ่านต่อ https://evil.example'),
+            change(market='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 -๐.๔๒% และ Nasdaq -1.08%'),                        # digits that cannot be checked
+            change(market='หุ้น' + 'ลง' * 300),                                                              # too long
+            change(points=['หุ้น Nvidia ร่วง 5% หลัง Match Act ผ่านสภา']),                                   # 5 is in no headline
+            change(points=[]), change(points=self.GOOD['points'] * 2), change(points='ข้อความ'),
+            change(market='หุ้นสหรัฐฯ ปิดลบทั้งกระดาน', assets='สินทรัพย์อื่นเคลื่อนไหวไม่มากนักในคืนที่ผ่านมา'),   # no figures at all
+            {k: v for k, v in self.GOOD.items() if k != 'assets'}, [], 'ข้อความ', None,
         ]
-        for points in bad:
-            self.assertIsNone(n.check_digest(points, self.HEADLINES), points)
+        for reply in bad:
+            self.assertIsNone(n.check_briefing(reply, facts, self.HEADLINES), reply)
 
-    def test_no_key_means_no_request_and_no_digest(self):
-        def ask(items, key):
+    def test_no_key_means_no_request_and_no_briefing(self):
+        def ask(*args):
             raise AssertionError('must not be called')
-        self.assertIsNone(n.digest_for(self.HEADLINES, None, NOW, '', ask))
-        self.assertIsNone(n.digest_for(self.HEADLINES, dict(items=self.HEADLINES, digest=dict(points=self.GOOD)), NOW, None, ask))
+        for key in ('', None):
+            self.assertIsNone(n.digest_for(self.HEADLINES, None, self.MORNING, key, ask, self.market()))
 
-    def test_failed_or_wrong_digest_still_publishes_the_headlines_without_the_key(self):
+    def build(self, previous, now, ask, key='SECRET-KEY'):
         def fetch(feed):
-            return rss(('Stocks rally 3%', 'https://www.cnbc.com/a.html', 1), ('Fed cuts rates', 'https://www.cnbc.com/b.html', 2),
-                       ('Oil slides', 'https://www.cnbc.com/c.html', 3))
+            stories = ('Stocks rally 3%', 'a'), ('Fed cuts rates', 'b'), ('Oil slides', 'c')
+            return ('<rss><channel>' + ''.join(
+                f"<item><title>{t}</title><link>https://www.cnbc.com/{l}.html</link><pubDate>{format_datetime(now - timedelta(hours=1))}"
+                f"</pubDate></item>" for t, l in stories) + '</channel></rss>').encode()
+        with contextlib.redirect_stdout(io.StringIO()) as log:
+            out, fresh = n.build(previous, now, fetch, key=key, ask=ask, market=self.market())
+        self.assertEqual((fresh, out['status'], len(out['items'])), (3, 'live', 3))
+        self.assertNotIn('SECRET-KEY', str(out) + log.getvalue())
+        return out, log.getvalue()
 
-        def down(items, key):
-            raise RuntimeError(f'bad key {key}')
-        for ask in (down, lambda items, key: [dict(tag='stocks', text='หุ้นสหรัฐฯ ปรับตัวขึ้นแรงถึง 9% ในวันเดียว')]):
-            out, fresh = n.build(None, NOW, fetch, key='SECRET-KEY', ask=ask)
-            self.assertEqual((fresh, 'digest' in out), (3, False))
-            self.assertNotIn('SECRET-KEY', str(out))
-        seen = []
+    def test_one_briefing_per_round_and_a_failure_keeps_the_last_one_with_fresh_headlines(self):
+        asked = []
 
-        def good(items, key):
-            seen.append([sorted(i) for i in items])
-            return [dict(tag='stocks', text='หุ้นสหรัฐฯ ปรับตัวขึ้น 3% ขณะที่เฟดลดดอกเบี้ย')]
-        out, _ = n.build(None, NOW, fetch, key='SECRET-KEY', ask=good)
-        self.assertEqual(out['digest'], dict(generated='2026-12-19T06:00:00Z', by='Google Gemini',
-                                             points=[dict(tag='stocks', text='หุ้นสหรัฐฯ ปรับตัวขึ้น 3% ขณะที่เฟดลดดอกเบี้ย')]))
-        self.assertNotIn('SECRET-KEY', str(out))
-        again, _ = n.build(out, NOW + timedelta(hours=3), fetch, key='SECRET-KEY', ask=good)   # same headlines
-        self.assertEqual((len(seen), again['digest']), (1, out['digest']))
+        def good(session, facts, headlines, key):
+            asked.append((session, [sorted(h) for h in headlines][0]))
+            return dict(self.GOOD, points=['หุ้นสหรัฐฯ ปรับตัวขึ้น 3% ขณะที่เฟดลดดอกเบี้ย'])
+        hour = lambda h: NOW.replace(day=23, hour=h, minute=5)
+        first, _ = self.build(None, hour(1), good)
+        self.assertEqual({k: first['digest'][k] for k in ('generated', 'by', 'slot', 'session', 'date', 'pointsTitle')},
+                         dict(generated='2026-12-23T01:05:00Z', by='DeepSeek', slot='2026-12-23-morning', session='morning',
+                              date='2026-12-23', pointsTitle='ปัจจัยสำคัญ'))
+        self.assertEqual([s['title'] for s in first['digest']['sections']], ['ตลาดหุ้นสหรัฐฯ เมื่อคืน', 'สินทรัพย์อื่นที่เปลี่ยนแปลง'])
+        again, _ = self.build(first, hour(2), good)                       # 09:00: the morning round is already written
+        late, _ = self.build(again, hour(8), good)                        # 15:00: between rounds
+        self.assertEqual((len(asked), again['digest'], late['digest']), (1, first['digest'], first['digest']))
+        self.assertEqual(asked[0], ('morning', ['link', 'published', 'source', 'tag', 'title']))
 
-    def test_only_headlines_are_sent_and_the_key_is_not_in_the_address(self):
-        sent = {}
+        def down(*args):
+            raise RuntimeError('bad key SECRET-KEY')
+        wrong = lambda *args: dict(self.GOOD, market='หุ้นเอเชียปิดบวกแรงถึง 9% ในวันเดียว')
+        for ask, said in ((down, 'request failed (RuntimeError)'), (wrong, 'answer 2/2 failed the checks')):
+            kept, log = self.build(first, hour(10), ask)                  # 17:00: the evening round fails
+            self.assertEqual(kept['digest'], first['digest'])
+            self.assertIn(said, log)
+            none, _ = self.build(None, hour(10), ask)
+            self.assertNotIn('digest', none)
+        old, _ = self.build(first, NOW.replace(day=28, hour=1), down)     # five days on, the old briefing is gone
+        self.assertNotIn('digest', old)
 
-        class Reply:
-            def __enter__(self): return self
-            def __exit__(self, *a): return False
-            def read(self, size): return b'{"candidates":[{"content":{"parts":[{"text":"{\\"points\\":[]}"}]}}]}'
+    def test_a_failed_check_is_asked_once_more(self):
+        replies = [dict(self.GOOD, market='หุ้นสหรัฐฯ ปิดลบแรงถึง 9% ในวันเดียว'), self.GOOD]
+        with contextlib.redirect_stdout(io.StringIO()):
+            out = n.digest_for(self.HEADLINES, None, self.MORNING, 'k', lambda *a: replies.pop(0), self.market())
+        self.assertEqual((out['points'], replies), (self.GOOD['points'], []))
 
-        def urlopen(request, timeout):
-            sent.update(url=request.full_url, body=request.data.decode(), key=request.get_header('X-goog-api-key'))
-            return Reply()
-        real, n.urllib.request.urlopen = n.urllib.request.urlopen, urlopen
-        try:
-            self.assertEqual(n.ask_gemini(self.HEADLINES, 'SECRET-KEY'), [])
-        finally:
-            n.urllib.request.urlopen = real
-        self.assertEqual(sent['key'], 'SECRET-KEY')
-        self.assertNotIn('SECRET-KEY', sent['url'] + sent['body'])
-        self.assertNotIn('cnbc.com', sent['body'])           # links stay home; only tag, outlet and headline go
+    def test_a_closed_market_writes_no_briefing(self):
+        def ask(*args):
+            raise AssertionError('must not be called')
+        with contextlib.redirect_stdout(io.StringIO()) as log:
+            self.assertIsNone(n.digest_for(self.HEADLINES, None, self.MORNING, 'k', ask, self.market(drop=('SPX',))))
+        self.assertIn('2026-12-23-morning skipped', log.getvalue())
 
+    class Reply:
+        def __init__(self, data): self.data = data
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self, size): return self.data
 
-    def gemini(self, answers, env_model=None):
-        """Run ask_gemini against scripted replies keyed by model name (or 'list'); returns (result, calls, log)."""
-        import contextlib, io, os
-        from urllib.error import HTTPError
-        calls = []
+    def answer(self, reply=None):
+        return self.Reply(json.dumps({'choices': [{'message': {'content': json.dumps(reply or self.GOOD)}}]}).encode())
 
-        class Reply:
-            def __init__(self, data): self.data = data
-            def __enter__(self): return self
-            def __exit__(self, *a): return False
-            def read(self, size): return self.data
+    def test_only_figures_and_headlines_are_sent_and_the_key_stays_in_the_header(self):
+        with patch.object(n.urllib.request, 'urlopen', return_value=self.answer()) as request, \
+                patch.dict(n.os.environ, {'DEEPSEEK_MODEL': ''}):
+            self.assertEqual(n.ask_deepseek('morning', self.facts(), self.HEADLINES, 'SECRET-KEY'), self.GOOD)
+        sent = request.call_args.args[0]
+        body = json.loads(sent.data)
+        self.assertEqual((sent.full_url, sent.get_header('Authorization'), body['model']),
+                         ('https://api.deepseek.com/chat/completions', 'Bearer SECRET-KEY', 'deepseek-chat'))
+        self.assertNotIn('SECRET-KEY', sent.full_url + sent.data.decode())
+        self.assertNotIn('cnbc.com', sent.data.decode())                  # links stay home
+        data = json.loads(body['messages'][1]['content'])
+        self.assertEqual((data['session'], data['market'][0], data['headlines'][0]),
+                         ('morning', dict(name='S&P 500', level='7,318.07', change='-0.42%'),
+                          dict(topic='stocks', source='CNBC', headline='Nvidia slides 3% after the Match Act passes')))
 
-        def urlopen(request, timeout):
-            url = request.full_url
-            name = 'list' if '/models?' in url else url.split('/models/')[1].split(':')[0]
-            calls.append(name)
-            status, data = answers[name]
-            if status != 200:
-                raise HTTPError(url, status, 'x', None, io.BytesIO(data.encode()))
-            return Reply(data.encode())
-        real, n.urllib.request.urlopen = n.urllib.request.urlopen, urlopen
-        old = os.environ.pop('GEMINI_MODEL', None)
-        if env_model:
-            os.environ['GEMINI_MODEL'] = env_model
-        log = io.StringIO()
-        try:
-            with contextlib.redirect_stdout(log):
-                try:
-                    result = n.ask_gemini(self.HEADLINES, 'SECRET-KEY')
-                except n.DigestError as error:
-                    result = error
-        finally:
-            n.urllib.request.urlopen = real
-            os.environ.pop('GEMINI_MODEL', None)
-            if old is not None:
-                os.environ['GEMINI_MODEL'] = old
-        return result, calls, log.getvalue()
+    def test_a_refused_request_says_why_without_the_reply_text(self):
+        cases = ((401, '{"error":{"message":"key SECRET-KEY is wrong","type":"authentication_error","code":"invalid_request_error"}}',
+                  'deepseek-chat: HTTP 401 authentication_error / invalid_request_error (the key was refused)'),
+                 (402, 'not json SECRET-KEY', 'deepseek-chat: HTTP 402 (the DeepSeek balance is empty)'))
+        for status, text, said in cases:
+            error = HTTPError('https://example.test', status, 'x', None, io.BytesIO(text.encode()))
+            with patch.object(n.urllib.request, 'urlopen', side_effect=error) as request, patch.object(n.time, 'sleep') as pause, \
+                    patch.dict(n.os.environ, {'DEEPSEEK_MODEL': ''}), contextlib.redirect_stdout(io.StringIO()) as log:
+                self.assertIsNone(n.digest_for(self.HEADLINES, None, self.MORNING, 'SECRET-KEY', market=self.market()))
+            self.assertEqual(request.call_count, 1)                       # not retried, not asked again
+            pause.assert_not_called()
+            self.assertIn(f'digest: request failed ({said})', log.getvalue())
+            self.assertNotIn('SECRET-KEY', log.getvalue())
 
-    OK = (200, '{"candidates":[{"content":{"parts":[{"text":"{\\"points\\":[]}"}]}}]}')
-    GONE = (404, '{"error":{"code":404,"message":"models/x is not found for SECRET-KEY","status":"NOT_FOUND"}}')
-
-    def test_a_retired_model_falls_back_to_the_next_one(self):
-        result, calls, log = self.gemini({'gemini-2.5-flash': self.GONE, 'gemini-2.0-flash': self.OK})
-        self.assertEqual((result, calls), ([], ['gemini-2.5-flash', 'gemini-2.0-flash']))
-        self.assertIn('answered by gemini-2.0-flash after gemini-2.5-flash: HTTP 404 NOT_FOUND', log)
-        self.assertNotIn('SECRET-KEY', log)
-
-    def test_a_refused_key_stops_at_once_and_says_why_without_the_reply_text(self):
-        bad = (400, '{"error":{"code":400,"message":"API key SECRET-KEY not valid","status":"INVALID_ARGUMENT",'
-                    '"details":[{"reason":"API_KEY_INVALID"},{"reason":"leak SECRET-KEY"}]}}')
-        result, calls, _ = self.gemini({'gemini-2.5-flash': bad})
-        self.assertEqual((str(result), calls), ('gemini-2.5-flash: HTTP 400 INVALID_ARGUMENT / API_KEY_INVALID', ['gemini-2.5-flash']))
-        result, calls, _ = self.gemini({'gemini-2.5-flash': (403, 'not json SECRET-KEY')})
-        self.assertEqual((str(result), calls), ('gemini-2.5-flash: HTTP 403', ['gemini-2.5-flash']))
-
-    def test_when_every_known_model_is_retired_the_newest_listed_flash_model_is_used(self):
-        listing = (200, '{"models":[{"name":"models/gemini-3.0-flash","supportedGenerationMethods":["generateContent"]},'
-                        '{"name":"models/gemini-10.0-flash","supportedGenerationMethods":["generateContent"]},'
-                        '{"name":"models/gemini-11.0-flash","supportedGenerationMethods":["embedContent"]},'
-                        '{"name":"models/gemini-12.0-flash-image","supportedGenerationMethods":["generateContent"]}]}')
-        answers = dict({m: self.GONE for m in n.GEMINI_MODELS}, **{'list': listing, 'gemini-10.0-flash': self.OK})
-        result, calls, _ = self.gemini(answers)
-        self.assertEqual((result, calls), ([], list(n.GEMINI_MODELS) + ['list', 'gemini-10.0-flash']))
-        result, calls, _ = self.gemini(dict({m: self.GONE for m in n.GEMINI_MODELS}, list=(200, '{"models":[]}')))
-        self.assertIsInstance(result, n.DigestError)
-        self.assertEqual(calls.count('list'), 1)
-
-    def test_the_model_override_is_tried_first_and_a_busy_model_moves_on(self):
-        busy = (429, '{"error":{"status":"RESOURCE_EXHAUSTED"}}')
-        result, calls, _ = self.gemini({'my-model': busy, 'gemini-2.5-flash': self.OK}, env_model=' my-model\n')
-        self.assertEqual((result, calls), ([], ['my-model', 'gemini-2.5-flash']))
-
-    def test_transient_requests_retry_once_with_sixty_second_timeout(self):
-        class Reply:
-            def __enter__(self): return self
-            def __exit__(self, *a): return False
-            def read(self, size): return b'{"ok":true}'
-
+    def test_transient_requests_retry_once_and_then_keep_the_headlines(self):
         for error in (TimeoutError('SECRET-KEY'), URLError('SECRET-KEY'),
                       HTTPError('https://example.test', 503, 'SECRET-KEY', None, io.BytesIO())):
-            with patch.object(n.urllib.request, 'urlopen', side_effect=[error, Reply()]) as request, \
+            with patch.object(n.urllib.request, 'urlopen', side_effect=[error, self.answer()]) as request, \
                     patch.object(n.time, 'sleep') as pause, contextlib.redirect_stdout(io.StringIO()) as log:
-                self.assertEqual(n.call(n.GEMINI_LIST, 'SECRET-KEY'), {'ok': True})
-            self.assertEqual(request.call_count, 2)
-            self.assertEqual([c.kwargs['timeout'] for c in request.call_args_list], [60, 60])
+                out = n.digest_for(self.HEADLINES, None, self.MORNING, 'SECRET-KEY', market=self.market())
+            self.assertEqual(out['points'], self.GOOD['points'])
+            self.assertEqual([c.kwargs['timeout'] for c in request.call_args_list], [90, 90])
             pause.assert_called_once_with(3)
             self.assertIn('retry 1/1', log.getvalue())
             self.assertNotIn('SECRET-KEY', log.getvalue())
+        with patch.object(n.urllib.request, 'urlopen', side_effect=TimeoutError('SECRET-KEY')) as request, \
+                patch.object(n.time, 'sleep'), contextlib.redirect_stdout(io.StringIO()) as log:
+            self.assertIsNone(n.digest_for(self.HEADLINES, None, self.MORNING, 'SECRET-KEY', market=self.market()))
+        self.assertEqual(request.call_count, 2)
+        self.assertIn('digest: request failed (deepseek-chat: TimeoutError)', log.getvalue())
 
-    def test_timeout_exhaustion_switches_model_and_returns_checked_digest(self):
-        class Reply:
-            def __enter__(self): return self
-            def __exit__(self, *a): return False
-            def read(self, size):
-                return json.dumps({'candidates': [{'content': {'parts': [
-                    {'text': json.dumps({'points': News.GOOD})}]}}]}).encode()
-
-        with patch.dict(n.os.environ, {'GEMINI_MODEL': ''}), \
-                patch.object(n.urllib.request, 'urlopen', side_effect=[TimeoutError(), TimeoutError(), Reply()]) as request, \
-                patch.object(n.time, 'sleep') as pause, contextlib.redirect_stdout(io.StringIO()) as log:
-            result = n.digest_for(self.HEADLINES, None, NOW, 'SECRET-KEY')
-        self.assertEqual(result['points'], self.GOOD)
-        self.assertEqual([c.args[0].full_url for c in request.call_args_list],
-                         [n.GEMINI.format(model=m) for m in ('gemini-2.5-flash', 'gemini-2.5-flash', 'gemini-2.0-flash')])
-        pause.assert_called_once_with(3)
-        self.assertIn('gemini-2.5-flash: TimeoutError', log.getvalue())
-        self.assertNotIn('SECRET-KEY', log.getvalue())
-
-    def test_all_model_timeouts_still_publish_fresh_headlines(self):
-        def fetch(feed):
-            return rss(('Stocks rally', 'https://www.cnbc.com/a.html', 1),
-                       ('Fed cuts rates', 'https://www.cnbc.com/b.html', 2),
-                       ('Oil slides', 'https://www.cnbc.com/c.html', 3))
-
-        with patch.dict(n.os.environ, {'GEMINI_MODEL': ''}), \
-                patch.object(n.urllib.request, 'urlopen', side_effect=TimeoutError('SECRET-KEY')) as request, \
-                patch.object(n.time, 'sleep') as pause, contextlib.redirect_stdout(io.StringIO()) as log:
-            out, fresh = n.build(None, NOW, fetch, key='SECRET-KEY')
-        self.assertEqual((fresh, out['status'], len(out['items'])), (3, 'live', 3))
-        self.assertNotIn('digest', out)
-        self.assertEqual(request.call_count, len(n.GEMINI_MODELS) * 2)
-        self.assertEqual(pause.call_count, len(n.GEMINI_MODELS))
-        self.assertIn('digest: request failed', log.getvalue())
-        self.assertNotIn('SECRET-KEY', log.getvalue() + str(out))
-
-    def test_permanent_http_errors_do_not_retry(self):
-        for status in (400, 401, 403, 404, 429):
-            error = HTTPError('https://example.test', status, 'x', None, io.BytesIO())
-            with patch.object(n.urllib.request, 'urlopen', side_effect=error) as request, \
-                    patch.object(n.time, 'sleep') as pause:
-                with self.assertRaises(HTTPError):
-                    n.call(n.GEMINI_LIST, 'SECRET-KEY')
-            self.assertEqual(request.call_count, 1)
-            pause.assert_not_called()
 
 if __name__ == '__main__':
     unittest.main()

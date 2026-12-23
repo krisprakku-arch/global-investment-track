@@ -1,6 +1,6 @@
 import { test, expect } from 'bun:test';
 import './news.js';
-const { ago, safeLink, usable, itemHTML, digestPoints, pointHTML } = globalThis.NewsDesk;
+const { ago, safeLink, usable, itemHTML, thaiDate, briefing, briefingHTML } = globalThis.NewsDesk;
 const NOW = Date.parse('2026-12-19T06:00:00Z');
 const item = (over = {}) => ({ title: 'Stocks rally', link: 'https://www.cnbc.com/a.html', source: 'CNBC', published: '2026-12-19T04:00:00Z', tag: 'stocks', ...over });
 
@@ -32,18 +32,29 @@ test('a headline is shown as text, never as markup', () => {
   expect(html).toContain('rel="noopener noreferrer"');
   expect(html).toContain('งบการเงิน / ตลาดหุ้น');
 });
-test('the AI digest shows at most three known-topic points and only beside headlines', () => {
-  const point = (over = {}) => ({ tag: 'fed', text: 'ญี่ปุ่นขึ้นดอกเบี้ย', ...over });
-  const data = points => ({ items: [item()], digest: { points } });
-  expect(digestPoints(data([point(), point({ tag: 'other' }), point({ text: ' ' }), point({ text: 5 }), null]))).toEqual([point()]);
-  expect(digestPoints(data(Array.from({ length: 5 }, () => point()))).length).toBe(3);
-  expect(digestPoints({ items: [], digest: { points: [point()] } })).toEqual([]);
-  expect(digestPoints({ items: [item()] })).toEqual([]);
-  expect(digestPoints(data('x'))).toEqual([]);
+const digest = (over = {}) => ({ by: 'DeepSeek', session: 'evening', date: '2026-12-23', slot: '2026-12-23-evening',
+  sections: [{ title: 'ตลาดเอเชียและไทยวันนี้', text: 'Hang Seng +1.72% ขณะที่ Nikkei 225 -1.34%' }, { title: 'สินทรัพย์อื่น', text: 'Brent -4.47%' }],
+  pointsTitle: 'ปัจจัยเอเชีย', points: ['ตลาดรอตัวเลขเงินเฟ้อ'], ...over });
+test('the briefing shows its round and date, and only when it is complete and beside headlines', () => {
+  const b = briefing({ items: [item()], digest: digest() });
+  expect(b.title).toBe('สรุปภาวะตลาด · รอบเย็น 17:00 น. · 23 ธ.ค.');
+  expect([b.sections.length, b.points, b.pointsTitle, b.by]).toEqual([2, ['ตลาดรอตัวเลขเงินเฟ้อ'], 'ปัจจัยเอเชีย', 'DeepSeek']);
+  expect(briefing({ items: [item()], digest: digest({ session: 'morning', date: 'soon' }) }).title).toBe('สรุปภาวะตลาด · รอบเช้า 08:00 น.');
+  expect(briefing({ items: [item()], digest: digest({ points: ['a', ' ', 5, null, 'b', 'c', 'd'] }) }).points).toEqual(['a', 'b', 'c']);
+  for (const bad of [digest({ session: 'noon' }), digest({ points: [] }), digest({ sections: [digest().sections[0]] }),
+    digest({ sections: 'x' }), { points: [{ tag: 'fed', text: 'รูปแบบเก่า' }] }, null]) {
+    expect(briefing({ items: [item()], digest: bad })).toBeNull();
+  }
+  expect(briefing({ items: [], digest: digest() })).toBeNull();
+  expect(thaiDate('2026-01-05')).toBe('5 ม.ค.');
+  expect(thaiDate('2026-13-05')).toBe('');
 });
-test('a digest point is shown as text, never as markup', () => {
-  const html = pointHTML({ tag: 'fed', text: '<script>alert(1)</script> เฟด' });
+test('briefing text is shown as text with rises and falls marked, never as markup', () => {
+  const html = briefingHTML(briefing({ items: [item()], digest: digest({ points: ['<script>alert(1)</script> US 10Y -1 bp'] }) }));
   expect(html).not.toContain('<script');
-  expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt; เฟด');
-  expect(html).toContain('เฟด / ดอกเบี้ย');
+  expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+  expect(html).toContain('<span class="news-up">+1.72%</span>');
+  expect(html).toContain('<span class="news-down">-1.34%</span>');
+  expect(html).toContain('<span class="news-down">-1 bp</span>');
+  expect(html).toContain('<h4>ตลาดเอเชียและไทยวันนี้</h4>');
 });

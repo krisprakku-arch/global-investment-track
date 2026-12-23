@@ -2,9 +2,8 @@
 - [x] Add RSS headline updater with topic tags, link/age checks and cache fallback, plus workflow step.
 - [x] Add the home-page news box under the market summary; tested rules and desktop/mobile in both themes.
 - [x] Add the optional Thai AI digest (Google Gemini) above the headlines, with checks that drop a doubtful digest and keep the headlines.
-- [ ] Verify the scheduled refresh on GitHub — runs with the next Update market data workflow.
-- [x] Retry temporary Gemini failures once after 3 seconds with a 60-second timeout, then switch models; test successful recovery and fresh headlines when all models time out.
-- [ ] Verify the live Gemini digest after the timeout fix — owner has added GEMINI_API_KEY on GitHub; waits on a new workflow run, as no key is available in this sandbox.
+- [x] Replace the Gemini digest with a twice-daily DeepSeek market briefing (08:00 US overnight, 17:00 Asia/Thailand, Bangkok time) built from the dashboard's own prices plus headlines, with Asian news feeds; tested figure/sign/asset checks, rounds, holidays, failure fallback and the box on mobile/desktop.
+- [ ] Verify the live DeepSeek briefing on GitHub — waits on the owner adding the DEEPSEEK_API_KEY repository secret; no DeepSeek key is available in this sandbox.
 
 # Gold Desk
 - [x] Add gold page: driver summary, cards, driver table, five chart tabs with dual-axis comparisons, monitor table with 1-year correlation.

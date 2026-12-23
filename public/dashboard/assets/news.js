@@ -1,14 +1,18 @@
 // Home page market headlines. Reads data/news.json built offline by scripts/update_news.py and
 // shows only the publisher's headline with a link to it; the page works without the file.
-// When the file carries a checked AI digest of those headlines, it is shown above them and labelled as AI.
+// When the file carries the checked twice-daily AI briefing (08:00 and 17:00 Bangkok time), it is shown above
+// the headlines with its round and date, and labelled as AI.
 (() => {
   const TAGS = {
     fed: { icon: '🏛️', label: 'เฟด / ดอกเบี้ย' },
     economy: { icon: '📈', label: 'เงินเฟ้อ / เศรษฐกิจ' },
     stocks: { icon: '🏢', label: 'งบการเงิน / ตลาดหุ้น' },
     energy: { icon: '🛢️', label: 'พลังงาน / สินค้าโภคภัณฑ์' },
+    asia: { icon: '🌏', label: 'เอเชีย' },
   };
   const MAX = 6, MAX_POINTS = 3;
+  const ROUNDS = { morning: 'รอบเช้า 08:00 น.', evening: 'รอบเย็น 17:00 น.' };
+  const MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // "2 ชม. ที่แล้ว": whole units, rounded down, never a future time.
@@ -36,17 +40,32 @@
       <a href="${esc(safeLink(i.link))}" target="_blank" rel="noopener noreferrer">${esc(i.title.trim())}</a>
       <span class="news-meta">${esc(i.source)} · <time datetime="${esc(i.published)}">${ago(i.published, now)}</time></span></li>`;
   }
-  // The optional Thai digest: only points with a known topic and real text, and only beside headlines.
-  function digestPoints(data) {
-    const points = Array.isArray(data?.digest?.points) ? data.digest.points : [];
-    if (!usable(data).length) return [];
-    return points.filter(p => p && TAGS[p.tag] && typeof p.text === 'string' && p.text.trim()).slice(0, MAX_POINTS);
+  const words = v => (typeof v === 'string' && v.trim() ? v.trim() : null);
+  // "23 ธ.ค." from the briefing's own Bangkok date; anything else shows no date rather than a wrong one.
+  function thaiDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return m && MONTHS[m[2] - 1] && m[3] >= 1 && m[3] <= 31 ? `${Number(m[3])} ${MONTHS[m[2] - 1]}` : '';
   }
-  function pointHTML(p) {
-    const tag = TAGS[p.tag];
-    return `<li><span class="news-tag news-${esc(p.tag)}">${tag.icon} ${tag.label}</span> ${esc(p.text.trim())}</li>`;
+  // The optional briefing: a known round, both market sections and at least one point, and only beside headlines.
+  function briefing(data) {
+    const d = data?.digest;
+    if (!d || !ROUNDS[d.session] || !usable(data).length) return null;
+    const sections = (Array.isArray(d.sections) ? d.sections : [])
+      .map(s => ({ title: words(s?.title), text: words(s?.text) })).filter(s => s.title && s.text).slice(0, 2);
+    const points = (Array.isArray(d.points) ? d.points : []).map(words).filter(Boolean).slice(0, MAX_POINTS);
+    if (sections.length < 2 || !points.length) return null;
+    const date = thaiDate(d.date);
+    return { title: `สรุปภาวะตลาด · ${ROUNDS[d.session]}${date ? ` · ${date}` : ''}`, sections, points,
+      pointsTitle: words(d.pointsTitle) || 'ปัจจัยสำคัญ', by: words(d.by) || 'AI' };
   }
-  globalThis.NewsDesk = { ago, safeLink, usable, itemHTML, digestPoints, pointHTML };
+  // Text only, with signed changes coloured so a rise and a fall can be told apart at a glance.
+  const prose = text => esc(text).replace(/(^|[\s(])([+-])(\d[\d,]*(?:\.\d+)?\s?(?:%|bp))/g,
+    (_, lead, sign, rest) => `${lead}<span class="${sign === '+' ? 'news-up' : 'news-down'}">${sign}${rest}</span>`);
+  function briefingHTML(b) {
+    return b.sections.map(s => `<h4>${esc(s.title)}</h4><p>${prose(s.text)}</p>`).join('')
+      + `<h4>${esc(b.pointsTitle)}</h4><ul>${b.points.map(p => `<li>${prose(p)}</li>`).join('')}</ul>`;
+  }
+  globalThis.NewsDesk = { ago, safeLink, usable, itemHTML, thaiDate, briefing, briefingHTML };
 
   const box = globalThis.document?.getElementById('news');
   if (!box) return;
@@ -58,12 +77,13 @@
     const sources = [...new Set(items.map(i => i.source))].join(', ');
     document.getElementById('news-sub').textContent =
       `พาดหัวต้นฉบับจาก ${sources} · กดเพื่ออ่านข่าวเต็มที่เว็บไซต์ต้นทาง${data.updated ? ` · รวบรวมล่าสุด ${ago(data.updated, now)}` : ''}`;
-    const points = digestPoints(data);
+    const brief = briefing(data);
     const digest = document.getElementById('news-digest');
-    if (digest && points.length) {
-      document.getElementById('news-digest-list').innerHTML = points.map(pointHTML).join('');
+    if (digest && brief) {
+      document.getElementById('news-digest-title').textContent = brief.title;
+      document.getElementById('news-digest-body').innerHTML = briefingHTML(brief);
       document.getElementById('news-digest-note').textContent =
-        `สรุปโดย AI (${typeof data.digest.by === 'string' && data.digest.by ? data.digest.by : 'Google Gemini'}) จากพาดหัวข่าวด้านล่างเท่านั้น · อาจคลาดเคลื่อนได้ โปรดอ่านข่าวต้นทาง`;
+        `สรุปโดย AI (${brief.by}) จากตัวเลขตลาดในเว็บนี้และพาดหัวข่าว ณ เวลาที่สรุป · อัปเดตวันละ 2 รอบ 08:00 และ 17:00 น. · อาจคลาดเคลื่อนได้ ไม่ใช่คำแนะนำการลงทุน`;
       digest.hidden = false;
     }
     box.hidden = false;
