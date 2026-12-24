@@ -3,11 +3,9 @@ name: Update market data
 on:
   schedule:
     - cron: "0 22 * * 0-5"    # 05:00 Bangkok (Sun-Fri UTC)
-    - cron: "0 1 * * 2-6"     # 08:00 Bangkok (Tue-Sat): morning briefing, after the US close
     - cron: "0 2 * * 1-6"     # 09:00 Bangkok (Mon-Sat UTC)
     - cron: "0 5 * * 1-6"     # 12:00 Bangkok (Mon-Sat UTC)
     - cron: "0 8 * * 1-6"     # 15:00 Bangkok (Mon-Sat UTC)
-    - cron: "0 10 * * 1-5"    # 17:00 Bangkok (Mon-Fri): evening briefing, after Asia closes
     - cron: "0 11 * * 1-6"    # 18:00 Bangkok (Mon-Sat UTC)
   workflow_dispatch:
 
@@ -52,9 +50,9 @@ jobs:
         run: python scripts/update_central_banks.py
       - name: Update US sector performance, yields and technical charts
         run: python scripts/update_sectors.py
-      - name: Update market news headlines and the twice-daily briefing
+      - name: Refresh RSS headlines and catch up a missed briefing
         env:
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}   # optional: adds the 08:00 and 17:00 Thai briefing
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: python scripts/update_news.py
       - name: Commit updated data
         run: |

@@ -111,13 +111,97 @@ class News(unittest.TestCase):
         day = datetime(2026, 12, 23).date()
         self.assertEqual(at('2026-12-23T01:00'), (day, 'morning'))        # 08:00 Wednesday
         self.assertEqual(at('2026-12-23T05:00'), (day, 'morning'))        # the noon run may still catch up
-        self.assertIsNone(at('2026-12-23T00:59'))                         # 07:59: last evening's round is long past
+        self.assertIsNone(at('2026-12-23T00:34'))                         # 07:34: preparation has not started
         self.assertIsNone(at('2026-12-23T08:00'))                         # 15:00: too late for the morning round
         self.assertEqual(at('2026-12-23T10:00'), (day, 'evening'))        # 17:00
         self.assertEqual(at('2026-12-26T01:00')[1], 'morning')            # Saturday reports Friday's US close
         self.assertIsNone(at('2026-12-26T10:00'))                         # no Asian session on Saturday
         self.assertIsNone(at('2026-12-28T01:00'))                         # Monday morning: no US session on Sunday
         self.assertEqual(at('2026-12-28T10:00')[1], 'evening')
+
+    def test_early_news_job_selects_the_correct_named_round(self):
+        day = self.MORNING.astimezone(n.BKK).date()
+        for hour, minute, session in ((0, 35, 'morning'), (9, 35, 'evening')):
+            self.assertEqual(n.due_round(self.MORNING.replace(hour=hour, minute=minute)), (day, session))
+        self.assertIsNone(n.due_round(self.MORNING.replace(hour=9, minute=34)))
+
+    def test_up_to_nine_important_points_without_a_required_minimum(self):
+        points = ['ตลาดจับตานโยบายของ ' + name for name in
+                  ['Fed', 'ECB', 'BOJ', 'PBOC', 'BOT', 'BOK', 'RBI', 'BOE', 'RBA']]
+        for count in (1, 4, 7, 9):
+            good = dict(self.GOOD, points=points[:count])
+            self.assertEqual(n.check_briefing(good, self.facts(), self.HEADLINES), good)
+        self.assertIsNone(n.check_briefing(dict(self.GOOD, points=points + ['ข่าวเพิ่มเติมเกี่ยวกับเศรษฐกิจ']),
+                                           self.facts(), self.HEADLINES))
+        self.assertIsNone(n.check_briefing(dict(self.GOOD, points=[points[0], points[0]]), self.facts(), self.HEADLINES))
+
+    def test_research_numbers_are_scoped_to_the_sources_of_each_point(self):
+        facts = self.facts()
+        facts['evidence'] = [dict(id='E1', title='Japan CPI rises 2.8%', summary='Services inflation eases',
+                                  source='cnbc.com', link='https://www.cnbc.com/cpi'),
+                             dict(id='E2', title='Fed holds rates at 4.25%', summary='Policy decision',
+                                  source='federalreserve.gov', link='https://www.federalreserve.gov/rates')]
+        good = dict(self.GOOD, points=['เงินเฟ้อญี่ปุ่นอยู่ที่ 2.8% นักลงทุนติดตามทิศทางนโยบายของ BOJ'], point_sources=[['E1']])
+        out = n.check_briefing(good, facts, self.HEADLINES)
+        self.assertEqual(out['pointSources'], [[dict(source='cnbc.com', link='https://www.cnbc.com/cpi')]])
+        for bad in [dict(good, point_sources=[]), dict(good, point_sources=[['E9']]),
+                    dict(good, point_sources=[['E2']]), dict(good, point_sources=[['E1', 'E2', 'E1', 'E2']]),
+                    dict(good, points=['เงินเฟ้อญี่ปุ่นอยู่ที่ 9.99% นักลงทุนจับตาทิศทางนโยบาย']),
+                    dict(good, points=['เงินเฟ้อญี่ปุ่นอยู่ที่ -2.8% นักลงทุนจับตาทิศทางนโยบาย'])]:
+            self.assertIsNone(n.check_briefing(bad, facts, self.HEADLINES))
+        self.assertIsNone(n.check_briefing(dict(good, market=self.GOOD['market'].replace('-0.42%', '2.8%')),
+                                           facts, self.HEADLINES))
+
+    def test_search_accepts_only_recent_dated_relevant_trusted_links_without_fetching_articles(self):
+        base = dict(title='Japan inflation eases', summary='Investors watch the BOJ decision',
+                    date='2026-12-23T00:00:00Z', rerank_score=2, url='https://www.cnbc.com/japan')
+        bad = [dict(base, url='https://evil.test/story'), dict(base, date=None),
+               dict(base, date='2026-12-15T00:00:00Z'), dict(base, date='2026-12-23T02:00:00Z'),
+               dict(base, rerank_score=1), dict(base, url='https://user:password@cnbc.com/story')]
+        with patch.object(n, 'call', return_value=dict(results=[base, base] + bad)) as request:
+            out = n.research_news('morning', self.MORNING.date(), self.MORNING, 'SECRET-KEY')
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]['id'], 'E1')
+        self.assertEqual(request.call_count, 4)
+        for call_ in request.call_args_list:
+            self.assertEqual(call_.args[0], n.SEARCH)
+            self.assertFalse(call_.args[2]['need_content'])
+            self.assertIn('after:2026-12-20', call_.args[2]['query'])
+
+    def test_search_is_once_per_round_and_failure_falls_back_to_rss(self):
+        search = unittest.mock.Mock(return_value=[])
+        first = n.digest_for(self.HEADLINES, None, self.MORNING, 'k', lambda *a: self.GOOD, self.market(), search)
+        again = n.digest_for(self.HEADLINES, {'digest': first}, self.MORNING, 'k', lambda *a: self.GOOD, self.market(), search)
+        self.assertEqual(first, again)
+        search.assert_called_once()
+        with contextlib.redirect_stdout(io.StringIO()):
+            out = n.digest_for(self.HEADLINES, None, self.MORNING, 'k', lambda *a: self.GOOD, self.market(),
+                               unittest.mock.Mock(side_effect=TimeoutError('private text')))
+        self.assertEqual(out['research'], 'rss')
+
+    def test_dead_rss_does_not_stop_independent_research_and_briefing(self):
+        previous = dict(items=self.HEADLINES, sources=['CNBC'])
+        search = unittest.mock.Mock(return_value=[])
+        with contextlib.redirect_stdout(io.StringIO()):
+            out, fresh = n.build(previous, self.MORNING, fetch=lambda _: b'bad xml', key='k',
+                                 ask=lambda *a: self.GOOD, market=self.market(), search=search)
+        self.assertEqual(fresh, 0)
+        self.assertEqual(out['digest']['points'], self.GOOD['points'])
+        search.assert_called_once()
+
+    def test_scheduled_news_rounds_and_deployment_are_wired_together(self):
+        from pathlib import Path
+        import re
+        root = Path(__file__).resolve().parents[1]
+        text = (root / '.github/workflows/update-news.yml').read_text()
+        cron = re.findall(r'cron: "([^"\n]+)"', text)
+        self.assertEqual(cron, ['35 0 * * 2-6', '35 9 * * 1-5'])
+        self.assertIn('group: update-data', text)
+        self.assertLess(text.index('run: python scripts/update_data.py'), text.index('run: python scripts/update_news.py'))
+        self.assertIn('continue-on-error: true', text)
+        deploy = (root / '.github/workflows/deploy-pages.yml').read_text()
+        self.assertIn('workflows: ["Update market data", "Update market news"]', deploy)
+        self.assertIn("github.event.workflow_run.conclusion == 'success'", deploy)
 
     def test_figures_come_from_the_exact_trading_day_and_keep_their_sign(self):
         morning, evening = self.facts(), self.facts('evening')
@@ -149,7 +233,7 @@ class News(unittest.TestCase):
             change(market='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 -๐.๔๒% และ Nasdaq -1.08%'),                        # digits that cannot be checked
             change(market='หุ้น' + 'ลง' * 300),                                                              # too long
             change(points=['หุ้น Nvidia ร่วง 5% หลัง Match Act ผ่านสภา']),                                   # 5 is in no headline
-            change(points=[]), change(points=self.GOOD['points'] * 2), change(points='ข้อความ'),
+            change(points=[]), change(points=self.GOOD['points'] * 5), change(points='ข้อความ'),
             change(market='หุ้นสหรัฐฯ ปิดลบทั้งกระดาน', assets='สินทรัพย์อื่นเคลื่อนไหวไม่มากนักในคืนที่ผ่านมา'),   # no figures at all
             {k: v for k, v in self.GOOD.items() if k != 'assets'}, [], 'ข้อความ', None,
         ]

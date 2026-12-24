@@ -7,7 +7,7 @@ on:
       - "public/dashboard/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_run:
-    workflows: ["Update market data"]
+    workflows: ["Update market data", "Update market news"]
     types:
       - completed
   workflow_dispatch:

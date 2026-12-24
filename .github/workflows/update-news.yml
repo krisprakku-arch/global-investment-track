@@ -1,0 +1,46 @@
+name: Update market news
+
+on:
+  schedule:
+    - cron: "35 0 * * 2-6"   # 07:35 Bangkok Tue-Sat, prepares the 08:00 US overnight briefing
+    - cron: "35 9 * * 1-5"   # 16:35 Bangkok Mon-Fri, prepares the 17:00 Asia briefing
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Same group as the market job: both write data, so never check out and push concurrently.
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+      - run: pip install -r scripts/requirements.txt
+      - name: Refresh prices for this briefing (no fund, SEC, IMF or EIA wait)
+        id: prices
+        continue-on-error: true
+        run: python scripts/update_data.py
+      - name: Search investment news and write the checked briefing
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: python scripts/update_news.py
+      - name: Commit updated prices and news
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add public/dashboard/data
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Update market news $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push

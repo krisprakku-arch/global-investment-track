@@ -40,12 +40,12 @@ test('the briefing shows its round and date, and only when it is complete and be
   expect(b.title).toBe('สรุปภาวะตลาด · รอบเย็น 17:00 น. · 23 ธ.ค.');
   expect([b.sections.length, b.points, b.pointsTitle, b.by]).toEqual([2, ['ตลาดรอตัวเลขเงินเฟ้อ'], 'ปัจจัยเอเชีย', 'DeepSeek']);
   expect(briefing({ items: [item()], digest: digest({ session: 'morning', date: 'soon' }) }).title).toBe('สรุปภาวะตลาด · รอบเช้า 08:00 น.');
-  expect(briefing({ items: [item()], digest: digest({ points: ['a', ' ', 5, null, 'b', 'c', 'd'] }) }).points).toEqual(['a', 'b', 'c']);
+  expect(briefing({ items: [item()], digest: digest({ points: ['a', ' ', 5, null, 'b', 'c', 'd'] }) }).points).toEqual(['a', 'b', 'c', 'd']);
   for (const bad of [digest({ session: 'noon' }), digest({ points: [] }), digest({ sections: [digest().sections[0]] }),
     digest({ sections: 'x' }), { points: [{ tag: 'fed', text: 'รูปแบบเก่า' }] }, null]) {
     expect(briefing({ items: [item()], digest: bad })).toBeNull();
   }
-  expect(briefing({ items: [], digest: digest() })).toBeNull();
+  expect(briefing({ items: [], digest: digest() }).points).toEqual(['ตลาดรอตัวเลขเงินเฟ้อ']);
   expect(thaiDate('2026-01-05')).toBe('5 ม.ค.');
   expect(thaiDate('2026-13-05')).toBe('');
 });
@@ -57,4 +57,15 @@ test('briefing text is shown as text with rises and falls marked, never as marku
   expect(html).toContain('<span class="news-down">-1.34%</span>');
   expect(html).toContain('<span class="news-down">-1 bp</span>');
   expect(html).toContain('<h4>ตลาดเอเชียและไทยวันนี้</h4>');
+});
+
+test('up to nine drivers and their safe source links remain visible', () => {
+  const points = Array.from({ length: 10 }, (_, i) => `ประเด็นสำคัญ ${i}`);
+  const b = briefing({ items: [item()], digest: digest({ points, generated: '2026-12-23T09:48:00Z',
+    pointSources: [[{source: 'cnbc.com', link: 'https://www.cnbc.com/story'},
+      {source: 'invalid', link: 'javascript:alert(1)'}]] }) });
+  expect(b.points.length).toBe(9);
+  expect(b.generated).toBe('16:48');
+  expect(briefingHTML(b)).toContain('https://www.cnbc.com/story');
+  expect(briefingHTML(b)).not.toContain('javascript:');
 });

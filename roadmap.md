@@ -3,7 +3,10 @@
 - [x] Add the home-page news box under the market summary; tested rules and desktop/mobile in both themes.
 - [x] Add the optional Thai AI digest (Google Gemini) above the headlines, with checks that drop a doubtful digest and keep the headlines.
 - [x] Replace the Gemini digest with a twice-daily DeepSeek market briefing (08:00 US overnight, 17:00 Asia/Thailand, Bangkok time) built from the dashboard's own prices plus headlines, with Asian news feeds; tested figure/sign/asset checks, rounds, holidays, failure fallback and the box on mobile/desktop.
-- [ ] Verify the live DeepSeek briefing on GitHub — waits on the owner adding the DEEPSEEK_API_KEY repository secret; no DeepSeek key is available in this sandbox.
+- [x] Existing live DeepSeek briefing is present in the published news data; owner has added the GitHub secret.
+- [x] Add checked DeepSeek search evidence, up to 9 important sourced drivers and a short footer; source/date/number checks and RSS fallback pass.
+- [x] Separate 07:35/16:35 news schedule, sharing the market writer lock and Pages deployment trigger; 23 Python tests and 7 display tests pass, with desktop/mobile and day/night checked at both mount paths.
+- [ ] Verify the new Search API with the owner’s GitHub key — not available in this sandbox.
 
 # Gold Desk
 - [x] Add gold page: driver summary, cards, driver table, five chart tabs with dual-axis comparisons, monitor table with 1-year correlation.
