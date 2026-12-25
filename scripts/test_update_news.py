@@ -87,24 +87,39 @@ class News(unittest.TestCase):
     EVENING = datetime(2026, 12, 23, 10, 5, tzinfo=timezone.utc)     # 17:05 in Bangkok
 
     @staticmethod
-    def market(drop=()):
-        """Two trading days of closes for every asset the briefing can use, plus the risk gauge."""
+    def market(drop=(), written='2026-12-23T10:05:00Z'):
+        """Three trading days of closes for every asset the briefing can use, plus the risk gauge."""
         closes = dict(SPX=(7349.16, 7318.07, 7300), IXIC=(25016.0, 24745.98, 24700), RUT=(2695.7, 2676.87, 2670),
                       VIX=(16.99, 17.34, 17.5), NI225=(61000, 61014.0, 60196.41), HSI=(22000, 22230.9, 22613.32),
-                      HSTECH=(3500, 3545.9, 3598.01), CSI300=(3950, 3956.35, 3929.45), KOSPI=(5100, 5173.26, 5223.44),
+                      HSTECH=(3500, 3545.9, 3598.01), CSI300=(3950, 3956.35, 3929.45), SSEC=(3600, 3590.0, 3583.72),
+                      KOSPI=(5100, 5173.26, 5223.44),
                       SENSEX=(82000, 82831.5, 82889.49), SET=(1451.74, 1454.66, 1455.78), SXXP=(650, 650.58, 654.29),
                       US10Y=(5.016, 5.02, 5.011), US02Y=(4.86, 4.85, 4.846), XAUUSD=(3619.095, 3599.775, 3605.785),
                       BRENT=(90.81, 93.79, 89.6), DXY=(106.14, 106.12, 106.334), USDTHB=(34.15, 34.03, 34.08))
         days = ['2026-12-21', '2026-12-22', '2026-12-23']
-        bars = {a: dict(t=days, c=list(c)) for a, c in closes.items() if a not in drop}
+        bars = {a: dict(t=days, c=list(c), asOf=written) for a, c in closes.items() if a not in drop}
+        if 'SET' in bars:
+            bars['SET'].update(h=[1460, 1458.2, 1459.01], l=[1449, 1450.1, 1451.3])
         return dict(risk=dict(date='2026-12-22', score=38.4, label='เอียง Risk-Off')), bars.get
 
-    GOOD = dict(market='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 -0.42% และ Nasdaq -1.08% ขณะที่ VIX +2.06% Risk Gauge อยู่ที่ 38.4',
-                assets='Brent +3.28% ส่วนทองคำ -0.53% และ US 10Y ทรงตัวที่ 5.02% ด้าน USD/THB -0.35%',
-                points=['หุ้น Nvidia ร่วง 3% หลัง Match Act ผ่านสภา', 'ตลาดรอมาตรวัดเงินเฟ้อที่ Fed ให้ความสำคัญ'])
+    EVIDENCE = [dict(id='E1', title='Nvidia slides 3% after the Match Act passes', summary='Chip stocks led the fall',
+                     source='www.cnbc.com', link='https://www.cnbc.com/a'),
+                dict(id='E2', title='Fed holds rates at 4.25%', summary='Policy decision',
+                     source='www.federalreserve.gov', link='https://www.federalreserve.gov/rates')]
+    GOOD = dict(overview='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 -0.42% และ Nasdaq -1.08% ขณะที่ VIX +2.06% จากแรงขายหุ้นชิป',
+                indices=dict(SPX='ปรับลงตามแรงขายหุ้นกลุ่มเทคโนโลยีหลัง Nvidia ร่วง 3%', IXIC='หุ้นชิปนำตลาดลง',
+                             RUT='หุ้นขนาดเล็กย่อตัวตามตลาดโดยรวม', VIX='ความผันผวนขยับขึ้นเล็กน้อย',
+                             SXXP='ปิดบวกสวนทางตลาดสหรัฐฯ'),
+                gold='ทองคำอ่อนตัวลงตามแรงขายทำกำไร', oil='ราคาน้ำมันปรับขึ้นจากความกังวลด้านอุปทาน',
+                baht='เงินบาทแข็งค่าขึ้นเล็กน้อยขณะที่ดอลลาร์ทรงตัว', bonds='อัตราผลตอบแทนพันธบัตรทรงตัวที่ US 10Y 5.02%',
+                outlook='ตลาดเอเชียอาจเปิดอ่อนตัวตามแรงขายหุ้นเทคโนโลยี หลัง Nikkei 225 +0.02% ในวันก่อน',
+                watch='นักลงทุนติดตามทิศทางหุ้นชิปและท่าทีของ Fed', sources=['E1'])
 
-    def facts(self, session='morning'):
-        return n.market_facts(session, self.MORNING.astimezone(n.BKK).date(), self.market())
+    def facts(self, session='morning', evidence=True):
+        facts = n.market_facts(session, self.MORNING.astimezone(n.BKK).date(), self.market())
+        if evidence:
+            facts['evidence'] = self.EVIDENCE
+        return facts
 
     def test_rounds_start_at_eight_and_five_bangkok_time_on_trading_days_only(self):
         at = lambda text: n.due_round(datetime.fromisoformat(text).replace(tzinfo=timezone.utc))
@@ -125,33 +140,6 @@ class News(unittest.TestCase):
             self.assertEqual(n.due_round(self.MORNING.replace(hour=hour, minute=minute)), (day, session))
         self.assertIsNone(n.due_round(self.MORNING.replace(hour=9, minute=34)))
 
-    def test_up_to_nine_important_points_without_a_required_minimum(self):
-        points = ['ตลาดจับตานโยบายของ ' + name for name in
-                  ['Fed', 'ECB', 'BOJ', 'PBOC', 'BOT', 'BOK', 'RBI', 'BOE', 'RBA']]
-        for count in (1, 4, 7, 9):
-            good = dict(self.GOOD, points=points[:count])
-            self.assertEqual(n.check_briefing(good, self.facts(), self.HEADLINES), good)
-        self.assertIsNone(n.check_briefing(dict(self.GOOD, points=points + ['ข่าวเพิ่มเติมเกี่ยวกับเศรษฐกิจ']),
-                                           self.facts(), self.HEADLINES))
-        self.assertIsNone(n.check_briefing(dict(self.GOOD, points=[points[0], points[0]]), self.facts(), self.HEADLINES))
-
-    def test_research_numbers_are_scoped_to_the_sources_of_each_point(self):
-        facts = self.facts()
-        facts['evidence'] = [dict(id='E1', title='Japan CPI rises 2.8%', summary='Services inflation eases',
-                                  source='cnbc.com', link='https://www.cnbc.com/cpi'),
-                             dict(id='E2', title='Fed holds rates at 4.25%', summary='Policy decision',
-                                  source='federalreserve.gov', link='https://www.federalreserve.gov/rates')]
-        good = dict(self.GOOD, points=['เงินเฟ้อญี่ปุ่นอยู่ที่ 2.8% นักลงทุนติดตามทิศทางนโยบายของ BOJ'], point_sources=[['E1']])
-        out = n.check_briefing(good, facts, self.HEADLINES)
-        self.assertEqual(out['pointSources'], [[dict(source='cnbc.com', link='https://www.cnbc.com/cpi')]])
-        for bad in [dict(good, point_sources=[]), dict(good, point_sources=[['E9']]),
-                    dict(good, point_sources=[['E2']]), dict(good, point_sources=[['E1', 'E2', 'E1', 'E2']]),
-                    dict(good, points=['เงินเฟ้อญี่ปุ่นอยู่ที่ 9.99% นักลงทุนจับตาทิศทางนโยบาย']),
-                    dict(good, points=['เงินเฟ้อญี่ปุ่นอยู่ที่ -2.8% นักลงทุนจับตาทิศทางนโยบาย'])]:
-            self.assertIsNone(n.check_briefing(bad, facts, self.HEADLINES))
-        self.assertIsNone(n.check_briefing(dict(good, market=self.GOOD['market'].replace('-0.42%', '2.8%')),
-                                           facts, self.HEADLINES))
-
     def test_search_accepts_only_recent_dated_relevant_trusted_links_without_fetching_articles(self):
         base = dict(title='Japan inflation eases', summary='Investors watch the BOJ decision',
                     date='2026-12-23T00:00:00Z', rerank_score=2, url='https://www.cnbc.com/japan')
@@ -162,31 +150,38 @@ class News(unittest.TestCase):
             out = n.research_news('morning', self.MORNING.date(), self.MORNING, 'SECRET-KEY')
         self.assertEqual(len(out), 1)
         self.assertEqual(out[0]['id'], 'E1')
-        self.assertEqual(request.call_count, 4)
+        self.assertEqual(request.call_count, 6)
         for call_ in request.call_args_list:
             self.assertEqual(call_.args[0], n.SEARCH)
             self.assertFalse(call_.args[2]['need_content'])
             self.assertIn('after:2026-12-20', call_.args[2]['query'])
 
     def test_search_is_once_per_round_and_failure_falls_back_to_rss(self):
-        search = unittest.mock.Mock(return_value=[])
+        search = unittest.mock.Mock(return_value=self.EVIDENCE)
         first = n.digest_for(self.HEADLINES, None, self.MORNING, 'k', lambda *a: self.GOOD, self.market(), search)
         again = n.digest_for(self.HEADLINES, {'digest': first}, self.MORNING, 'k', lambda *a: self.GOOD, self.market(), search)
         self.assertEqual(first, again)
+        self.assertEqual((first['research'], first['sources']), ('web', [dict(source='www.cnbc.com', link='https://www.cnbc.com/a')]))
         search.assert_called_once()
+        rss_only = dict(self.GOOD, sources=['H1'])                        # the headline carries the same 3%
         with contextlib.redirect_stdout(io.StringIO()):
-            out = n.digest_for(self.HEADLINES, None, self.MORNING, 'k', lambda *a: self.GOOD, self.market(),
+            out = n.digest_for(self.HEADLINES, None, self.MORNING, 'k', lambda *a: rss_only, self.market(),
                                unittest.mock.Mock(side_effect=TimeoutError('private text')))
-        self.assertEqual(out['research'], 'rss')
+        self.assertEqual((out['research'], out['sources']), ('rss', [dict(source='CNBC', link='https://www.cnbc.com/a')]))
+
+    def test_an_earlier_format_briefing_of_the_same_round_is_rewritten(self):
+        old = dict(generated='2026-12-23T01:00:00Z', by='DeepSeek', slot='2026-12-23-morning', session='morning', points=['x'])
+        out = n.digest_for(self.HEADLINES, {'digest': old}, self.MORNING, 'k', lambda *a: dict(self.GOOD, sources=['H1']), self.market())
+        self.assertEqual(out['format'], 2)
 
     def test_dead_rss_does_not_stop_independent_research_and_briefing(self):
         previous = dict(items=self.HEADLINES, sources=['CNBC'])
-        search = unittest.mock.Mock(return_value=[])
+        search = unittest.mock.Mock(return_value=self.EVIDENCE)
         with contextlib.redirect_stdout(io.StringIO()):
             out, fresh = n.build(previous, self.MORNING, fetch=lambda _: b'bad xml', key='k',
                                  ask=lambda *a: self.GOOD, market=self.market(), search=search)
         self.assertEqual(fresh, 0)
-        self.assertEqual(out['digest']['points'], self.GOOD['points'])
+        self.assertEqual(out['digest']['overview']['text'], self.GOOD['overview'])
         search.assert_called_once()
 
     def test_scheduled_news_rounds_and_deployment_are_wired_together(self):
@@ -205,40 +200,85 @@ class News(unittest.TestCase):
 
     def test_figures_come_from_the_exact_trading_day_and_keep_their_sign(self):
         morning, evening = self.facts(), self.facts('evening')
-        self.assertEqual(morning['market'][0], dict(name='S&P 500', level='7,318.07', change='-0.42%'))
-        self.assertEqual(morning['market'][-1], dict(name='Risk Gauge', level='38.4', note='เอียง Risk-Off'))
+        self.assertEqual(morning['indices'][0], dict(id='SPX', name='S&P 500', level='7,318.07', change='-0.42%', closed=True))
+        self.assertEqual(morning['context'][-1], dict(id='RISK', name='Risk Gauge', level='38.4', note='เอียง Risk-Off'))
         ten = next(f for f in morning['assets'] if f['name'] == 'US 10Y')
         self.assertEqual((ten['level'], ten['change']), ('5.02%', '0 bp'))                # yields move in basis points
-        self.assertEqual(next(f for f in evening['market'] if f['name'] == 'Hang Seng')['change'], '+1.72%')
+        self.assertEqual(next(f for f in evening['indices'] if f['name'] == 'Hang Seng')['change'], '+1.72%')
         self.assertEqual(next(f for f in evening['assets'] if f['name'] == 'US 2Y')['change'], '0 bp')
-        self.assertNotIn('Risk Gauge', [f['name'] for f in evening['market']])
+        self.assertEqual(evening['indices'][0]['range'], dict(high='1,459.01', low='1,451.30'))   # the SET's day range
+        baht = next(f for f in evening['assets'] if f['id'] == 'USDTHB')
+        self.assertEqual((baht['level'], baht['prev'], baht['change']), ('34.08', '34.03', '+0.15%'))
+        us = next(f for f in evening['context'] if f['id'] == 'SPX')                      # the last US close, with its date
+        self.assertEqual((us['change'], us['date']), ('-0.42%', '2026-12-22'))
+        self.assertNotIn('Risk Gauge', [f['name'] for f in evening['context']])
         day = self.MORNING.astimezone(n.BKK).date()
         self.assertIsNone(n.market_facts('morning', day, self.market(drop=('SPX',))))     # no US close: no morning round
         self.assertIsNone(n.market_facts('morning', day + timedelta(days=2), self.market()))   # holiday: no bar for the day
-        self.assertIsNone(n.market_facts('evening', day, self.market(drop=('NI225', 'HSI', 'HSTECH', 'CSI300', 'KOSPI'))))
+        self.assertIsNone(n.market_facts('evening', day, self.market(drop=('NI225', 'HSI', 'HSTECH', 'CSI300', 'KOSPI', 'SSEC'))))
 
-    def test_briefing_is_rejected_whole_when_any_text_could_mislead(self):
+    def test_a_price_is_called_a_close_only_after_its_market_has_shut(self):
+        day = self.MORNING.astimezone(n.BKK).date()
+        closed = lambda written: {f['id']: f['closed'] for f in
+                                  n.market_facts('evening', day, self.market(written=written))['indices']}
+        early = closed('2026-12-23T09:36:00Z')                            # 16:36 Bangkok
+        self.assertEqual((early['NI225'], early['HSI'], early['SET'], early['SENSEX'], early['SXXP']),
+                         (True, True, False, False, False))
+        late = closed('2026-12-23T10:05:00Z')                             # 17:05 Bangkok
+        self.assertEqual((late['SET'], late['SENSEX'], late['SXXP']), (True, True, False))
+        self.assertFalse(any(closed(None).values()))                      # an unknown write time is never called a close
+
+    def test_the_page_figures_are_written_by_the_script_not_the_model(self):
+        out = n.check_briefing(self.GOOD, self.facts())
+        self.assertEqual(out['rows'][0], dict(name='S&P 500', level='7,318.07', change='-0.42%', closed=True,
+                                              text=self.GOOD['indices']['SPX']))
+        self.assertEqual([(b['key'], b['lines']) for b in out['blocks']], [
+            ('gold', ['ราคาสปอตโลก 3,599.78 ดอลลาร์ต่อออนซ์ -0.53%']),
+            ('oil', ['Brent 93.79 ดอลลาร์ต่อบาร์เรล +3.28%']),
+            ('baht', ['USD/THB 34.03 บาทต่อดอลลาร์ (จาก 34.15 วันทำการก่อน) -0.35% บาทแข็งค่า', 'ดัชนีดอลลาร์ (DXY) 106.12 -0.02%']),
+            ('bonds', ['US 10Y 5.02% (0 bp)', 'US 2Y 4.85% (-1 bp)'])])
+        self.assertEqual(out['sources'], [dict(source='www.cnbc.com', link='https://www.cnbc.com/a')])
+        self.assertEqual((out['overview'], out['outlook'], out['watch']), tuple(self.GOOD[k] for k in ('overview', 'outlook', 'watch')))
+
+    def test_a_doubtful_reason_is_dropped_and_its_figures_stay(self):
+        change = lambda **over: dict(self.GOOD, **over)
+        reasons = lambda **over: change(indices=dict(self.GOOD['indices'], **over))
+        text = lambda reply, at=0: n.check_briefing(reply, self.facts())['rows'][at].get('text')
+        self.assertEqual(text(reasons(SPX='ปรับลง -0.42% ตามแรงขายหุ้นชิป')), 'ปรับลง -0.42% ตามแรงขายหุ้นชิป')   # its own figure
+        for bad in ('ปรับลง -1.08% ตามแรงขายหุ้นชิป',                    # the Nasdaq's figure
+                    'ปรับลง 0.42% ตามแรงขายหุ้นชิป',                      # sign dropped
+                    'ร่วงแรงที่สุดในรอบ 6 เดือนตามแรงขายหุ้นชิป',          # 6 is nowhere
+                    'ปรับลงหลัง Fed คงดอกเบี้ยที่ 4.25%',                  # from a source the briefing does not list
+                    'Fell on chip stocks', 'อ่านต่อ https://evil.example ตามแรงขาย', 'ลง' * 200, 7, None):
+            self.assertIsNone(text(reasons(SPX=bad)), bad)
+        self.assertEqual(text(dict(reasons(SPX='ปรับลงหลัง Fed คงดอกเบี้ยที่ 4.25%'), sources=['E1', 'E2'])),
+                         'ปรับลงหลัง Fed คงดอกเบี้ยที่ 4.25%')
+        out = n.check_briefing(change(gold='ทองคำร่วง -9.99% ในคืนเดียว'), self.facts())
+        self.assertEqual((out['blocks'][0]['lines'], 'text' in out['blocks'][0]), (['ราคาสปอตโลก 3,599.78 ดอลลาร์ต่อออนซ์ -0.53%'], False))
+        self.assertIsNone(n.check_briefing(change(indices=dict(SPX=self.GOOD['indices']['SPX'])), self.facts()))  # too few reasons
+        self.assertIsNone(n.check_briefing(change(indices='ข้อความ'), self.facts()))
+
+    def test_briefing_is_rejected_whole_when_a_main_section_could_mislead(self):
         facts = self.facts()
-        self.assertEqual(n.check_briefing(self.GOOD, facts, self.HEADLINES), self.GOOD)
         change = lambda **over: dict(self.GOOD, **over)
         bad = [
-            change(market='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 -1.08% และ Nasdaq -0.42% ขณะที่ VIX +2.06%'),     # figures swapped
-            change(market='หุ้นสหรัฐฯ ปิดบวก โดย S&P 500 +0.42% และ Nasdaq -1.08% ขณะที่ VIX +2.06%'),    # sign flipped
-            change(market='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 ลดลง 0.42% และ Nasdaq -1.08% ขณะที่ VIX +2.06%'), # sign dropped
-            change(market='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 -0.4% และ Nasdaq -1.08% ขณะที่ VIX +2.06%'),      # rounded
-            change(market='หุ้นสหรัฐฯ ปิดลบแรงที่สุดในรอบ 6 เดือน โดย S&P 500 -0.42% และ Nasdaq -1.08%'),  # 6 is nowhere
-            change(assets='Brent +3.28% ส่วนทองคำ -0.53% และ US 10Y ขยับขึ้น +4 bp ด้าน USD/THB -0.35%'), # invented move
-            change(market='US stocks closed lower with S&P 500 -0.42% and Nasdaq -1.08%'),                   # not Thai
-            change(market='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 -0.42% และ Nasdaq -1.08% อ่านต่อ https://evil.example'),
-            change(market='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 -๐.๔๒% และ Nasdaq -1.08%'),                        # digits that cannot be checked
-            change(market='หุ้น' + 'ลง' * 300),                                                              # too long
-            change(points=['หุ้น Nvidia ร่วง 5% หลัง Match Act ผ่านสภา']),                                   # 5 is in no headline
-            change(points=[]), change(points=self.GOOD['points'] * 5), change(points='ข้อความ'),
-            change(market='หุ้นสหรัฐฯ ปิดลบทั้งกระดาน', assets='สินทรัพย์อื่นเคลื่อนไหวไม่มากนักในคืนที่ผ่านมา'),   # no figures at all
-            {k: v for k, v in self.GOOD.items() if k != 'assets'}, [], 'ข้อความ', None,
+            change(overview='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 -1.08% และ Nasdaq -0.42% ขณะที่ VIX +2.06%'),     # figures swapped
+            change(overview='หุ้นสหรัฐฯ ปิดบวก โดย S&P 500 +0.42% และ Nasdaq -1.08% ขณะที่ VIX +2.06%'),    # sign flipped
+            change(overview='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 ลดลง 0.42% และ Nasdaq -1.08% ขณะที่ VIX +2.06%'), # sign dropped
+            change(overview='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 -0.4% และ Nasdaq -1.08% ขณะที่ VIX +2.06%'),      # rounded
+            change(overview='หุ้นสหรัฐฯ ปิดลบแรงที่สุดในรอบ 6 เดือน โดย S&P 500 -0.42% และ Nasdaq -1.08%'),  # 6 is nowhere
+            change(outlook='ตลาดเอเชียอาจเปิดลบ หลัง US 10Y ขยับขึ้น +4 bp ในคืนที่ผ่านมา'),                  # invented move
+            change(watch='นักลงทุนติดตามหุ้น Nvidia ที่ร่วง 5% ในคืนที่ผ่านมา'),                              # 5 is in no source
+            change(overview='US stocks closed lower with S&P 500 -0.42% and Nasdaq -1.08%'),                 # not Thai
+            change(overview='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 -0.42% อ่านต่อ https://evil.example'),
+            change(overview='หุ้นสหรัฐฯ ปิดลบ โดย S&P 500 -๐.๔๒% และ Nasdaq -1.08%'),                      # digits that cannot be checked
+            change(overview='หุ้น' + 'ลง' * 400),                                                            # too long
+            change(watch=self.GOOD['outlook']),                                                              # the same text twice
+            change(sources=[]), change(sources=['E9']), change(sources='E1'), change(sources=['E1'] * 11),
+            {k: v for k, v in self.GOOD.items() if k != 'outlook'}, [], 'ข้อความ', None,
         ]
         for reply in bad:
-            self.assertIsNone(n.check_briefing(reply, facts, self.HEADLINES), reply)
+            self.assertIsNone(n.check_briefing(reply, facts), reply)
 
     def test_no_key_means_no_request_and_no_briefing(self):
         def ask(*args):
@@ -263,13 +303,15 @@ class News(unittest.TestCase):
 
         def good(session, facts, headlines, key):
             asked.append((session, [sorted(h) for h in headlines][0]))
-            return dict(self.GOOD, points=['หุ้นสหรัฐฯ ปรับตัวขึ้น 3% ขณะที่เฟดลดดอกเบี้ย'])
+            return dict(self.GOOD, watch='หุ้นสหรัฐฯ ปรับตัวขึ้น 3% ขณะที่เฟดลดดอกเบี้ย', sources=['H1'])
         hour = lambda h: NOW.replace(day=23, hour=h, minute=5)
         first, _ = self.build(None, hour(1), good)
-        self.assertEqual({k: first['digest'][k] for k in ('generated', 'by', 'slot', 'session', 'date', 'pointsTitle')},
+        self.assertEqual({k: first['digest'][k] for k in ('generated', 'by', 'slot', 'session', 'date', 'format')},
                          dict(generated='2026-12-23T01:05:00Z', by='DeepSeek', slot='2026-12-23-morning', session='morning',
-                              date='2026-12-23', pointsTitle='ปัจจัยสำคัญ'))
-        self.assertEqual([s['title'] for s in first['digest']['sections']], ['ตลาดหุ้นสหรัฐฯ เมื่อคืน', 'สินทรัพย์อื่นที่เปลี่ยนแปลง'])
+                              date='2026-12-23', format=2))
+        self.assertEqual([first['digest'][k]['title'] for k in ('overview', 'indices', 'outlook', 'watch')],
+                         ['ภาพรวมตลาดหุ้นสหรัฐฯ เมื่อคืน', 'รายดัชนีที่ปิดตลาดแล้ว', 'ภาพรวมก่อนตลาดเอเชียและไทยเปิด', 'สิ่งที่นักลงทุนต้องจับตา'])
+        self.assertEqual(first['digest']['sources'], [dict(source='CNBC', link='https://www.cnbc.com/a.html')])
         again, _ = self.build(first, hour(2), good)                       # 09:00: the morning round is already written
         late, _ = self.build(again, hour(8), good)                        # 15:00: between rounds
         self.assertEqual((len(asked), again['digest'], late['digest']), (1, first['digest'], first['digest']))
@@ -277,7 +319,7 @@ class News(unittest.TestCase):
 
         def down(*args):
             raise RuntimeError('bad key SECRET-KEY')
-        wrong = lambda *args: dict(self.GOOD, market='หุ้นเอเชียปิดบวกแรงถึง 9% ในวันเดียว')
+        wrong = lambda *args: dict(self.GOOD, overview='หุ้นเอเชียปิดบวกแรงถึง 9% ในวันเดียว', sources=['H1'])
         for ask, said in ((down, 'request failed (RuntimeError)'), (wrong, 'answer 2/2 failed the checks')):
             kept, log = self.build(first, hour(10), ask)                  # 17:00: the evening round fails
             self.assertEqual(kept['digest'], first['digest'])
@@ -288,10 +330,11 @@ class News(unittest.TestCase):
         self.assertNotIn('digest', old)
 
     def test_a_failed_check_is_asked_once_more(self):
-        replies = [dict(self.GOOD, market='หุ้นสหรัฐฯ ปิดลบแรงถึง 9% ในวันเดียว'), self.GOOD]
+        good = dict(self.GOOD, sources=['H1'])
+        replies = [dict(good, overview='หุ้นสหรัฐฯ ปิดลบแรงถึง 9% ในวันเดียว'), good]
         with contextlib.redirect_stdout(io.StringIO()):
             out = n.digest_for(self.HEADLINES, None, self.MORNING, 'k', lambda *a: replies.pop(0), self.market())
-        self.assertEqual((out['points'], replies), (self.GOOD['points'], []))
+        self.assertEqual((out['overview']['text'], replies), (self.GOOD['overview'], []))
 
     def test_a_closed_market_writes_no_briefing(self):
         def ask(*args):
@@ -307,22 +350,24 @@ class News(unittest.TestCase):
         def read(self, size): return self.data
 
     def answer(self, reply=None):
-        return self.Reply(json.dumps({'choices': [{'message': {'content': json.dumps(reply or self.GOOD)}}]}).encode())
+        return self.Reply(json.dumps({'choices': [{'message': {'content': json.dumps(reply or dict(self.GOOD, sources=['H1']))}}]}).encode())
 
-    def test_only_figures_and_headlines_are_sent_and_the_key_stays_in_the_header(self):
-        with patch.object(n.urllib.request, 'urlopen', return_value=self.answer()) as request, \
+    def test_only_figures_and_evidence_text_are_sent_and_the_key_stays_in_the_header(self):
+        with patch.object(n.urllib.request, 'urlopen', return_value=self.answer(self.GOOD)) as request, \
                 patch.dict(n.os.environ, {'DEEPSEEK_MODEL': ''}):
-            self.assertEqual(n.ask_deepseek('morning', self.facts(), self.HEADLINES, 'SECRET-KEY'), self.GOOD)
+            self.assertEqual(n.ask_deepseek('evening', self.facts('evening'), self.HEADLINES, 'SECRET-KEY'), self.GOOD)
         sent = request.call_args.args[0]
         body = json.loads(sent.data)
         self.assertEqual((sent.full_url, sent.get_header('Authorization'), body['model']),
                          ('https://api.deepseek.com/chat/completions', 'Bearer SECRET-KEY', 'deepseek-chat'))
         self.assertNotIn('SECRET-KEY', sent.full_url + sent.data.decode())
-        self.assertNotIn('cnbc.com', sent.data.decode())                  # links stay home
+        self.assertNotIn('https://', sent.data.decode())                  # links stay home
         data = json.loads(body['messages'][1]['content'])
-        self.assertEqual((data['session'], data['market'][0], data['headlines'][0]),
-                         ('morning', dict(name='S&P 500', level='7,318.07', change='-0.42%'),
-                          dict(topic='stocks', source='CNBC', headline='Nvidia slides 3% after the Match Act passes')))
+        self.assertEqual((data['session'], data['indices'][0], data['evidence'][0]),
+                         ('evening', dict(id='SET', name='SET', level='1,455.78', change='+0.08%',
+                                          range=dict(high='1,459.01', low='1,451.30'), status='closed'),
+                          dict(id='E1', source='www.cnbc.com', title='Nvidia slides 3% after the Match Act passes',
+                               summary='Chip stocks led the fall')))
 
     def test_a_refused_request_says_why_without_the_reply_text(self):
         cases = ((401, '{"error":{"message":"key SECRET-KEY is wrong","type":"authentication_error","code":"invalid_request_error"}}',
@@ -344,8 +389,8 @@ class News(unittest.TestCase):
             with patch.object(n.urllib.request, 'urlopen', side_effect=[error, self.answer()]) as request, \
                     patch.object(n.time, 'sleep') as pause, contextlib.redirect_stdout(io.StringIO()) as log:
                 out = n.digest_for(self.HEADLINES, None, self.MORNING, 'SECRET-KEY', market=self.market())
-            self.assertEqual(out['points'], self.GOOD['points'])
-            self.assertEqual([c.kwargs['timeout'] for c in request.call_args_list], [90, 90])
+            self.assertEqual(out['watch']['text'], self.GOOD['watch'])
+            self.assertEqual([c.kwargs['timeout'] for c in request.call_args_list], [150, 150])
             pause.assert_called_once_with(3)
             self.assertIn('retry 1/1', log.getvalue())
             self.assertNotIn('SECRET-KEY', log.getvalue())

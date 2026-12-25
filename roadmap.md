@@ -6,7 +6,8 @@
 - [x] Existing live DeepSeek briefing is present in the published news data; owner has added the GitHub secret.
 - [x] Add checked DeepSeek search evidence, up to 9 important sourced drivers and a short footer; source/date/number checks and RSS fallback pass.
 - [x] Separate 07:35/16:35 news schedule, sharing the market writer lock and Pages deployment trigger; 23 Python tests and 7 display tests pass, with desktop/mobile and day/night checked at both mount paths.
-- [ ] Verify the new Search API with the owner’s GitHub key — not available in this sandbox.
+- [x] Rebuild the briefing in the owner's sample layout: overview, per-index rows with reasons, gold/oil/baht/yield blocks, outlook, watch and sources; figures written by the updater, reasons checked; 25 Python and 10 display tests pass, checked on mobile and desktop.
+- [ ] Verify the Search API with the owner’s GitHub key — the last live briefing fell back to headlines only; the log line "digest: search …" of the next Update market news run shows why.
 
 # Gold Desk
 - [x] Add gold page: driver summary, cards, driver table, five chart tabs with dual-axis comparisons, monitor table with 1-year correlation.

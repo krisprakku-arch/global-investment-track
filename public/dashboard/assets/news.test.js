@@ -69,3 +69,47 @@ test('up to nine drivers and their safe source links remain visible', () => {
   expect(briefingHTML(b)).toContain('https://www.cnbc.com/story');
   expect(briefingHTML(b)).not.toContain('javascript:');
 });
+
+const wrap = (over = {}) => ({ by: 'DeepSeek', session: 'evening', date: '2026-12-25', slot: '2026-12-25-evening', format: 2,
+  generated: '2026-12-25T09:48:00Z',
+  overview: { title: 'ภาพรวมตลาดหุ้นเอเชียวันนี้', text: 'ตลาดเอเชียปิดผสม โดย Hang Seng +1.72%' },
+  indices: { title: 'รายดัชนีวันนี้', rows: [
+    { name: 'SET', level: '1,436.03', change: '-1.33%', closed: true, range: { high: '1,444.06', low: '1,433.21' }, text: 'กลุ่มพลังงาน<b>กดดัน' },
+    { name: 'CSI 300', level: '3,989.75', change: '0.00%', closed: true },
+    { name: 'STOXX 600', level: '658.62', change: '+0.23%', closed: false, text: 'ยังซื้อขายอยู่' },
+    { name: 'KOSPI', level: '', change: '-5.36%' }] },
+  blocks: [{ key: 'gold', title: 'ทองคำ', lines: ['ราคาสปอตโลก 3,732.00 ดอลลาร์ต่อออนซ์ -0.35%'], text: 'ถูกกดดันจากดอลลาร์' },
+    { key: 'oil', title: 'น้ำมัน', lines: [] }],
+  outlook: { title: 'แนวโน้มตลาดสหรัฐฯ คืนนี้', text: 'S&P 500 -2.91% ในวันก่อน' },
+  watch: { title: 'สิ่งที่นักลงทุนต้องเตรียม', text: 'ติดตามถ้อยแถลงของเจ้าหน้าที่ Fed' },
+  sources: [{ source: 'CNBC', link: 'https://www.cnbc.com/a' }, { source: 'CNBC', link: 'https://www.cnbc.com/b' },
+    { source: 'Bangkok Post', link: 'https://www.bangkokpost.com/c' }, { source: 'bad', link: 'javascript:alert(1)' }], ...over });
+test('the market wrap is titled with its round and full Thai date', () => {
+  expect(briefing({ digest: wrap() }).title).toBe('สรุปตลาดบ่าย · วันศุกร์ที่ 25 ธันวาคม 2569');
+  expect(briefing({ digest: wrap({ session: 'morning', date: '2026-02-31' }) }).title).toBe('สรุปตลาดเช้า');
+  expect(briefing({ digest: wrap() }).generated).toBe('16:48');
+  for (const bad of [wrap({ overview: null }), wrap({ outlook: { title: 'x', text: ' ' } }), wrap({ watch: 5 }), wrap({ indices: { rows: [] } })]) {
+    expect(briefing({ digest: bad })).toBeNull();
+  }
+});
+test('index rows show the supplied figures, direction and whether the market has closed', () => {
+  const html = briefingHTML(briefing({ digest: wrap() }));
+  expect(html).toContain('🔻</span> <strong>SET</strong> ปิดที่ 1,436.03 จุด <span class="news-down">-1.33%</span>');
+  expect(html).toContain('กลุ่มพลังงาน&lt;b&gt;กดดัน (สูงสุด 1,444.06 ต่ำสุด 1,433.21 จุด)');
+  expect(html).toContain('➡️</span> <strong>CSI 300</strong> ปิดที่ 3,989.75 จุด <span class="news-flat">0.00%</span>');
+  expect(html).toContain('🔺</span> <strong>STOXX 600</strong> ล่าสุด 658.62 จุด <span class="news-up">+0.23%</span>');
+  expect(html).not.toContain('KOSPI');                       // a row without its level is left out
+  expect(html).toContain('ราคาสปอตโลก 3,732.00 ดอลลาร์ต่อออนซ์ <span class="news-down">-0.35%</span>');
+  expect(html).not.toContain('น้ำมัน');                        // a block without figures is left out
+  expect(html.indexOf('ภาพรวมตลาดหุ้นเอเชียวันนี้')).toBeLessThan(html.indexOf('รายดัชนีวันนี้'));
+  expect(html.indexOf('ทองคำ')).toBeLessThan(html.indexOf('แนวโน้มตลาดสหรัฐฯ คืนนี้'));
+  expect(html.indexOf('แนวโน้มตลาดสหรัฐฯ คืนนี้')).toBeLessThan(html.indexOf('สิ่งที่นักลงทุนต้องเตรียม'));
+});
+test('sources are grouped by outlet with safe links only', () => {
+  const html = briefingHTML(briefing({ digest: wrap() }));
+  expect(html).toContain('CNBC <a href="https://www.cnbc.com/a"');
+  expect(html).toContain('>[2]</a>');
+  expect(html).toContain('<a href="https://www.bangkokpost.com/c" target="_blank" rel="noopener noreferrer">Bangkok Post</a>');
+  expect(html).not.toContain('javascript:');
+  expect(briefingHTML(briefing({ digest: wrap({ sources: [] }) }))).not.toContain('แหล่งอ้างอิงข่าว');
+});
