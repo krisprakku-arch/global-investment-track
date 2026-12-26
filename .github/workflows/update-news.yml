@@ -1,9 +1,10 @@
 name: Update market news
 
 on:
-  schedule:
-    - cron: "35 0 * * 2-6"   # 07:35 Bangkok Tue-Sat, prepares the 08:00 US overnight briefing
-    - cron: "35 9 * * 1-5"   # 16:35 Bangkok Mon-Fri, prepares the 17:00 Asia briefing
+  # Started from outside by cron-job.org, because GitHub's own schedule can lag hours:
+  #   Market news morning  07:35 Bangkok, Tue-Sat  (prepares the 08:00 US overnight briefing)
+  #   Market news evening  16:35 Bangkok, Mon-Fri  (prepares the 17:00 Asia briefing)
+  # Both POST to this workflow's dispatches API; manual runs still work from the Actions tab.
   workflow_dispatch:
 
 permissions:
