@@ -3,7 +3,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0324_2550",
     "className": "main"
@@ -12,7 +12,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0349_2558",
     "className": "main"
@@ -30,7 +30,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-24",
+    "latest_nav_date": "2026-12-25",
     "currency": "THB",
     "projectId": "M0404_2560",
     "className": "main"
@@ -39,7 +39,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0013_2537",
     "className": "main"
@@ -48,7 +48,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0004_2565",
     "className": "main"
@@ -57,7 +57,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0008_2565",
     "className": "main"
@@ -66,7 +66,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0012_2537",
     "className": "main"
@@ -75,7 +75,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0014_2537",
     "className": "main"
@@ -84,7 +84,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0015_2537",
     "className": "main"
@@ -93,7 +93,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-24",
+    "latest_nav_date": "2026-12-25",
     "currency": "THB",
     "projectId": "M0016_2563",
     "className": "main"
@@ -111,7 +111,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0023_2547",
     "className": "main"
@@ -120,7 +120,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0024_2537",
     "className": "main"
@@ -147,7 +147,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0034_2538",
     "className": "main"
@@ -156,7 +156,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0034_2539",
     "className": "main"
@@ -165,7 +165,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0035_2536",
     "className": "main"
@@ -174,7 +174,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0037_2563",
     "className": "main"
@@ -183,7 +183,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0041_2563",
     "className": "main"
@@ -192,7 +192,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0042_2562",
     "className": "main"
@@ -210,7 +210,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0044_2563",
     "className": "main"
@@ -228,7 +228,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0050_2558",
     "className": "main"
@@ -255,7 +255,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0057_2559",
     "className": "main"
@@ -264,7 +264,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0057_2564",
     "className": "main"
@@ -273,7 +273,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0059_2545",
     "className": "main"
@@ -291,7 +291,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-24",
+    "latest_nav_date": "2026-12-25",
     "currency": "THB",
     "projectId": "M0064_2563",
     "className": "main"
@@ -300,7 +300,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0067_2545",
     "className": "main"
@@ -345,7 +345,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0073_2563",
     "className": "main"
@@ -435,7 +435,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0096_2562",
     "className": "main"
@@ -444,7 +444,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0107_2563",
     "className": "main"
@@ -453,7 +453,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0108_2563",
     "className": "main"
@@ -462,7 +462,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-24",
+    "latest_nav_date": "2026-12-25",
     "currency": "THB",
     "projectId": "M0110_2563",
     "className": "main"
@@ -489,7 +489,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0116_2553",
     "className": "main"
@@ -534,7 +534,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0146_2562",
     "className": "main"
@@ -561,7 +561,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0148_2562",
     "className": "main"
@@ -615,7 +615,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0171_2564",
     "className": "main"
@@ -642,7 +642,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-24",
+    "latest_nav_date": "2026-12-25",
     "currency": "THB",
     "projectId": "M0197_2561",
     "className": "main"
@@ -669,7 +669,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0217_2568",
     "className": "main"
@@ -687,7 +687,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0237_2557",
     "className": "main"
@@ -777,7 +777,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0297_2568",
     "className": "main"
@@ -786,7 +786,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0304_2566",
     "className": "main"
@@ -795,7 +795,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0311_2559",
     "className": "main"
@@ -849,7 +849,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0350_2554",
     "className": "main"
@@ -858,7 +858,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0356_2561",
     "className": "main"
@@ -867,7 +867,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-24",
+    "latest_nav_date": "2026-12-25",
     "currency": "THB",
     "projectId": "M0364_2567",
     "className": "main"
@@ -876,7 +876,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0369_2564",
     "className": "main"
@@ -975,7 +975,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0436_2562",
     "className": "main"
@@ -1011,7 +1011,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0439_2562",
     "className": "main"
@@ -1074,7 +1074,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0466_2569",
     "className": "main"
@@ -1083,7 +1083,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0473_2565",
     "className": "main"
@@ -1092,7 +1092,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0476_2565",
     "className": "main"
@@ -1110,7 +1110,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-24",
+    "latest_nav_date": "2026-12-25",
     "currency": "THB",
     "projectId": "M0491_2566",
     "className": "main"
@@ -1263,7 +1263,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0581_2563",
     "className": "main"
@@ -1272,7 +1272,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0582_2568",
     "className": "main"
@@ -1307,7 +1307,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0586_2568",
     "className": "main"
@@ -1370,7 +1370,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0625_2563",
     "className": "main"
@@ -1388,7 +1388,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-23",
+    "latest_nav_date": "2026-12-24",
     "currency": "THB",
     "projectId": "M0627_2563",
     "className": "main"
@@ -1460,7 +1460,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0694_2567",
     "className": "main"
@@ -1496,7 +1496,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0702_2562",
     "className": "main"
@@ -1613,7 +1613,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M0832_2569",
     "className": "main"
@@ -1703,7 +1703,7 @@
     "source": "SEC Open Data v2",
     "url": "https://api.sec.or.th/v2/fund/daily-info/nav",
     "retrieved": "2026-12-29",
-    "latest_nav_date": "2026-12-25",
+    "latest_nav_date": "2026-12-28",
     "currency": "THB",
     "projectId": "M1091_2569",
     "className": "main"
